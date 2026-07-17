@@ -1,0 +1,50 @@
+# @package _global_
+defaults:
+  - /model: cca-legacy
+  - _self_
+
+id: cca
+run_id: beta-03
+
+card:
+  name: Causal Context Adjustment Loss for Learned Image Compression
+  family: cca
+  variant: released-beta-0.3
+  paper: NeurIPS 2024
+  metric: mse
+  beta: 0.3
+  paper_lambda: 0.3
+  implementation: https://github.com/LabShuHangGU/CCA
+
+load:
+  path: weights/cca/beta-03.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+prepare:
+  source:
+    path: weights/raw/cca/checkpoint_lambda_0.3.pth.tar
+    url: https://drive.google.com/file/d/1gAUvZKKzlh0Tuo22kTMIxNmUZlXogpRO/view
+    sha256: 50ea70e77d9db871c8330c733d4306579fbf7e0079613b726f3adbc245a63313
+    state_dict_key: state_dict
+    weights_only: false
+  converter:
+    file: examples/convert_cca_checkpoint.py
+    function: convert_upstream_cca_state_dict
+  load:
+    strict: true
+  update:
+    force: true
+  smoke:
+    size: 256
+
+eval:
+  input_multiple: 128
+  padding: symmetric
+  min_input_size: 0
+  cudnn_enabled: false
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

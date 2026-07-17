@@ -1442,6 +1442,42 @@ class TestMlicv2:
 
 
 class TestCca:
+    def test_cca_legacy_source_layer_norm_and_actual_path(self):
+        from compressai.models.cca import CCAModel, CCAModelLegacy
+
+        kwargs = dict(
+            latent_channels=64,
+            hyper_channels=48,
+            slice_proportions=(2, 6, 12, 18, 26),
+            encoder_dims=(48, 56, 64),
+            encoder_layers=(1, 1, 1),
+            em_hidden_channels=56,
+            em_num_layers=1,
+        )
+        standard = CCAModel(**kwargs).eval()
+        legacy = CCAModelLegacy(**kwargs).eval()
+        assert set(legacy.state_dict()) == set(standard.state_dict())
+        legacy.load_state_dict(standard.state_dict())
+
+        norm = legacy.g_a.blocks[0][3].norm1
+        probe = torch.rand(1, 48, 4, 8)
+        mean = probe.mean(dim=1, keepdim=True)
+        variance = (probe - mean).pow(2).mean(dim=1, keepdim=True)
+        expected = (probe - mean) / (variance + norm.eps).sqrt()
+        expected = (
+            expected * norm.weight.view(1, -1, 1, 1)
+            + norm.bias.view(1, -1, 1, 1)
+        )
+        assert torch.equal(norm(probe), expected)
+
+        legacy.update(force=True)
+        x = torch.rand(1, 3, 128, 128)
+        with torch.no_grad():
+            forward = legacy(x)["x_hat"].clamp(0, 1)
+            encoded = legacy.compress(x)
+            decoded = legacy.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+        assert torch.equal(forward, decoded)
+
     def test_cca_forward_and_state_dict_round_trip(self):
         from compressai.models.cca import CCAModel
 

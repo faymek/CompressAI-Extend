@@ -78,6 +78,7 @@ from compressai.registry import register_model
 
 __all__ = [
     "CCAModel",
+    "CCAModelLegacy",
 ]
 
 
@@ -252,6 +253,25 @@ class _NAFBlock(nn.Module):
         output = self.project(output)
         output = input_tensor + self.beta * output
         return output + self.gamma * self.feed_forward(self.norm2(output))
+
+
+class _SourceLayerNorm2d(nn.Module):
+    """Channel-wise LayerNorm arithmetic used by the released CCA source."""
+
+    def __init__(self, channels: int, eps: float = 1e-6) -> None:
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(channels))
+        self.bias = nn.Parameter(torch.zeros(channels))
+        self.eps = float(eps)
+
+    def forward(self, input_tensor: Tensor) -> Tensor:
+        mean = input_tensor.mean(dim=1, keepdim=True)
+        variance = (input_tensor - mean).pow(2).mean(dim=1, keepdim=True)
+        normalized = (input_tensor - mean) / (variance + self.eps).sqrt()
+        return (
+            normalized * self.weight.view(1, -1, 1, 1)
+            + self.bias.view(1, -1, 1, 1)
+        )
 
 
 class _NAFTransform(nn.Module):
@@ -699,6 +719,28 @@ class CCAModel(CompressionModel):
         net = cls(**cfg)
         net.load_state_dict(state_dict)
         return net
+
+
+@register_model("cca-legacy")
+class CCAModelLegacy(CCAModel):
+    """CCA with the released implementation's channel-LayerNorm arithmetic.
+
+    The default model uses timm's equivalent NHWC ``layer_norm`` operation.
+    Released checkpoints require the original explicit mean/variance order at
+    entropy-symbol boundaries. Parameter and state-dict layouts are unchanged.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        for block in self.modules():
+            if not isinstance(block, _NAFBlock):
+                continue
+            for name in ("norm1", "norm2"):
+                norm = getattr(block, name)
+                replacement = _SourceLayerNorm2d(
+                    norm.weight.numel(), eps=float(norm.eps)
+                )
+                setattr(block, name, replacement)
 
 
 # ----------------------------------------------------------------------------

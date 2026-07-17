@@ -227,6 +227,61 @@ work point therefore does not claim byte-identical source bitstreams. Integer-
 CDF implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
+## 2026-07-18 — `cca/beta-03`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `cca/beta-03` |
+| Plan | `conf/plan/cca-beta-03.yaml` |
+| Model config | `conf/model/cca-legacy.yaml` |
+| Model | `compressai.models.cca.CCAModelLegacy` (`M=320`, `N=192`, slice sizes `8/28/56/92/136`, code `beta=0.3`, paper `lambda=0.3`) |
+| Standard checkpoint | `weights/cca/beta-03.caext.pth` |
+| Standard checkpoint SHA-256 | `ea906c1228135fafb8a64676f2b1758c2b8172cec33c5b0a304db2d03a8c8a85` |
+| Raw official checkpoint SHA-256 | `50ea70e77d9db871c8330c733d4306579fbf7e0079613b726f3adbc245a63313` (`weights/raw/cca/checkpoint_lambda_0.3.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | [LabShuHangGU/CCA commit `c7088d297dda5189d0ccc7f911fb60235dfd9cbc`](https://github.com/LabShuHangGU/CCA/tree/c7088d297dda5189d0ccc7f911fb60235dfd9cbc), MIT, with the same author-linked checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/cca-beta-03.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; symmetric zero padding to a multiple of 128; cuDNN disabled as in the official evaluator; crop back before quality metrics; payload divided by original pixels; per-image macro average |
+
+The source-equivalence gate used the complete 24-image Kodak set. Estimated
+bpp, forward reconstruction, and actual decoded reconstruction all had maximum
+absolute delta `0.0`. The initial default-model candidate strict-loaded and
+round-tripped, but timm's equivalent NHWC LayerNorm kernel produced non-zero
+latent, likelihood, and reconstruction deltas. It was rejected before formal
+benchmarking. `CCAModelLegacy` restores the released source's explicit channel
+mean/variance arithmetic while preserving the state-dict layout.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.74427965 | 37.19806468 | 0.98918785 | 0.74380154 | 37.19806468 | 0.98918785 | +0.00047811 | +0.00000000 | +0.00000000 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.74427965 | 37.19806468 | 0.98918785 |
+| CLIC20-pro-val | 41 | 0.53885466 | 38.00988914 | 0.98842320 |
+| Tecnick | 100 | 0.50638933 | 38.10324904 | 0.98884783 |
+
+### Verdict and boundary
+
+Status: **integrated, accepted with a coder boundary**. The auxiliary CCA
+likelihood branch is retained for strict checkpoint provenance but is inactive
+during actual coding; the deployed stream graph is the main codec only. The
+release README explicitly states that the code argument `beta` corresponds to
+`lambda` in the paper, and only four pretrained points are currently linked,
+so this entry makes no full-curve coverage claim.
+
+The official source places all five variable-width `y` slices in one ANS
+stream. Extend keeps its native five `y` streams plus `z`. On Kodak this adds
+`23.5` bytes per image on average (range `20–28` bytes), or `+0.00047811` bpp,
+while rate-estimation and reconstruction semantics remain identical. The work
+point therefore does not claim byte-identical source bitstreams. Integer-CDF
+implied rate and final file/container bpp remain unavailable and are not
+inferred from payload bpp.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
