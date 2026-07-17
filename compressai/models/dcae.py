@@ -49,7 +49,7 @@ from compressai.models.sensetime import ResidualBottleneckBlock
 from compressai.models.utils import conv, deconv
 from compressai.registry import register_model
 
-__all__ = ["DCAE"]
+__all__ = ["DCAE", "DCAELegacy"]
 
 
 class _DualHyperSynthesis(nn.Module):
@@ -63,6 +63,13 @@ class _DualHyperSynthesis(nn.Module):
 
     def forward(self, z_hat: Tensor) -> Tensor:
         return torch.cat([self.h_mean_s(z_hat), self.h_scale_s(z_hat)], dim=1)
+
+
+class _SourceDualHyperSynthesis(_DualHyperSynthesis):
+    """Keep upstream DCAE's ``[scales, means]`` side-parameter order."""
+
+    def forward(self, z_hat: Tensor) -> Tensor:
+        return torch.cat([self.h_scale_s(z_hat), self.h_mean_s(z_hat)], dim=1)
 
 
 class _LRPGaussianLatentCodec(GaussianConditionalLatentCodec):
@@ -183,8 +190,9 @@ class _ResidualBottleneckBlockWithUpsample(nn.Module):
 class _WMSA(nn.Module):
     """Windowed multi-head self-attention with optional cyclic shift.
 
-    Lifted verbatim from the upstream DCAE source. ``type`` is ``"W"`` for a
-    plain window-attention pass or ``"SW"`` for a shifted-window pass.
+    ``type`` is ``"W"`` for a plain window-attention pass or ``"SW"`` for a
+    shifted-window pass. The optional source-exact path preserves the upstream
+    tensor layout and einsum order for published checkpoint reproduction.
     """
 
     def __init__(
@@ -285,6 +293,48 @@ class _WMSA(nn.Module):
         )
 
         qkv = self.embedding_layer(output)
+        if getattr(self, "_dcae_source_exact", False):
+            # Keep the singleton ``threeh`` dimension produced by upstream's
+            # chunk(3, dim=0). Although mathematically equivalent to the
+            # normalized path below, its GEMM/einsum layout can produce
+            # different floating-point values and therefore different entropy
+            # symbols near quantization boundaries.
+            query, key, value = rearrange(
+                qkv,
+                "b nw np (threeh dim) -> threeh b nw np dim",
+                dim=self.head_dim,
+            ).chunk(3, dim=0)
+            similarity = torch.einsum("hbwpc,hbwqc->hbwpq", query, key) * self.scale
+            similarity = similarity + rearrange(
+                self.relative_embedding(), "h p q -> h 1 1 p q"
+            )
+            if self.type != "W":
+                attention_mask = self.generate_mask(
+                    height_windows,
+                    width_windows,
+                    self.window_size,
+                    shift=self.window_size // 2,
+                )
+                similarity = similarity.masked_fill_(attention_mask, float("-inf"))
+
+            probabilities = F.softmax(similarity, dim=-1)
+            output = torch.einsum("hbwij,hbwjc->hbwic", probabilities, value)
+            output = rearrange(output, "h b w p c -> b w p (h c)")
+            output = self.linear(output)
+            output = rearrange(
+                output,
+                "b (h w) (p1 p2) c -> b (h p1) (w p2) c",
+                h=height_windows,
+                p1=self.window_size,
+            )
+            if self.type != "W":
+                output = torch.roll(
+                    output,
+                    shifts=(self.window_size // 2, self.window_size // 2),
+                    dims=(1, 2),
+                )
+            return output
+
         qkv = rearrange(
             qkv,
             "b nw np (three heads dim) -> three b heads nw np dim",
@@ -698,6 +748,26 @@ class DCAE(CompressionModel):
         net = cls(**kwargs)
         net.load_state_dict(state_dict)
         return net
+
+
+@register_model("dcae-legacy")
+class DCAELegacy(DCAE):
+    """Published DCAE architecture with source-compatible execution order.
+
+    State-dict keys remain identical to :class:`DCAE`; W-MSA tensor layout and
+    the upstream ``[scales, means]`` entropy-context order are preserved.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        h_s = self.latent_codec.h_s
+        self.latent_codec.h_s = _SourceDualHyperSynthesis(
+            h_s.h_mean_s,
+            h_s.h_scale_s,
+        )
+        for module in self.modules():
+            if isinstance(module, _WMSA):
+                module._dcae_source_exact = True
 
 
 # ---------------------------------------------------------------------------

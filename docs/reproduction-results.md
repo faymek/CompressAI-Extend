@@ -114,6 +114,63 @@ semantics and accepted for actual coding, but it does not claim byte-identical
 source bitstreams. Integer-CDF implied rate and final file/container bpp are
 unavailable in the current evaluator and are not inferred from payload bpp.
 
+## 2026-07-18 — `dcae/mse-l013`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `dcae/mse-l013` |
+| Plan | `conf/plan/dcae-mse-l013.yaml` |
+| Model config | `conf/model/dcae-legacy.yaml` |
+| Model | `compressai.models.dcae.DCAELegacy` (`N=192`, `M=320`, 5 slices, MSE `lambda=0.013`) |
+| Standard checkpoint | `weights/dcae/mse-l013.caext.pth` |
+| Standard checkpoint SHA-256 | `ba23e0944fca51d09d9f0b6f9a736fbdbef3a82a1268e80a1b506de9e2a7c3a0` |
+| Raw official checkpoint SHA-256 | `aec3992a15648195e44d5b6bc3d971a19b272335086878cf1b7c6de5b411a4c1` (`weights/raw/dcae/0.013checkpoint_best.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | [CVL-UESTC/DCAE commit `e2525a00467cbc326045674c7e5e0f1d9964604b`](https://github.com/CVL-UESTC/DCAE/tree/e2525a00467cbc326045674c7e5e0f1d9964604b), MIT, with the same raw checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/dcae-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; symmetric zero padding to a multiple of 128 and at least 256 px; cuDNN disabled as required by the official evaluation entry points; crop back before quality metrics; payload divided by original pixels; per-image macro average |
+
+The source-equivalence gate used the complete 24-image Kodak set with the same
+checkpoint, CUDA device, RGB tensors, padding, crop, aggregation, and official
+`torch.backends.cudnn.enabled = False` setting. Likelihood estimated bpp,
+forward reconstruction, and actual decoded reconstruction all had maximum
+absolute delta `0.0` over the set. Before the official cuDNN condition was
+restored, ConvTranspose2d selected a different numerical path and seven images
+crossed entropy-symbol boundaries; those candidate observations were rejected
+and are not benchmark results.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.42827691 | 34.40778836 | 0.97978667 | 0.42777846 | 34.40778836 | 0.97978667 | +0.00049845 | +0.00000000 | +0.00000000 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.42827691 | 34.40778836 | 0.97978667 |
+| CLIC20-pro-val | 41 | 0.30698906 | 35.71317496 | 0.98093740 |
+| Tecnick | 100 | 0.29261622 | 35.90419793 | 0.98245190 |
+
+### Verdict and boundary
+
+Status: **integrated, accepted with a coder boundary**. `DCAELegacy` leaves the
+default `DCAE` class unchanged and preserves the released implementation's
+W-MSA arithmetic and `[scales, means]` entropy-context channel order. The
+legacy converter correspondingly retains the upstream first-layer weight
+order; normalizing both input and weight order was algebraically equivalent
+but did not preserve the floating-point accumulation path needed at entropy
+quantization boundaries.
+
+The official source places all five `y` channel slices in one ANS stream.
+Extend uses CompressAI's native five `y` streams plus `z`. On Kodak this adds
+`24.5` bytes per image on average (range `16–28` bytes), or `+0.00049845` bpp,
+while rate-estimation and reconstruction semantics remain identical. The work
+point therefore does not claim byte-identical source bitstreams. Integer-CDF
+implied rate and final file/container bpp remain unavailable and are not
+inferred from payload bpp.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

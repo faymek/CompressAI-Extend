@@ -235,8 +235,10 @@ def main() -> None:
         images = images[: args.max_images]
 
     device = select_device(args.device)
-    model = load_standard_model(config).to(device).eval()
     eval_cfg = config.get("eval", {})
+    cudnn_enabled = bool(eval_cfg.get("cudnn_enabled", True))
+    torch.backends.cudnn.enabled = cudnn_enabled
+    model = load_standard_model(config).to(device).eval()
     multiple = int(eval_cfg.get("input_multiple", 64))
     if multiple <= 0:
         raise ValueError("eval.input_multiple must be positive.")
@@ -268,6 +270,7 @@ def main() -> None:
         "dataset_path": str(dataset_root),
         "mode": args.mode,
         "device": str(device),
+        "cudnn_enabled": cudnn_enabled,
         "num_images": len(records),
         "metrics": average_records(records),
         "records": records,

@@ -803,6 +803,48 @@ class TestDcae:
         assert loaded.dict_head_num == 4
         assert loaded.dictionary_dim == 32
 
+    def test_dcae_legacy_preserves_state_layout_and_marks_wmsa(self):
+        from compressai.models.dcae import DCAE, DCAELegacy, _WMSA
+
+        standard = DCAE(**self._tiny_kwargs()).eval()
+        legacy = DCAELegacy(**self._tiny_kwargs()).eval()
+        assert set(legacy.state_dict()) == set(standard.state_dict())
+        legacy.load_state_dict(standard.state_dict())
+        attention_modules = [
+            module for module in legacy.modules() if isinstance(module, _WMSA)
+        ]
+        assert attention_modules
+        assert all(
+            getattr(module, "_dcae_source_exact", False) for module in attention_modules
+        )
+        z_hat = torch.rand(1, 64, 2, 2)
+        with torch.no_grad():
+            standard_side = standard.latent_codec.h_s(z_hat)
+            legacy_side = legacy.latent_codec.h_s(z_hat)
+        assert torch.equal(legacy_side[:, :80], standard_side[:, 80:])
+        assert torch.equal(legacy_side[:, 80:], standard_side[:, :80])
+
+    def test_dcae_legacy_conversion_preserves_source_query_order(self):
+        convert = _load_convert_fn(
+            "convert_dcae_checkpoint.py", "convert_upstream_dcae_state_dict"
+        )
+        convert_legacy = _load_convert_fn(
+            "convert_dcae_checkpoint.py",
+            "convert_upstream_dcae_legacy_state_dict",
+        )
+        weight = torch.arange(32 * 160).float().reshape(32, 160)
+        upstream = {
+            "dt": torch.zeros(8, 32),
+            "h_a.0.conv.weight": torch.zeros(64, 80, 5, 5),
+            "cc_mean_transforms.0.0.weight": torch.zeros(20, 240, 3, 3),
+            "dt_cross_attention.0.x_trans.weight": weight,
+        }
+        normalized = convert(upstream)
+        legacy = convert_legacy(upstream)
+        key = "latent_codec.y.channel_context.y0.cross_attention.x_trans.weight"
+        assert torch.equal(normalized[key][:, :80], weight[:, 80:160])
+        assert torch.equal(legacy[key], weight)
+
     def test_dcae_upstream_state_dict_conversion(self):
         convert_upstream_dcae_state_dict = _load_convert_fn(
             "convert_dcae_checkpoint.py", "convert_upstream_dcae_state_dict"

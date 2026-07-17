@@ -112,6 +112,20 @@ def convert_upstream_dcae_state_dict(
     ``[scales, means, ...]`` ordering to the containerized
     ``[means, scales, ...]`` ordering — see :func:`_swap_first_2m_in_channels`.
     """
+    return _convert_upstream_dcae_state_dict(state_dict, swap_query_order=True)
+
+
+def convert_upstream_dcae_legacy_state_dict(
+    state_dict: Dict[str, Tensor],
+) -> Dict[str, Tensor]:
+    """Convert without changing upstream's ``[scales, means]`` query order."""
+
+    return _convert_upstream_dcae_state_dict(state_dict, swap_query_order=False)
+
+
+def _convert_upstream_dcae_state_dict(
+    state_dict: Dict[str, Tensor], *, swap_query_order: bool
+) -> Dict[str, Tensor]:
     if not _is_upstream_layout(state_dict):
         return state_dict
 
@@ -160,7 +174,12 @@ def convert_upstream_dcae_state_dict(
             slice_idx, sub_idx = parts[0], parts[1]
             sub_tail = parts[2] if len(parts) > 2 else ""
             new_value = value
-            if swap_first_conv and sub_idx == "0" and sub_tail == "weight":
+            if (
+                swap_query_order
+                and swap_first_conv
+                and sub_idx == "0"
+                and sub_tail == "weight"
+            ):
                 new_value = _swap_first_2m_in_channels(value, m)
             dst_key = f"{dst_prefix.format(slice_idx=slice_idx)}.{sub_idx}"
             if sub_tail:
@@ -192,7 +211,7 @@ def convert_upstream_dcae_state_dict(
         tail = key[len("dt_cross_attention.") :]
         slice_idx, remainder = tail.split(".", 1)
         new_value = value
-        if remainder == "x_trans.weight":
+        if swap_query_order and remainder == "x_trans.weight":
             new_value = _swap_first_2m_in_channels(value, m)
         dst_key = (
             f"latent_codec.y.channel_context.y{slice_idx}.cross_attention.{remainder}"
