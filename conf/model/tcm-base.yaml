@@ -1,0 +1,11 @@
+# @package _global_
+# TCM Base (the paper/repository's N=96, often called Middle, scale).
+model:
+  type: compressai.models.tcm.TCM
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 96
+  M: 320
+  num_slices: 5
+  max_support_slices: 5

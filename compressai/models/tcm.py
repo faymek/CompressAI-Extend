@@ -55,7 +55,7 @@ from compressai.layers import (
     conv3x3,
     subpel_conv3x3,
 )
-from compressai.layers.attn import ConvTransBlock, SWAtten
+from compressai.layers.attn import ConvTransBlock, SWAtten, WMSA
 from compressai.models._helpers.auxt import (
     AuxTTransform,
     build_iwls_branch,
@@ -79,6 +79,7 @@ from compressai.registry import register_model
 
 __all__ = [
     "TCM",
+    "TCMLegacy",
 ]
 
 
@@ -151,6 +152,11 @@ class _LRPGaussianLatentCodec(GaussianConditionalLatentCodec):
 
 
 class _SideContextChannelGroupsLatentCodec(ChannelGroupsLatentCodec):
+    """TCM's side-conditioned channel groups.
+
+    The default preserves CompressAI's reusable per-group coding path.
+    """
+
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         if "y0" not in self.channel_context:
@@ -301,6 +307,10 @@ class TCM(SimpleVAECompressionModel):
         num_slices (int): Number of channel slices for the entropy model.
         max_support_slices (int): Per-slice context cap.
     """
+
+    _channel_groups_latent_codec_cls = _SideContextChannelGroupsLatentCodec
+    _emit_mean_support = True
+    _enable_exact_attention = False
 
     def __init__(
         self,
@@ -486,7 +496,7 @@ class TCM(SimpleVAECompressionModel):
                     mean_support_ch(k), mean_support_ch(k)
                 ),
                 side_split=M,
-                emit_mean_support=True,
+                emit_mean_support=self._emit_mean_support,
             )
             for k in range(num_slices)
         }
@@ -509,7 +519,7 @@ class TCM(SimpleVAECompressionModel):
                     entropy_bottleneck=EntropyBottleneck(hyper_channels),
                     quantizer="ste",
                 ),
-                "y": _SideContextChannelGroupsLatentCodec(
+                "y": self._channel_groups_latent_codec_cls(
                     groups=groups,
                     channel_context=channel_context,
                     latent_codec=y_latent_codec,
@@ -528,6 +538,10 @@ class TCM(SimpleVAECompressionModel):
                 build_iwls_branch(N, M),
                 compute_synthesis_aux_positions(config),
             )
+        if self._enable_exact_attention:
+            for module in self.modules():
+                if isinstance(module, WMSA):
+                    module.enable_exact_attention()
 
     @property
     def use_auxt(self) -> bool:
@@ -588,3 +602,18 @@ class TCM(SimpleVAECompressionModel):
                 f"unexpected={sorted(incompatible_keys.unexpected_keys)}"
             )
         return net
+
+
+@register_model("tcm-legacy")
+class TCMLegacy(TCM):
+    """Published LIC-TCM inference semantics on top of the official model.
+
+    ``TCM`` remains CompressAI's refactored implementation. This class reuses
+    its architecture and state-dict layout, changing the two observed
+    numerical differences required for reconstruction fidelity: hand-written
+    window-attention arithmetic and post-attention LRP support. It keeps
+    CompressAI's native per-channel-group entropy streams.
+    """
+
+    _emit_mean_support = "post"
+    _enable_exact_attention = True

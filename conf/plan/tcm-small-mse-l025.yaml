@@ -1,0 +1,53 @@
+# @package _global_
+defaults:
+  - /model: tcm-small-legacy
+  - _self_
+
+id: tcm-small
+run_id: mse-l025
+
+card:
+  name: Learned Image Compression with Mixed Transformer-CNN Architectures
+  family: tcm
+  variant: small
+  paper: CVPR 2023
+  metric: mse
+  lambda: 0.025
+  implementation: https://github.com/jmliu206/LIC_TCM
+
+# Runtime only reads this standard TCMLegacy artifact.
+load:
+  path: weights/tcm/small-mse-l025.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+# This one-time section is ignored by evaluation.
+prepare:
+  source:
+    path: weights/raw/tcm/0.025.pth.tar
+    url: https://drive.google.com/file/d/1rc4E2Rke1Jd8UnLq73NaXbfAdcBGGPKg/view?usp=drive_link
+    sha256: ac7c2eb755562ae09418cb876cc7149d32b1148b201bb02d406bf4e935b69b40
+    state_dict_key: state_dict
+    weights_only: true
+  converter:
+    file: examples/convert_tcm_checkpoint.py
+    function: convert_upstream_tcm_state_dict
+  load:
+    strict: true
+    allowed_missing_suffixes: [relative_position_index]
+  update:
+    force: true
+  smoke:
+    # The published TCM attention requires a divisible 256x256 smoke.
+    size: 256
+
+eval:
+  # Match the authors' evaluation preprocessing for TCM.
+  input_multiple: 128
+  # The published hyper/context attention cannot code smaller valid windows.
+  min_input_size: 256
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

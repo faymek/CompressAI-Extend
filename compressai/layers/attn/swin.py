@@ -200,6 +200,7 @@ class WMSA(nn.Module):
 
         self.window_size = window_size
         self.shift_size = 0 if type == "W" else window_size // 2
+        self._exact_attention = False
         self.attn = WindowAttention(
             dim=input_dim,
             window_size=window_size,
@@ -219,7 +220,131 @@ class WMSA(nn.Module):
             else nn.Identity()
         )
 
+    def _forward_exact_attention(self, input_tensor: Tensor) -> Tensor:
+        """Match the original LIC-TCM attention arithmetic exactly.
+
+        The published TCM checkpoints use a hand-written ``einsum`` attention
+        path. ``timm.WindowAttention`` is mathematically equivalent but uses
+        a different operation order, whose small floating-point differences
+        accumulate through TCM's residual blocks. This branch preserves the
+        existing CompressAI state-dict layout while reproducing the authors'
+        inference arithmetic. It intentionally requires source-compatible
+        window-aligned inputs; TCM's evaluator supplies that padding.
+        """
+        batch_size, height, width, channels = input_tensor.shape
+        if height % self.window_size or width % self.window_size:
+            raise ValueError(
+                "exact_attention requires height and width divisible by "
+                f"window_size={self.window_size}, got {(height, width)}."
+            )
+
+        output = input_tensor
+        if self.shift_size > 0:
+            output = torch.roll(
+                output,
+                shifts=(-self.shift_size, -self.shift_size),
+                dims=(1, 2),
+            )
+
+        window_height = height // self.window_size
+        window_width = width // self.window_size
+        token_count = self.window_size * self.window_size
+        output = output.reshape(
+            batch_size,
+            window_height,
+            self.window_size,
+            window_width,
+            self.window_size,
+            channels,
+        )
+        output = output.permute(0, 1, 3, 2, 4, 5).reshape(
+            batch_size,
+            window_height * window_width,
+            token_count,
+            channels,
+        )
+
+        num_heads = self.attn.num_heads
+        head_dim = channels // num_heads
+        qkv = self.attn.qkv(output)
+        q, k, v = qkv.reshape(
+            batch_size,
+            window_height * window_width,
+            token_count,
+            3 * num_heads,
+            head_dim,
+        ).permute(3, 0, 1, 2, 4).chunk(3, dim=0)
+        similarity = torch.einsum("hbwpc,hbwqc->hbwpq", q, k) * self.attn.scale
+        relative_bias = self.attn.relative_position_bias_table[
+            self.attn.relative_position_index.reshape(-1)
+        ].reshape(token_count, token_count, num_heads).permute(2, 0, 1)
+        similarity = similarity + relative_bias[:, None, None]
+
+        if self.shift_size > 0:
+            attention_mask = torch.zeros(
+                window_height,
+                window_width,
+                self.window_size,
+                self.window_size,
+                self.window_size,
+                self.window_size,
+                dtype=torch.bool,
+                device=output.device,
+            )
+            split = self.window_size - self.shift_size
+            attention_mask[-1, :, :split, :, split:, :] = True
+            attention_mask[-1, :, split:, :, :split, :] = True
+            attention_mask[:, -1, :, :split, :, split:] = True
+            attention_mask[:, -1, :, split:, :, :split] = True
+            attention_mask = attention_mask.reshape(
+                1,
+                1,
+                window_height * window_width,
+                token_count,
+                token_count,
+            )
+            similarity = similarity.masked_fill_(attention_mask, float("-inf"))
+
+        probabilities = F.softmax(similarity, dim=-1)
+        output = torch.einsum("hbwij,hbwjc->hbwic", probabilities, v)
+        output = output.permute(1, 2, 3, 0, 4).reshape(
+            batch_size,
+            window_height * window_width,
+            token_count,
+            channels,
+        )
+        output = self.output_proj(output)
+        output = output.reshape(
+            batch_size,
+            window_height,
+            window_width,
+            self.window_size,
+            self.window_size,
+            channels,
+        )
+        output = output.permute(0, 1, 3, 2, 4, 5).reshape(
+            batch_size,
+            height,
+            width,
+            channels,
+        )
+
+        if self.shift_size > 0:
+            output = torch.roll(
+                output,
+                shifts=(self.shift_size, self.shift_size),
+                dims=(1, 2),
+            )
+        return output
+
+    def enable_exact_attention(self) -> None:
+        """Use the deterministic operation order needed by legacy models."""
+        self._exact_attention = True
+
     def forward(self, input_tensor: Tensor) -> Tensor:
+        if self._exact_attention:
+            return self._forward_exact_attention(input_tensor)
+
         _, height, width, _ = input_tensor.shape
         output, pad_height, pad_width = pad_to_window_multiple(
             input_tensor,

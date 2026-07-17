@@ -1,0 +1,224 @@
+"""Convert one raw third-party checkpoint into a standard Extend checkpoint.
+
+Example:
+    uv run python -m my.prepare_checkpoint conf/plan/tcm-small-mse-l025.yaml --device cuda
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import torch
+
+from my.model_zoo import (
+    STANDARD_CHECKPOINT_FORMAT,
+    extract_state_dict,
+    instantiate_model,
+    load_config,
+    load_file_symbol,
+    load_model_state_dict,
+    load_standard_model,
+    model_definition,
+    resolve_project_path,
+    sha256_file,
+)
+
+
+def count_payload_bytes(value: Any) -> int:
+    if isinstance(value, bytes):
+        return len(value)
+    if isinstance(value, (list, tuple)):
+        return sum(count_payload_bytes(item) for item in value)
+    if isinstance(value, dict):
+        return sum(count_payload_bytes(item) for item in value.values())
+    return 0
+
+
+@torch.inference_mode()
+def actual_coding_smoke(
+    model: torch.nn.Module,
+    *,
+    device: torch.device,
+    size: int,
+) -> dict[str, float | int]:
+    model = model.to(device).eval()
+    image = torch.rand(1, 3, size, size, device=device)
+    encoded = model.compress(image)
+    decoded = model.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+
+    if decoded.shape != image.shape:
+        raise RuntimeError(
+            f"Actual-coding shape mismatch: decoded={tuple(decoded.shape)}, "
+            f"input={tuple(image.shape)}"
+        )
+    if not torch.isfinite(decoded).all():
+        raise RuntimeError("Actual-coding smoke test produced non-finite reconstruction.")
+
+    payload_bytes = count_payload_bytes(encoded["strings"])
+    return {
+        "input_size": size,
+        "payload_bytes": payload_bytes,
+        "payload_bpp": payload_bytes * 8.0 / (size * size),
+    }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("config", type=Path, help="Model YAML path, relative to repo root.")
+    parser.add_argument(
+        "--device",
+        choices=("auto", "cpu", "cuda"),
+        default="auto",
+        help="Device for the post-save actual-coding smoke test.",
+    )
+    parser.add_argument(
+        "--skip-smoke",
+        action="store_true",
+        help="Only convert, validate, update and save the standard checkpoint.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Allow replacing an existing standard checkpoint.",
+    )
+    return parser.parse_args()
+
+
+def select_device(requested: str) -> torch.device:
+    if requested == "auto":
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if requested == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but torch.cuda.is_available() is false.")
+    return torch.device(requested)
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    prepare_cfg = config.get("prepare")
+    load_cfg = config.get("load")
+    if not isinstance(prepare_cfg, dict) or not isinstance(load_cfg, dict):
+        raise KeyError("Preparation requires top-level 'prepare' and 'load' mappings.")
+    if prepare_cfg.get("enabled") is False:
+        reason = str(prepare_cfg.get("blocked_reason", "no reason was supplied"))
+        raise RuntimeError(f"Preparation is disabled for this plan: {reason}")
+
+    source_cfg = prepare_cfg.get("source")
+    converter_cfg = prepare_cfg.get("converter")
+    if not isinstance(source_cfg, dict) or not isinstance(converter_cfg, dict):
+        raise KeyError("Preparation requires 'prepare.source' and 'prepare.converter'.")
+
+    source_path = resolve_project_path(str(source_cfg["path"]))
+    destination_path = resolve_project_path(str(load_cfg["path"]))
+    if not source_path.is_file():
+        raise FileNotFoundError(f"Raw checkpoint does not exist: {source_path}")
+    if destination_path.exists() and not args.force:
+        raise FileExistsError(
+            f"Refusing to overwrite existing standard checkpoint: {destination_path}. "
+            "Pass --force only after inspecting its provenance."
+        )
+
+    source_sha256 = sha256_file(source_path)
+    expected_source_sha256 = source_cfg.get("sha256")
+    if expected_source_sha256 is not None and source_sha256 != str(expected_source_sha256):
+        raise RuntimeError(
+            "Raw checkpoint checksum does not match the YAML provenance: "
+            f"expected={expected_source_sha256}, received={source_sha256}."
+        )
+
+    raw_checkpoint = torch.load(
+        source_path,
+        map_location="cpu",
+        weights_only=bool(source_cfg.get("weights_only", True)),
+    )
+    raw_state_dict = extract_state_dict(
+        raw_checkpoint,
+        source_cfg.get("state_dict_key", "state_dict"),
+    )
+
+    converter = load_file_symbol(
+        str(converter_cfg["file"]),
+        str(converter_cfg["function"]),
+    )
+    converted_state_dict = converter(raw_state_dict)
+
+    prepare_load_cfg = prepare_cfg.get("load", {})
+    if not isinstance(prepare_load_cfg, dict):
+        raise TypeError("prepare.load must be a mapping when provided.")
+    allowed_missing_suffixes = prepare_load_cfg.get("allowed_missing_suffixes", [])
+    if not isinstance(allowed_missing_suffixes, list) or not all(
+        isinstance(value, str) for value in allowed_missing_suffixes
+    ):
+        raise TypeError("prepare.load.allowed_missing_suffixes must be a list of strings.")
+
+    model = instantiate_model(config).cpu().eval()
+    load_model_state_dict(
+        model,
+        converted_state_dict,
+        strict=bool(prepare_load_cfg.get("strict", True)),
+        allowed_missing_suffixes=tuple(allowed_missing_suffixes),
+    )
+
+    update_cfg = prepare_cfg.get("update", {})
+    force_update = bool(update_cfg.get("force", True))
+    was_updated = bool(model.update(force=force_update))
+
+    metadata = {
+        "format": STANDARD_CHECKPOINT_FORMAT,
+        "model_id": config.get("id"),
+        "run_id": config.get("run_id"),
+        "model": model_definition(config),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": {
+            "path": str(source_path.relative_to(resolve_project_path("."))),
+            "url": source_cfg.get("url"),
+            "sha256": source_sha256,
+        },
+        "converter": {
+            "file": converter_cfg["file"],
+            "function": converter_cfg["function"],
+        },
+        "post_load_update": {
+            "force": force_update,
+            "changed_cdf_state": was_updated,
+        },
+    }
+    standard_checkpoint = {
+        "format": STANDARD_CHECKPOINT_FORMAT,
+        "state_dict": model.state_dict(),
+        "meta": metadata,
+    }
+
+    destination_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = destination_path.with_suffix(destination_path.suffix + ".tmp")
+    torch.save(standard_checkpoint, temporary_path)
+    temporary_path.replace(destination_path)
+
+    reloaded = load_standard_model(config)
+    result: dict[str, Any] = {
+        "standard_checkpoint": str(destination_path.relative_to(resolve_project_path("."))),
+        "standard_sha256": sha256_file(destination_path),
+        "source_sha256": source_sha256,
+        "model_type": type(reloaded).__name__,
+        "cdf_state_updated": was_updated,
+    }
+
+    if not args.skip_smoke:
+        smoke_cfg = prepare_cfg.get("smoke", {})
+        size = int(smoke_cfg.get("size", 64))
+        result["actual_coding_smoke"] = actual_coding_smoke(
+            reloaded,
+            device=select_device(args.device),
+            size=size,
+        )
+
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
