@@ -367,6 +367,35 @@ class TestStf:
             out_loaded = loaded(x)
         assert torch.allclose(out["x_hat"], out_loaded["x_hat"])
 
+    def test_stf_legacy_keeps_state_layout_and_selects_source_arithmetic(self):
+        from compressai.models.stf import STFLegacy, SymmetricalTransFormer
+
+        kwargs = {
+            "embed_dim": 24,
+            "depths": (1, 1, 1, 1),
+            "num_heads": (2, 2, 2, 2),
+            "num_slices": 4,
+            "max_support_slices": 2,
+        }
+        default = SymmetricalTransFormer(**kwargs).eval()
+        legacy = STFLegacy(**kwargs).eval()
+
+        assert default.state_dict().keys() == legacy.state_dict().keys()
+        legacy.load_state_dict(default.state_dict(), strict=True)
+        assert not any(
+            getattr(block, "_stf_source_exact", False)
+            for layer in (*default.layers, *default.syn_layers)
+            for block in layer.blocks
+        )
+        assert all(
+            getattr(block, "_stf_source_exact", False)
+            for layer in (*legacy.layers, *legacy.syn_layers)
+            for block in layer.blocks
+        )
+        with torch.no_grad():
+            output = legacy(torch.rand(1, 3, 128, 128))
+        assert output["x_hat"].shape == (1, 3, 128, 128)
+
     def test_stf_upstream_state_dict_conversion(self):
         convert_upstream_stf_state_dict = _load_convert_fn(
             "convert_stf_checkpoint.py", "convert_upstream_stf_state_dict"

@@ -26,7 +26,17 @@ from torchvision.transforms import ToTensor
 from my.model_zoo import load_config, load_standard_model, resolve_project_path
 
 
-IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".pgm", ".png", ".ppm", ".tif", ".tiff", ".webp"}
+IMAGE_EXTENSIONS = {
+    ".bmp",
+    ".jpeg",
+    ".jpg",
+    ".pgm",
+    ".png",
+    ".ppm",
+    ".tif",
+    ".tiff",
+    ".webp",
+}
 
 
 def count_payload_bytes(value: Any) -> int:
@@ -41,12 +51,18 @@ def count_payload_bytes(value: Any) -> int:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("config", type=Path, help="Model YAML path, relative to repo root.")
-    parser.add_argument("--dataset", required=True, help="Dataset key from YAML or a local path.")
+    parser.add_argument(
+        "config", type=Path, help="Model YAML path, relative to repo root."
+    )
+    parser.add_argument(
+        "--dataset", required=True, help="Dataset key from YAML or a local path."
+    )
     parser.add_argument("--mode", choices=("actual", "estimate"), default="actual")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--max-images", type=int, default=None)
-    parser.add_argument("--output", type=Path, default=None, help="Optional JSON result path.")
+    parser.add_argument(
+        "--output", type=Path, default=None, help="Optional JSON result path."
+    )
     return parser.parse_args()
 
 
@@ -86,7 +102,8 @@ def pad_to_multiple(
     multiple: int,
     *,
     min_input_size: int = 0,
-) -> tuple[torch.Tensor, tuple[int, int]]:
+    padding: str = "trailing",
+) -> tuple[torch.Tensor, tuple[int, int], tuple[int, int]]:
     height, width = image.shape[-2:]
     if multiple <= 0:
         raise ValueError("input multiple must be positive.")
@@ -95,7 +112,16 @@ def pad_to_multiple(
     minimum = math.ceil(min_input_size / multiple) * multiple
     padded_height = max(minimum, math.ceil(height / multiple) * multiple)
     padded_width = max(minimum, math.ceil(width / multiple) * multiple)
-    return F.pad(image, (0, padded_width - width, 0, padded_height - height)), (height, width)
+    if padding == "trailing":
+        left = top = 0
+    elif padding == "symmetric":
+        left = (padded_width - width) // 2
+        top = (padded_height - height) // 2
+    else:
+        raise ValueError("eval.padding must be 'trailing' or 'symmetric'.")
+    right = padded_width - width - left
+    bottom = padded_height - height - top
+    return F.pad(image, (left, right, top, bottom)), (height, width), (top, left)
 
 
 def synchronize(device: torch.device) -> None:
@@ -103,7 +129,9 @@ def synchronize(device: torch.device) -> None:
         torch.cuda.synchronize(device)
 
 
-def measure_quality(reconstruction: torch.Tensor, image: torch.Tensor) -> dict[str, float]:
+def measure_quality(
+    reconstruction: torch.Tensor, image: torch.Tensor
+) -> dict[str, float]:
     mse = F.mse_loss(reconstruction, image).item()
     psnr = 100.0 if mse < 1e-10 else -10.0 * math.log10(mse)
     return {
@@ -119,14 +147,16 @@ def evaluate_image(
     *,
     multiple: int,
     min_input_size: int = 0,
+    padding: str = "trailing",
     mode: str,
     device: torch.device,
 ) -> dict[str, float | int | list[int]]:
     image = image.unsqueeze(0).to(device)
-    padded, original_size = pad_to_multiple(
+    padded, original_size, crop_origin = pad_to_multiple(
         image,
         multiple,
         min_input_size=min_input_size,
+        padding=padding,
     )
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
@@ -143,8 +173,10 @@ def evaluate_image(
         reconstructed = model.decompress(encoded["strings"], encoded["shape"])["x_hat"]
         synchronize(device)
         dec_seconds = time.perf_counter() - start
-        payload_bpp = count_payload_bytes(encoded["strings"]) * 8.0 / (
-            original_size[0] * original_size[1]
+        payload_bpp = (
+            count_payload_bytes(encoded["strings"])
+            * 8.0
+            / (original_size[0] * original_size[1])
         )
     else:
         synchronize(device)
@@ -160,13 +192,17 @@ def evaluate_image(
         enc_seconds = elapsed
         dec_seconds = 0.0
 
-    reconstructed = reconstructed[..., : original_size[0], : original_size[1]].clamp(0, 1)
+    top, left = crop_origin
+    reconstructed = reconstructed[
+        ..., top : top + original_size[0], left : left + original_size[1]
+    ].clamp(0, 1)
     result: dict[str, float | int | list[int]] = {
         "payload_bpp": payload_bpp,
         "enc_seconds": enc_seconds,
         "dec_seconds": dec_seconds,
         "original_size": list(original_size),
         "padded_size": list(padded.shape[-2:]),
+        "crop_origin": list(crop_origin),
     }
     result.update(measure_quality(reconstructed, image))
     if device.type == "cuda":
@@ -207,6 +243,7 @@ def main() -> None:
     min_input_size = int(eval_cfg.get("min_input_size", 0))
     if min_input_size < 0:
         raise ValueError("eval.min_input_size must be non-negative.")
+    padding = str(eval_cfg.get("padding", "trailing"))
 
     records = []
     to_tensor = ToTensor()
@@ -218,6 +255,7 @@ def main() -> None:
             image,
             multiple=multiple,
             min_input_size=min_input_size,
+            padding=padding,
             mode=args.mode,
             device=device,
         )

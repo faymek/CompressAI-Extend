@@ -142,3 +142,7 @@ dmypy.json
 
 # PyCharm
 .idea/
+
+# Local evaluation assets (never versioned)
+data/
+weights/

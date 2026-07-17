@@ -69,6 +69,7 @@ from compressai.models.utils import conv, deconv
 from compressai.registry import register_model
 
 __all__ = [
+    "STFLegacy",
     "SymmetricalTransFormer",
     "WACNN",
 ]
@@ -228,6 +229,144 @@ class _STFBasicLayer(nn.Module):
                 "relative_position_index", index, persistent=True
             )
 
+    @staticmethod
+    def _source_window_partition(input_tensor: Tensor, window_size: int) -> Tensor:
+        batch_size, height, width, channels = input_tensor.shape
+        output = input_tensor.view(
+            batch_size,
+            height // window_size,
+            window_size,
+            width // window_size,
+            window_size,
+            channels,
+        )
+        return (
+            output.permute(0, 1, 3, 2, 4, 5)
+            .contiguous()
+            .view(-1, window_size, window_size, channels)
+        )
+
+    @staticmethod
+    def _source_window_reverse(
+        windows: Tensor, window_size: int, height: int, width: int
+    ) -> Tensor:
+        batch_size = int(windows.shape[0] / (height * width / window_size**2))
+        output = windows.view(
+            batch_size,
+            height // window_size,
+            width // window_size,
+            window_size,
+            window_size,
+            -1,
+        )
+        return (
+            output.permute(0, 1, 3, 2, 4, 5)
+            .contiguous()
+            .view(batch_size, height, width, -1)
+        )
+
+    def _source_block_forward(self, block: nn.Module, input_tensor: Tensor) -> Tensor:
+        """Run one Swin block with the released STF arithmetic order.
+
+        The current timm block is mathematically equivalent, but tiny floating-point
+        differences can cross entropy-symbol boundaries for historical checkpoints.
+        This path keeps the exact same parameters and state-dict layout while matching
+        the author implementation used as the one-time source oracle.
+        """
+        batch_size, height, width, channels = input_tensor.shape
+        shortcut = input_tensor
+        output = block.norm1(input_tensor).view(batch_size, height, width, channels)
+
+        pad_right = (self.window_size - width % self.window_size) % self.window_size
+        pad_bottom = (self.window_size - height % self.window_size) % self.window_size
+        output = nn.functional.pad(output, (0, 0, 0, pad_right, 0, pad_bottom))
+        padded_height, padded_width = output.shape[1:3]
+
+        shift_size = int(block.shift_size[0])
+        if shift_size > 0:
+            output = torch.roll(output, shifts=(-shift_size, -shift_size), dims=(1, 2))
+
+        windows = self._source_window_partition(output, self.window_size).view(
+            -1, self.window_size**2, channels
+        )
+        attention = block.attn
+        qkv = (
+            attention.qkv(windows)
+            .reshape(
+                windows.shape[0],
+                windows.shape[1],
+                3,
+                attention.num_heads,
+                channels // attention.num_heads,
+            )
+            .permute(2, 0, 3, 1, 4)
+            .contiguous()
+        )
+        query, key, value = qkv[0], qkv[1], qkv[2]
+        query = query * attention.scale
+        scores = query @ key.transpose(-2, -1)
+        relative_bias = attention.relative_position_bias_table[
+            attention.relative_position_index.view(-1)
+        ].view(self.window_size**2, self.window_size**2, -1)
+        relative_bias = relative_bias.permute(2, 0, 1).contiguous()
+        scores = scores + relative_bias.unsqueeze(0)
+
+        if shift_size > 0:
+            mask = torch.zeros(
+                (1, padded_height, padded_width, 1),
+                dtype=scores.dtype,
+                device=scores.device,
+            )
+            height_slices = (
+                slice(0, -self.window_size),
+                slice(-self.window_size, -shift_size),
+                slice(-shift_size, None),
+            )
+            width_slices = height_slices
+            count = 0
+            for height_slice in height_slices:
+                for width_slice in width_slices:
+                    mask[:, height_slice, width_slice, :] = count
+                    count += 1
+            mask_windows = self._source_window_partition(mask, self.window_size).view(
+                -1, self.window_size**2
+            )
+            attention_mask = mask_windows.unsqueeze(1) - mask_windows.unsqueeze(2)
+            attention_mask = attention_mask.masked_fill(
+                attention_mask != 0, -100.0
+            ).masked_fill(attention_mask == 0, 0.0)
+            num_windows = attention_mask.shape[0]
+            scores = scores.view(
+                windows.shape[0] // num_windows,
+                num_windows,
+                attention.num_heads,
+                windows.shape[1],
+                windows.shape[1],
+            ) + attention_mask.unsqueeze(1).unsqueeze(0)
+            scores = scores.view(
+                -1, attention.num_heads, windows.shape[1], windows.shape[1]
+            )
+
+        scores = attention.softmax(scores)
+        scores = attention.attn_drop(scores)
+        windows = (
+            (scores @ value)
+            .transpose(1, 2)
+            .reshape(windows.shape[0], windows.shape[1], channels)
+        )
+        windows = attention.proj_drop(attention.proj(windows))
+        windows = windows.view(-1, self.window_size, self.window_size, channels)
+        output = self._source_window_reverse(
+            windows, self.window_size, padded_height, padded_width
+        )
+        if shift_size > 0:
+            output = torch.roll(output, shifts=(shift_size, shift_size), dims=(1, 2))
+        if pad_right > 0 or pad_bottom > 0:
+            output = output[:, :height, :width, :].contiguous()
+
+        output = shortcut + block.drop_path1(output)
+        return output + block.drop_path2(block.mlp(block.norm2(output)))
+
     def forward(
         self, input_tensor: Tensor, height: int, width: int
     ) -> tuple[Tensor, int, int]:
@@ -236,7 +375,10 @@ class _STFBasicLayer(nn.Module):
             raise ValueError("input feature has wrong size")
         x = input_tensor.view(batch_size, height, width, channels)
         for block in self.blocks:
-            x = block(x)
+            if getattr(block, "_stf_source_exact", False):
+                x = self._source_block_forward(block, x)
+            else:
+                x = block(x)
         x = x.reshape(batch_size, height * width, channels)
 
         if self.downsample is None:
@@ -791,3 +933,19 @@ class SymmetricalTransFormer(CompressionModel):
         )
         net.load_state_dict(state_dict)
         return net
+
+
+@register_model("stf-legacy")
+class STFLegacy(SymmetricalTransFormer):
+    """STF with the released source implementation's Swin arithmetic order.
+
+    This compatibility class preserves the standard STF parameter/state layout.
+    It only selects the historical attention execution order needed by published
+    checkpoints; the default :class:`SymmetricalTransFormer` remains unchanged.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        for layer in (*self.layers, *self.syn_layers):
+            for block in layer.blocks:
+                block._stf_source_exact = True

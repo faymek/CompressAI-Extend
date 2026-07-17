@@ -1,0 +1,138 @@
+# Reproduction Results
+
+This is the append-only record for integrated model work points.  Each entry
+ties a YAML plan ID to an immutable standard checkpoint, the measured result,
+and a clearly classified reference.  It is the source of truth for deciding
+whether a later integration reproduces its intended implementation.
+
+## Recording rules
+
+- The work-point key is `<id>/<run_id>` from its `conf/plan/*.yaml` file.
+- `payload bpp` means entropy-coded payload bytes from `compress()`, divided by
+  the unpadded input pixel count.  It is not estimated likelihood bpp.
+- `delta = Extend - reference`.  A positive rate delta means Extend emits more
+  bits; positive PSNR or MS-SSIM deltas mean higher reconstructed quality.
+- Every reference must state whether it is a same-protocol run of the official
+  implementation, a published paper/README value, or unavailable.  Do not
+  compare numbers across incompatible crop, colour, padding, coder, or
+  aggregation protocols as an exact reproduction claim.
+
+## 2026-07-18 — `tcm-small/mse-l025`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `tcm-small/mse-l025` |
+| Plan | `conf/plan/tcm-small-mse-l025.yaml` |
+| Model config | `conf/model/tcm-small-legacy.yaml` |
+| Model | `compressai.models.tcm.TCMLegacy` (`N=64`, `M=320`, MSE `lambda=0.025`) |
+| Standard checkpoint | `weights/tcm/small-mse-l025.caext.pth` |
+| Standard checkpoint SHA-256 | `2b459586afc909acbbf8a130480b2819c2e75b7dab554a8955ffb13f11c03055` |
+| Raw official checkpoint SHA-256 | `ac7c2eb755562ae09418cb876cc7149d32b1148b201bb02d406bf4e935b69b40` (`weights/raw/tcm/0.025.pth.tar`) |
+| Official implementation reference | [LIC-TCM commit `6c6d7a364817a4c372bd210dbbcb175f9172caa0`](https://github.com/jmliu206/LIC_TCM/tree/6c6d7a364817a4c372bd210dbbcb175f9172caa0) with the same raw checkpoint |
+| Extend implementation revision | `f2cd8a9` |
+| Evaluation | `python -m my.eval_standard conf/plan/tcm-small-mse-l025.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; right/bottom zero padding to a multiple of 128 and at least 256 px; crop back before quality metrics; per-image macro average |
+
+The reference below is a local, same-dataset, same-checkpoint run of the
+official LIC-TCM implementation, **not** a digitized paper R-D curve.  This is
+the appropriate exact baseline for integration fidelity.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.65344238 | 36.05555356 | 0.98604510 | 0.65296766 | 36.05555356 | 0.98604510 | +0.00047472 | +0.00000000 | +0.00000000 |
+| CLIC20-pro-val | 41 | 0.46309265 | 37.06121194 | 0.98577792 | 0.46296169 | 37.06121194 | 0.98577792 | +0.00013096 | +0.00000000 | +0.00000000 |
+| Tecnick | 100 | 0.43871022 | 37.12251150 | 0.98654800 | 0.43857733 | 37.12251150 | 0.98654800 | +0.00013289 | +0.00000000 | +0.00000000 |
+
+### Verdict and boundary
+
+`TCMLegacy` reproduces the official implementation's reconstruction under the
+same protocol: forward and actual decoded outputs, PSNR, and MS-SSIM match.
+The small, stable payload increase is intentional.  The official source places
+all five `y` channel groups in one ANS stream; Extend uses CompressAI's native
+per-group entropy streams (five `y` streams plus `z`), which adds stream
+termination overhead.  Therefore this work point is accepted for numerical
+reconstruction fidelity, but does **not** claim byte-identical source
+bitstreams.
+
+For rate-estimation bookkeeping, Kodak likelihood bpp is `0.65068255` while
+actual payload bpp is `0.65344238` (`+0.00275983`).  That is the expected
+continuous-likelihood versus integer-CDF/ANS distinction and is separate from
+the official-source delta above.
+
+## 2026-07-18 — `stf/mse-l013`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `stf/mse-l013` |
+| Plan | `conf/plan/stf-mse-l013.yaml` |
+| Model config | `conf/model/stf-legacy.yaml` |
+| Model | `compressai.models.stf.STFLegacy` (MSE `lambda=0.013`) |
+| Standard checkpoint | `weights/stf/mse-l013.caext.pth` |
+| Standard checkpoint SHA-256 | `43044b5620d97938265962effa17b4d0b0c99e3b784495cef25b41d9175cfd8c` |
+| Raw official checkpoint SHA-256 | `d4a70f32bbc4faa2c7b594e8a5168a357fdb4b3c1444b55bb9c6f0a87bac3fe9` (`weights/raw/stf/stf_013_best.pth.tar`) |
+| Official implementation reference | [Googolxx/STF commit `bbcfe3a48f195eda1e3af4a103ae4d00b5b84331`](https://github.com/Googolxx/STF/tree/bbcfe3a48f195eda1e3af4a103ae4d00b5b84331), Apache-2.0, with the same raw checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/stf-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; symmetric zero padding to a multiple of 64 and at least 256 px; crop back before quality metrics; payload divided by original pixels; per-image macro average |
+
+The source-equivalence gate used the complete 24-image Kodak set with the same
+checkpoint, CUDA device, RGB tensors, padding, crop, and macro aggregation.
+Likelihood estimated bpp matched exactly, and both forward and actual decoded
+reconstructions had maximum absolute delta `0.0` over the set.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.45990668 | 33.98778132 | 0.97857915 | 0.45857069 | 33.98778132 | 0.97857915 | +0.00133599 | +0.00000000 | +0.00000000 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.45990668 | 33.98778132 | 0.97857915 |
+| CLIC20-pro-val | 41 | 0.33063864 | 35.28104733 | 0.98003408 |
+| Tecnick | 100 | 0.31992844 | 35.39244853 | 0.98155918 |
+
+### Verdict and boundary
+
+Status: **integrated, accepted with a coder boundary**. `STFLegacy` keeps the
+default `SymmetricalTransFormer` unchanged and only restores the released
+source implementation's Swin arithmetic order. This is necessary because the
+mathematically equivalent timm execution order caused small floating-point
+differences and, on two Kodak images, crossed entropy-symbol boundaries. The
+independently named compatibility class eliminates that mismatch.
+
+The official source places all 12 `y` channel slices in one ANS stream. Extend
+uses CompressAI's native per-group streams (12 `y` streams plus `z`). On Kodak
+this adds `65.67` bytes per image on average (range `60–76` bytes), or
+`+0.00133599` bpp, while reconstruction, PSNR, and MS-SSIM remain identical.
+Therefore the work point is source-equivalent for probability/reconstruction
+semantics and accepted for actual coding, but it does not claim byte-identical
+source bitstreams. Integer-CDF implied rate and final file/container bpp are
+unavailable in the current evaluator and are not inferred from payload bpp.
+
+## Entry template
+
+Copy this section for each newly integrated work point; leave a metric as
+`unavailable` rather than inferring it.
+
+```markdown
+## YYYY-MM-DD — `<id>/<run_id>`
+
+| Field | Value |
+|---|---|
+| Plan | `conf/plan/...yaml` |
+| Model config / type | |
+| Standard checkpoint SHA-256 | |
+| Raw checkpoint and source revision | |
+| Extend revision | |
+| Evaluation command and protocol | |
+
+| Dataset | Images | Extend payload bpp | Extend PSNR | Extend MS-SSIM | Reference type/source | Reference metrics | Delta | Verdict |
+|---|---:|---:|---:|---:|---|---|---|---|
+
+### Boundary / explanation
+```

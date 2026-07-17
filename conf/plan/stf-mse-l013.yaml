@@ -1,0 +1,50 @@
+# @package _global_
+defaults:
+  - /model: stf-legacy
+  - _self_
+
+id: stf
+run_id: mse-l013
+
+card:
+  name: The Devil Is in the Details - Window-based Attention for Image Compression
+  family: stf
+  variant: symmetrical-transformer
+  paper: CVPR 2022
+  metric: mse
+  lambda: 0.013
+  implementation: https://github.com/Googolxx/STF
+
+load:
+  path: weights/stf/mse-l013.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+prepare:
+  source:
+    path: weights/raw/stf/stf_013_best.pth.tar
+    url: https://drive.google.com/file/d/1mupv4vcs8wpNdXCPclXghliikJyYjgj-/view?usp=share_link
+    sha256: d4a70f32bbc4faa2c7b594e8a5168a357fdb4b3c1444b55bb9c6f0a87bac3fe9
+    state_dict_key: state_dict
+    weights_only: true
+  converter:
+    file: examples/convert_stf_checkpoint.py
+    function: convert_upstream_stf_state_dict
+  load:
+    strict: true
+    allowed_missing_suffixes: [relative_position_index]
+  update:
+    force: true
+  smoke:
+    size: 256
+
+eval:
+  # The official evaluator symmetrically pads each image to a multiple of 64.
+  input_multiple: 64
+  padding: symmetric
+  min_input_size: 256
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
