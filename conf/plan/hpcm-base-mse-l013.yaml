@@ -1,0 +1,48 @@
+# @package _global_
+defaults:
+  - /model: hpcm-base
+  - _self_
+
+id: hpcm-base
+run_id: mse-l013
+
+card:
+  name: Learned Image Compression with Hierarchical Progressive Context Modeling
+  family: hpcm
+  variant: base
+  paper: ICCV 2025
+  metric: mse
+  lambda: 0.013
+  implementation: https://github.com/lyq133/LIC-HPCM
+
+load:
+  path: weights/hpcm/base-mse-l013.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+prepare:
+  source:
+    path: weights/raw/hpcm/base-mse-l013.pth.tar
+    url: https://drive.google.com/file/d/1Snq7vkWQdApzCe-gK_V-WuRyMHQRL443/view
+    sha256: e5482944f70d7ed75109f291ac0af782670c513733acda97f813ffef7fca247d
+    state_dict_key: null
+    weights_only: true
+  converter:
+    file: examples/convert_hpcm_checkpoint.py
+    function: convert_upstream_hpcm_base_state_dict
+  load:
+    strict: true
+  update:
+    force: true
+  smoke:
+    size: 256
+
+eval:
+  input_multiple: 256
+  padding: symmetric
+  min_input_size: 0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

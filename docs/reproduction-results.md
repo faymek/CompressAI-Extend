@@ -282,6 +282,65 @@ point therefore does not claim byte-identical source bitstreams. Integer-CDF
 implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
+## 2026-07-18 — `hpcm-base/mse-l013`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `hpcm-base/mse-l013` |
+| Plan | `conf/plan/hpcm-base-mse-l013.yaml` |
+| Model config | `conf/model/hpcm-base.yaml` |
+| Model | `compressai.models.hpcm.HPCMBase` (`M=320`, `N=256`, MSE `lambda=0.013`) |
+| Standard checkpoint | `weights/hpcm/base-mse-l013.caext.pth` |
+| Standard checkpoint SHA-256 | `bb56da15b88fdbce0ee8dbd5d30af52335c8b5947ab426fba5c29bbdcfb4eb87` |
+| Raw official checkpoint SHA-256 | `e5482944f70d7ed75109f291ac0af782670c513733acda97f813ffef7fca247d` (`weights/raw/hpcm/base-mse-l013.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | [lyq133/LIC-HPCM release-era commit `d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36`](https://github.com/lyq133/LIC-HPCM/tree/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36), MIT, with the author-linked Base `lambda=0.013` checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/hpcm-base-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; symmetric zero padding to a multiple of 256; crop back before quality metrics; payload divided by original pixels; per-image macro average; cuDNN enabled |
+
+The source-equivalence gate used all 24 Kodak images with the same raw
+checkpoint, CUDA device, source scale table (`0.12` to `64`, 60 logarithmic
+levels), padding, crop, and metric protocol. Estimated `y` and `z` bpp each had
+maximum absolute delta `0.0`. Forward reconstruction had maximum absolute
+delta `2.3841858e-7`, and actual decoded reconstruction had maximum absolute
+delta `1.1920929e-7`. Both the progressive `y` stream and `z` stream were
+byte-identical for every image, including their lengths and ordering.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.41259087 | 34.22222270 | 0.97815031 | 0.41259087 | 34.22222279 | 0.97815029 | +0.00000000 | -0.00000009 | +0.00000002 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.41259087 | 34.22222270 | 0.97815031 |
+| CLIC20-pro-val | 41 | 0.29624866 | 35.52790926 | 0.97959415 |
+| Tecnick | 100 | 0.28125622 | 35.64618086 | 0.98108742 |
+
+### Verdict and boundary
+
+Status: **integrated and source-equivalent** for the Base MSE
+`lambda=0.013` work point. The released source creates ten all-one progressive
+fusion tensors as unregistered list Parameters, so they are absent from the
+official checkpoint. Upstream commit `bfd3514be8e755e33d01ce40d6365d3e0a5e6c3c`
+later registered the same values in a `ParameterList` as a DataParallel fix.
+The model-specific converter materializes exactly these ten deterministic
+all-one tensors in the standard artifact; no learned checkpoint value is
+invented or discarded.
+
+The official prebuilt entropy extension targets Python 3.8. The integrated
+runtime retains the released HPCM model and hierarchical 2/4/8-step schedule,
+but replaces that wrapper with CompressAI's native rANS binding. A controlled
+multi-chunk cross-decode probe showed byte identity between the two bindings,
+and the full Kodak gate confirmed byte-identical model streams. The vendored
+MIT source is isolated under `_hpcm_legacy`; the temporary official clone,
+compiled probe extensions, raw/standard weights, and oracle artifacts are not
+runtime or Git dependencies. Integer-CDF implied rate and final file/container
+bpp remain unavailable and are not inferred from payload bpp.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

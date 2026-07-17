@@ -1739,6 +1739,50 @@ def test_scale_table_default():
     assert table.size(0) == SCALES_LEVELS
 
 
+def test_hpcm_release_checkpoint_conversion():
+    convert = _load_convert_fn(
+        "convert_hpcm_checkpoint.py", "convert_upstream_hpcm_base_state_dict"
+    )
+    upstream = {
+        "g_a.branch.0.weight": torch.zeros((2, 3, 1, 1)),
+        "adaptive_params_list.3": torch.full((1, 960, 1, 1), 2.0),
+    }
+
+    converted = convert(upstream)
+
+    assert set(converted) == set(upstream) | {
+        f"adaptive_params_list.{index}" for index in range(10)
+    }
+    assert converted["adaptive_params_list.3"] is upstream["adaptive_params_list.3"]
+    for index in set(range(10)) - {3}:
+        value = converted[f"adaptive_params_list.{index}"]
+        assert value.shape == (1, 960, 1, 1)
+        assert value.dtype == upstream["g_a.branch.0.weight"].dtype
+        assert torch.equal(value, torch.ones_like(value))
+
+
+def test_hpcm_native_ans_matches_progressive_stream_contract():
+    from compressai.models._hpcm_legacy.entropy_models import (
+        ubransDecoder,
+        ubransEncoder,
+    )
+
+    cdf = [[0, 2, 5, 8]]
+    lengths = [4]
+    offsets = [-1]
+    chunks = [([-1, 0], [0, 0]), ([1, 0, -1], [0, 0, 0])]
+
+    encoder = ubransEncoder()
+    for symbols, indexes in chunks:
+        encoder.encode_with_indexes(symbols, indexes, cdf, lengths, offsets)
+    stream = encoder.flush()
+
+    decoder = ubransDecoder()
+    decoder.set_stream(stream)
+    assert decoder.decode_stream(chunks[0][1], cdf, lengths, offsets) == chunks[0][0]
+    assert decoder.decode_stream(chunks[1][1], cdf, lengths, offsets) == chunks[1][0]
+
+
 def test_scale_table_custom():
     table = get_scale_table(0.02, 1337, 32)
     assert pytest.approx(table[0].item()) == 0.02
