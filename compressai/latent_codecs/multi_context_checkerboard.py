@@ -203,10 +203,14 @@ class MultiContextCheckerboardLatentCodec(LatentCodec):
         y_strings = [None] * 2
 
         for i, step in enumerate(("anchor", "non_anchor")):
-            ctx_params_i = self._ctx_params_packed(
-                i, step, side_params, side_params_packed, y_hat_packed
+            params_i = self._params_for_coding(
+                i,
+                step,
+                y,
+                side_params,
+                side_params_packed,
+                y_hat_packed,
             )
-            params_i = self._entropy_parameters(step)(ctx_params_i)
             scales_i, means_i = self.y._chunk(params_i)
             selective_mask_i = _sel.selective_mask_packed(
                 self.selective_predictor,
@@ -257,10 +261,14 @@ class MultiContextCheckerboardLatentCodec(LatentCodec):
         side_params_packed = _ckb.unembed(side_params, anchor_parity=self.anchor_parity)
 
         for i, step in enumerate(("anchor", "non_anchor")):
-            ctx_params_i = self._ctx_params_packed(
-                i, step, side_params, side_params_packed, y_hat_packed
+            params_i = self._params_for_coding(
+                i,
+                step,
+                side_params.new_zeros((n, c, h, w)),
+                side_params,
+                side_params_packed,
+                y_hat_packed,
             )
-            params_i = self._entropy_parameters(step)(ctx_params_i)
             scales_i, means_i = self.y._chunk(params_i)
             selective_mask_i = _sel.selective_mask_packed(
                 self.selective_predictor,
@@ -340,6 +348,31 @@ class MultiContextCheckerboardLatentCodec(LatentCodec):
                 _ckb.unembed(intra_ctx, anchor_parity=self.anchor_parity)[step_index]
             )
         return _ckb.merge(*ctx_parts)
+
+    def _params_for_coding(
+        self,
+        step_index: int,
+        step: str,
+        y: Tensor,
+        side_params: Tensor,
+        side_params_packed: Tensor,
+        y_hat_packed: Tensor,
+    ) -> Tensor:
+        if getattr(self, "_source_exact_full_grid_params", False):
+            y_hat_full = _ckb.embed(y_hat_packed, anchor_parity=self.anchor_parity)
+            y_hat_steps = [] if step == "anchor" else [y_hat_full]
+            ctx_params = self._ctx_params(step, y, side_params, y_hat_steps)
+            params = self._entropy_parameters(step)(ctx_params)
+            return _ckb.unembed(params, anchor_parity=self.anchor_parity)[step_index]
+
+        ctx_params = self._ctx_params_packed(
+            step_index,
+            step,
+            side_params,
+            side_params_packed,
+            y_hat_packed,
+        )
+        return self._entropy_parameters(step)(ctx_params)
 
     def _spatial_context_module(self, step: str) -> Optional[nn.Module]:
         if step == "anchor":

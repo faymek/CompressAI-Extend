@@ -1,0 +1,49 @@
+# @package _global_
+defaults:
+  - /model: mlicpp-legacy
+  - _self_
+
+id: mlicpp
+run_id: mse-l025-updated
+
+card:
+  name: MLIC++ Linear Complexity Multi-Reference Entropy Modeling
+  family: mlic
+  variant: mlicpp-corrected-2024-04-08
+  paper: NCW@ICML 2023 / TOMM 2025
+  metric: mse
+  lambda: 0.025
+  implementation: https://github.com/JiangWeibeta/MLIC
+
+load:
+  path: weights/mlicpp/mse-l025-updated.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+prepare:
+  source:
+    path: weights/raw/mlicpp/updated-mse-l025.pth.tar
+    url: https://drive.google.com/file/d/1FWPezuHLTQhDmEhShViI3XOSXA5u_Bya/view
+    sha256: 67af8c950a4e8ae03da9bc95b87d13fd7831063ad12b7df1f872154e0082c559
+    state_dict_key: state_dict
+    weights_only: false
+  converter:
+    file: examples/convert_mlic_checkpoint.py
+    function: convert_upstream_mlicpp_state_dict
+  load:
+    strict: true
+    allowed_missing_suffixes: [relative_position_index]
+  update:
+    force: true
+  smoke:
+    size: 256
+
+eval:
+  input_multiple: 64
+  padding: trailing
+  min_input_size: 0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

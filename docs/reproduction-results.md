@@ -171,6 +171,62 @@ point therefore does not claim byte-identical source bitstreams. Integer-CDF
 implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
+## 2026-07-18 — `mlicpp/mse-l025-updated`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `mlicpp/mse-l025-updated` |
+| Plan | `conf/plan/mlicpp-mse-l025.yaml` |
+| Model config | `conf/model/mlicpp-legacy.yaml` |
+| Model | `compressai.models.mlic.MLICPlusPlusLegacy` (`N=192`, `M=320`, 10 slices, MSE `lambda=0.025`) |
+| Standard checkpoint | `weights/mlicpp/mse-l025-updated.caext.pth` |
+| Standard checkpoint SHA-256 | `6eeca1dcd89b7a5ad643dd477806a9a624a88585a4c6b49d2e3fc9e50f6cf423` |
+| Raw official checkpoint SHA-256 | `67af8c950a4e8ae03da9bc95b87d13fd7831063ad12b7df1f872154e0082c559` (`weights/raw/mlicpp/updated-mse-l025.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | [JiangWeibeta/MLIC commit `4aa9d2a512eb9db382172058e6c278fb0d376e17`](https://github.com/JiangWeibeta/MLIC/tree/4aa9d2a512eb9db382172058e6c278fb0d376e17), Apache-2.0, with the author-maintained corrected checkpoint published 2024-04-08 |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/mlicpp-mse-l025.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB inputs; right/bottom zero padding to a multiple of 64; crop back before quality metrics; payload divided by original pixels; per-image macro average |
+
+The source-equivalence gate used the complete 24-image Kodak set with the same
+checkpoint, CUDA device, input tensors, padding, crop, and aggregation.
+Likelihood estimated bpp, forward reconstruction, and actual decoded
+reconstruction all had maximum absolute delta `0.0`. An earlier candidate used
+the library's packed half-width entropy-parameter path: it strict-loaded and
+matched forward inference, but six portrait Kodak images crossed coding-symbol
+boundaries. That candidate was rejected and none of its observations are
+reported as benchmark results.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.60546197 | 36.03753915 | 0.98594482 | 0.60314263 | 36.03753915 | 0.98594482 | +0.00231934 | +0.00000000 | +0.00000000 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.60546197 | 36.03753915 | 0.98594482 |
+| CLIC20-pro-val | 41 | 0.44256272 | 37.06043067 | 0.98566520 |
+| Tecnick | 100 | 0.41024711 | 37.15375752 | 0.98638499 |
+
+### Verdict and boundary
+
+Status: **integrated, accepted with a coder boundary**. `MLICPlusPlusLegacy`
+leaves the default `MLICPlusPlus` unchanged. It restores the released decoder's
+unclamped return value and preserves the author's full sparse checkerboard-grid
+arithmetic in the actual entropy-parameter path. The packed half-width form is
+algebraically equivalent, but changes CUDA `1x1` convolution accumulation order
+enough to affect quantized symbols on portrait inputs.
+
+The official source places the ten anchor and ten non-anchor groups in one `y`
+ANS stream. Extend keeps its native 20 `y` streams plus `z`. On Kodak this adds
+`114.0` bytes per image on average (range `100–128` bytes), or `+0.00231934`
+bpp, while rate-estimation and reconstruction semantics remain identical. The
+work point therefore does not claim byte-identical source bitstreams. Integer-
+CDF implied rate and final file/container bpp remain unavailable and are not
+inferred from payload bpp.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

@@ -1271,6 +1271,35 @@ class TestMlic:
         assert loaded.slice_num == 4
         assert loaded.context_window == 3
 
+    def test_mlicpp_legacy_actual_path_matches_forward_on_portrait(self):
+        pytest.importorskip("timm")
+        from compressai.latent_codecs import MultiContextCheckerboardLatentCodec
+        from compressai.models.mlic import MLICPlusPlus, MLICPlusPlusLegacy
+
+        kwargs = dict(N=8, M=16, slice_num=4, context_window=3)
+        standard = MLICPlusPlus(**kwargs).eval()
+        legacy = MLICPlusPlusLegacy(**kwargs).eval()
+        assert set(legacy.state_dict()) == set(standard.state_dict())
+        legacy.load_state_dict(standard.state_dict())
+        leaves = [
+            module
+            for module in legacy.modules()
+            if isinstance(module, MultiContextCheckerboardLatentCodec)
+        ]
+        assert leaves
+        assert all(
+            getattr(module, "_source_exact_full_grid_params", False)
+            for module in leaves
+        )
+
+        legacy.update(force=True)
+        x = torch.rand(1, 3, 128, 64)
+        with torch.no_grad():
+            forward = legacy(x)["x_hat"]
+            encoded = legacy.compress(x)
+            decoded = legacy.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+        assert torch.equal(forward, decoded)
+
     def test_mlicpp_upstream_state_dict_conversion(self):
         convert_upstream_mlicpp_state_dict = _load_convert_fn(
             "convert_mlic_checkpoint.py", "convert_upstream_mlicpp_state_dict"

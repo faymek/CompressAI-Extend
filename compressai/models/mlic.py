@@ -78,6 +78,7 @@ __all__ = [
     "MLIC",
     "MLICPlus",
     "MLICPlusPlus",
+    "MLICPlusPlusLegacy",
     "MLICv2",
 ]
 
@@ -463,6 +464,29 @@ class MLICPlusPlus(_BaseMLIC):
             context_window=context_window,
             **kwargs,
         )
+
+
+@register_model("mlicpp-legacy")
+class MLICPlusPlusLegacy(MLICPlusPlus):
+    """MLIC++ source-compatible decoder output for released checkpoints.
+
+    The upstream actual decoder returns the raw synthesis output and leaves
+    clamping to the evaluation pipeline. State-dict layout is unchanged.
+    """
+
+    def decompress(
+        self,
+        strings: Sequence[Sequence[bytes]],
+        shape: Dict[str, Union[List[Tuple[int, ...]], Tuple[int, ...]]],
+    ) -> Dict[str, Tensor]:
+        y_out = self.latent_codec.decompress(strings, shape)
+        return {"x_hat": self.g_s(y_out["y_hat"])}
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        for module in self.modules():
+            if isinstance(module, MultiContextCheckerboardLatentCodec):
+                module._source_exact_full_grid_params = True
 
 
 @register_model("mlicv2")
