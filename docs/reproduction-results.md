@@ -1479,6 +1479,86 @@ batch remains separately recorded rather than being presented as bit-exact
 native-backend evidence. No point inherits source equivalence from another
 rate; the historical mse-l013 one-image probe remains diagnostic only.
 
+## 2026-07-20 — CMIC MSE q1–q7
+
+`conf/plan/cmic-mse.yaml` integrates the seven-point MSE curve released with
+CMIC_AuxT from `UnoC-727/CMIC` revision
+`3b013032928b38403cf2c10f02a764cf4f664fa4`. The audited author revision has
+no license file; that provenance is recorded on the card and is not used as a
+technical gate.
+
+The self-contained card uses the isolated `lic-cmic` UV group for the Mamba
+selective-scan CUDA extension, `causal-conv1d`, PyWavelets, and Ninja. It does
+not add BasicSR: the author code uses only `to_2tuple` and `trunc_normal_`,
+which the compatibility implementation obtains from local Torch helpers. The
+model reuses the generic PyWavelets Haar wrappers and the shared AuxT `OLP`
+primitive, while preserving the author PascalCase state namespace and the
+legacy hyperprior protocol. This permits direct raw strict-load; `prepare`
+only verifies provenance, updates CDF state, and writes standard artifacts—no
+converter is present.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-l0017 | `a01fc06bb2df608e96b19ac2b6d86693af3634f12eb5d884852122a04f0d2e4b` | `3249b9c45d51195fa4640869bcd5b6a2550a636e9a539677abd264c174cae828` |
+| mse-l0025 | `286dbc21cbab0c98559cc9b1e1f4c395ac108e5dfa1bdafcfc3179ca47b11879` | `07d8e54ea026e8ede328a671424725e327cbcc7c3cf0a6529a98d20b8200c969` |
+| mse-l0035 | `e60e80812075cc2474a4e97e4415d595622a7e001cd3b7fe354f7d24038751f3` | `609ce94954798ff80979b414615061f63af68abc280426855081a7f60645ae36` |
+| mse-l0067 | `794fbc594109e9a23803944063087a72ca4780e5a9c9eb00dc58a40ea839a95e` | `9b996b870e592d9fcc744bec3a515411d26eef47cae9a2d1ab660f4bcc1f1bf9` |
+| mse-l013 | `d6af6bd4e0e399f8f7110f9ec53450f9fd90139630e8d08ef559f71f7bc1c6b0` | `935a51dee9ca3c925098046eb2e3fcf788b58c7e3a415bbc0ae835b1de254cb0` |
+| mse-l025 | `4770a793ce26f1a746b1d2925f355be337647617c9c879c68b2dfddae58b1866` | `0aa7c0ba2983013f667420a6a0aaf0bc9126fa6a41dd0e4eeb6e58479e54d2df` |
+| mse-l05 | `3dfa647467521b6c1dfe5a6e035cd46a74b412206ba1b6772b630642409818d3` | `1026bbc7a788e03aa8c65e58c1535215c3a2349741ac2c61817fec32ab919ee5` |
+
+The standard-artifact batch used CUDA for all transforms, selective scans,
+analysis and reconstruction; CompressAI's entropy coder used its normal CPU
+boundary. The author evaluator's trailing replicate padding to multiples of
+64, original-pixel payload denominator, and per-image macro averaging were
+kept. `my/validate_eval_v3_result.py` passed `7 × 3 × 2 × (24 + 41 + 100) =
+2,310` finite image-mode records, confirmed every label's fresh strict-loaded
+artifact hash, and verified full Kodak / CLIC20-pro-val / Tecnick file
+coverage. All dataset-average estimated/actual gaps are below 3%.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | Actual PSNR | Actual MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0017 | Kodak | 24 | 0.108486599 | 0.106753698 | 1.597341% | 29.175655 | 0.928176358 |
+| mse-l0017 | CLIC20-pro-val | 41 | 0.082542602 | 0.081852705 | 0.835807% | 31.134745 | 0.945938109 |
+| mse-l0017 | Tecnick | 100 | 0.090160222 | 0.089444390 | 0.793955% | 31.375958 | 0.955238971 |
+| mse-l0025 | Kodak | 24 | 0.143476698 | 0.141680277 | 1.252065% | 30.086365 | 0.942232713 |
+| mse-l0025 | CLIC20-pro-val | 41 | 0.107890253 | 0.107118428 | 0.715379% | 31.979046 | 0.955567944 |
+| mse-l0025 | Tecnick | 100 | 0.113238889 | 0.112479397 | 0.670699% | 32.233752 | 0.962527358 |
+| mse-l0035 | Kodak | 24 | 0.182111952 | 0.180110490 | 1.099028% | 30.909807 | 0.952734247 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.135549036 | 0.134642322 | 0.668920% | 32.727643 | 0.962616846 |
+| mse-l0035 | Tecnick | 100 | 0.137589111 | 0.136715274 | 0.635106% | 32.985308 | 0.967879004 |
+| mse-l0067 | Kodak | 24 | 0.281236437 | 0.278892480 | 0.833447% | 32.582886 | 0.968427233 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.204428991 | 0.203251848 | 0.575820% | 34.199125 | 0.973118706 |
+| mse-l0067 | Tecnick | 100 | 0.198119778 | 0.197019796 | 0.555210% | 34.435692 | 0.975998151 |
+| mse-l013 | Kodak | 24 | 0.417432997 | 0.414609888 | 0.676302% | 34.367653 | 0.979113003 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.299018667 | 0.297517888 | 0.501902% | 35.707041 | 0.980522007 |
+| mse-l013 | Tecnick | 100 | 0.281749556 | 0.280408642 | 0.475924% | 35.900122 | 0.982057968 |
+| mse-l025 | Kodak | 24 | 0.591545953 | 0.588288141 | 0.550728% | 36.168908 | 0.985983327 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.426318476 | 0.424386625 | 0.453147% | 37.213547 | 0.985825370 |
+| mse-l025 | Tecnick | 100 | 0.394037556 | 0.392377044 | 0.421409% | 37.336504 | 0.986553506 |
+| mse-l05 | Kodak | 24 | 0.826680501 | 0.822679436 | 0.483992% | 38.099826 | 0.990736651 |
+| mse-l05 | CLIC20-pro-val | 41 | 0.610133782 | 0.607568522 | 0.420442% | 38.840827 | 0.990002149 |
+| mse-l05 | Tecnick | 100 | 0.558400889 | 0.556178779 | 0.397942% | 38.863941 | 0.990091029 |
+
+The author README R-D arrays are the reference evidence. They do not say
+whether their displayed bpp is an actual payload or a forward estimate, so
+both are reported above rather than forcing an interpretation: the largest
+absolute difference is `0.002633782` bpp for actual payload and `0.003320564`
+bpp for the estimate; the largest actual-PSNR difference is `0.004345` dB.
+
+For one explicitly bounded source diagnostic, the author source at mse-l013
+was run on `kodim01.png` after only replacing its two BasicSR helper imports
+with equivalent Torch helpers and adapting its release-era hyperprior
+constructor to the current CompressAI ABI. It and the standard artifact
+emitted identical 36,452-byte payloads and shape, with zero maximum difference
+in forward reconstruction, y/z likelihoods, and actual reconstruction. This
+is diagnostic evidence for that one point only; it is not inherited by the
+other labels and is not the completion gate.
+
+Status: **integrated under the standard-artifact operational criterion**. Each
+label earned its own complete CUDA actual+estimate result; no source result,
+adjacent rate, or other objective supplies its verdict.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

@@ -87,6 +87,12 @@ glic = [
   "PyWavelets>=1.4,<2",
   "pytorch_wavelets",
 ]
+cmic = [
+  "PyWavelets>=1.4,<2",
+  "causal-conv1d",
+  "mamba-ssm",
+  "ninja>=1.11,<2",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -127,11 +133,28 @@ lic-glic = [
   "PyWavelets>=1.4,<2",
   "pytorch_wavelets",
 ]
+lic-cmic = [
+  "PyWavelets>=1.4,<2",
+  "causal-conv1d",
+  "mamba-ssm",
+  "ninja>=1.11,<2",
+]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }
 torchvision = { index = "pytorch-cu128" }
 triton = { index = "pytorch-cu128" }
+
+[tool.uv.extra-build-dependencies]
+# mamba-ssm imports Torch while generating its CUDA extension but does not
+# declare it in its isolated build requirements.
+mamba-ssm = ["torch"]
+
+[tool.uv.extra-build-variables]
+# Upstream otherwise downloads a prebuilt extension requiring GLIBC_2.32;
+# build against this host instead. CMIC requires the resulting CUDA-enabled
+# selective-scan kernel at runtime.
+mamba-ssm = { MAMBA_FORCE_BUILD = "TRUE" }
 
 [[tool.uv.index]]
 name = "sjtug"

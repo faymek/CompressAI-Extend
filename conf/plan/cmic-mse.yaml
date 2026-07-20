@@ -1,0 +1,158 @@
+# One self-contained MSE R-D card for CMIC_AuxT's seven released checkpoints.
+id: cmic
+run_id: mse-l013
+
+card:
+  name: Content-Aware Mamba for Learned Image Compression
+  family: cmic
+  release: iclr-2026-author-release
+  variant: cmic-auxt-content-adaptive-mamba
+  objective: mse
+  curve_metric: psnr
+  paper: https://openreview.net/forum?id=WwDNiisZQm
+  implementation:
+    url: https://github.com/UnoC-727/CMIC
+    revision: 3b013032928b38403cf2c10f02a764cf4f664fa4
+    license: unspecified-no-license-file-at-audited-revision
+    provenance: author-release
+  runtime:
+    uv_group: lic-cmic
+    required_command: "uv run --group eval --group lic-cmic"
+    third_party_compute: "mamba-ssm selective_scan CUDA extension; PyWavelets fixed Haar filters"
+    native_extension: mamba-ssm selective_scan
+    device_boundary: "Network transforms and selective scan run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-readme-rd-values-with-actual-estimate-protocol-qualification
+    source_equivalence: mse-l013-kodim01-patched-author-source-exact-diagnostic-only
+    standard_batch: complete-cuda-actual-estimate-kodak-clic20-pro-val-tecnick-results-cmic-mse-v1-json
+    integrated_points: [mse-l0017, mse-l0025, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    remaining_points: []
+
+model:
+  type: compressai.models.cmic.CMIC
+  N: 192
+  M: 320
+  groups: [16, 16, 32, 64, 192]
+
+load:
+  prepare_pretrained: true
+  skip_prepare_smoke: true
+  default: mse-l013
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  padding_mode: replicate
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0017:
+    run_id: mse-l0017
+    card: {lambda: 0.0017}
+    standard: weights/cmic/mse-l0017.caext.pth
+  mse-l0025:
+    run_id: mse-l0025
+    card: {lambda: 0.0025}
+    standard: weights/cmic/mse-l0025.caext.pth
+  mse-l0035:
+    run_id: mse-l0035
+    card: {lambda: 0.0035}
+    standard: weights/cmic/mse-l0035.caext.pth
+  mse-l0067:
+    run_id: mse-l0067
+    card: {lambda: 0.0067}
+    standard: weights/cmic/mse-l0067.caext.pth
+  mse-l013:
+    run_id: mse-l013
+    card: {lambda: 0.013}
+    standard: weights/cmic/mse-l013.caext.pth
+  mse-l025:
+    run_id: mse-l025
+    card: {lambda: 0.025}
+    standard: weights/cmic/mse-l025.caext.pth
+  mse-l05:
+    run_id: mse-l05
+    card: {lambda: 0.05}
+    standard: weights/cmic/mse-l05.caext.pth
+
+prepare:
+  _defaults:
+    load:
+      strict: true
+    update: {force: true}
+    smoke: {size: 64}
+  mse-l0017:
+    source:
+      path: weights/raw/cmic/0.0017checkpoint_best.pth.tar
+      canonical_filename: 0.0017checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1Mz4y8nZoRcS6EbtjT8nkGeF_SSW6QNH4/view?usp=share_link
+      sha256: a01fc06bb2df608e96b19ac2b6d86693af3634f12eb5d884852122a04f0d2e4b
+      state_dict_key: null
+      weights_only: true
+  mse-l0025:
+    source:
+      path: weights/raw/cmic/0.0025checkpoint_best.pth.tar
+      canonical_filename: 0.0025checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1NZJDb5-jya2gQ5G1UFUPgKTpsL3fxs9i/view?usp=share_link
+      sha256: 286dbc21cbab0c98559cc9b1e1f4c395ac108e5dfa1bdafcfc3179ca47b11879
+      state_dict_key: null
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/cmic/0.0035checkpoint_best.pth.tar
+      canonical_filename: 0.0035checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1hX1Ww9Bzo6HTXiRbYq5P_gRPiIYRVyEm/view?usp=share_link
+      sha256: e60e80812075cc2474a4e97e4415d595622a7e001cd3b7fe354f7d24038751f3
+      state_dict_key: null
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/cmic/0.0067checkpoint_best.pth.tar
+      canonical_filename: 0.0067checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1F0CfDHWjBqRiADmWtFU6wECaMual8liq/view?usp=share_link
+      sha256: 794fbc594109e9a23803944063087a72ca4780e5a9c9eb00dc58a40ea839a95e
+      state_dict_key: null
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/cmic/0.013checkpoint_best.pth.tar
+      canonical_filename: 0.013checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1QVYTl5V9W5gwIfhYIryNAkOPVL7ZcA5Z/view?usp=share_link
+      sha256: d6af6bd4e0e399f8f7110f9ec53450f9fd90139630e8d08ef559f71f7bc1c6b0
+      state_dict_key: null
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/cmic/0.025checkpoint_best.pth.tar
+      canonical_filename: 0.025checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/14W8Fh4LH2lr7nxlv4S62kfJ9wCcNxWgE/view?usp=share_link
+      sha256: 4770a793ce26f1a746b1d2925f355be337647617c9c879c68b2dfddae58b1866
+      state_dict_key: null
+      weights_only: true
+  mse-l05:
+    source:
+      path: weights/raw/cmic/0.05checkpoint_best.pth.tar
+      canonical_filename: 0.05checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1gIU2EPNXw8GeZKDWUJvRoMDBQKirfXY7/view?usp=share_link
+      sha256: 3dfa647467521b6c1dfe5a6e035cd46a74b412206ba1b6772b630642409818d3
+      state_dict_key: null
+      weights_only: true
