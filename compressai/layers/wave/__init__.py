@@ -1,11 +1,11 @@
-"""Generic ``pytorch_wavelets``-backed 2D DWT / IDWT primitives.
+"""Optional-backend 2D DWT / IDWT primitives.
 
-Wraps the optional ``pytorch_wavelets`` dependency into a thin
-:class:`DWT2D` / :class:`IDWT2D` channel-concatenated interface that
-fits naturally into stride-2 conv chains. The dependency is loaded
-lazily (``import compressai`` / ``compressai.zoo`` /
-``compressai.layers`` stay free of the wavelet stack); construct
-:class:`DWT2D` / :class:`IDWT2D` to trigger it.
+The :class:`DWT2D` / :class:`IDWT2D` pair wraps ``pytorch_wavelets``;
+:class:`PyWaveletsDWT2D` / :class:`PyWaveletsIDWT2D` instead use ``pywt`` to
+materialize fixed filters and execute the transform with PyTorch grouped
+convolutions. Both backends use a channel-concatenated interface suitable for
+stride-2 convolutional chains. Their optional dependencies are loaded lazily,
+so base imports remain free of either wavelet stack.
 
 The AuxT-specific :class:`compressai.models._helpers.auxt.WLS` /
 :class:`~compressai.models._helpers.auxt.iWLS` blocks (Li et al., ICLR
@@ -23,11 +23,19 @@ from .wavelet import (
     IDWT_2D,
     is_pytorch_wavelets_available,
 )
+from .pywavelets import (
+    PyWaveletsDWT2D,
+    PyWaveletsIDWT2D,
+    is_pywavelets_available,
+)
 
 __all__ = [
     "DWT2D",
     "DWT_2D",
     "IDWT2D",
     "IDWT_2D",
+    "PyWaveletsDWT2D",
+    "PyWaveletsIDWT2D",
+    "is_pywavelets_available",
     "is_pytorch_wavelets_available",
 ]

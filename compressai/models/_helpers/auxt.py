@@ -10,11 +10,13 @@ This module consolidates everything model-side that is AuxT-specific:
   dependency). Used both as a standalone channel mixer (SAAF
   ``_AdaptiveFrequencyBlock``) and inside :class:`WLS` / :class:`iWLS`.
 - :class:`WLS` / :class:`iWLS` — wavelet-based analysis / synthesis
-  blocks pairing a :class:`~compressai.layers.wave.DWT2D` /
-  :class:`~compressai.layers.wave.IDWT2D` with learnable per-subband
-  scaling and an :class:`OLP` channel mixer. Lazily imports
-  :mod:`compressai.layers.wave` so :func:`aux_loss` and the side-branch
-  helpers below stay importable without ``pytorch_wavelets``.
+  blocks pairing a DWT / IDWT implementation with learnable per-subband
+  scaling and an :class:`OLP` channel mixer. They default to the native
+  :class:`~compressai.layers.wave.DWT2D` / :class:`~compressai.layers.wave.IDWT2D`
+  wrappers, while an optional transform factory lets a host retain a released
+  numerically exact wavelet backend. The default is imported lazily so
+  :func:`aux_loss` and the side-branch helpers below stay importable without
+  ``pytorch_wavelets``.
 - Side-branch builders + walker (:func:`build_wls_branch`,
   :func:`build_iwls_branch`, :func:`forward_with_auxt`,
   :class:`AuxTTransform`, :func:`compute_analysis_aux_positions`,
@@ -38,7 +40,7 @@ WeConvene) may want to reuse.
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Callable, Dict, Optional, Sequence, Tuple
 
 import torch
 import torch.nn as nn
@@ -112,6 +114,9 @@ def _make_scaling_factors(channels: int) -> Tensor:
     )
 
 
+WaveletTransformFactory = Callable[[str], nn.Module]
+
+
 class WLS(nn.Module):
     r"""Wavelet Linear Scaling (analysis) block from Li et al., ICLR 2025.
 
@@ -120,16 +125,28 @@ class WLS(nn.Module):
     mixer. Used as a building block inside the AuxT_enc side branch
     (:func:`build_wls_branch`) but also valid standalone.
 
-    :class:`compressai.layers.wave.DWT2D` is imported lazily so this module
-    stays importable without the ``pytorch_wavelets`` extra; constructing
-    a :class:`WLS` instance triggers the dependency check.
+    By default, :class:`compressai.layers.wave.DWT2D` is imported lazily so
+    this module stays importable without the ``pytorch_wavelets`` extra;
+    constructing a default :class:`WLS` instance triggers that dependency
+    check. ``dwt_factory`` is a narrow compatibility hook for a host that
+    needs an equivalent channel-concatenated DWT with different numerical
+    implementation details.
     """
 
-    def __init__(self, in_dim: int, out_dim: int, wave: str = "haar") -> None:
+    def __init__(
+        self,
+        in_dim: int,
+        out_dim: int,
+        wave: str = "haar",
+        dwt_factory: Optional[WaveletTransformFactory] = None,
+    ) -> None:
         super().__init__()
-        from compressai.layers.wave import DWT2D
 
-        self.dwt = DWT2D(wave=wave)
+        if dwt_factory is None:
+            from compressai.layers.wave import DWT2D
+
+            dwt_factory = DWT2D
+        self.dwt = dwt_factory(wave)
         self.olp = OLP(in_dim * 4, out_dim)
         self.scaling_factors = nn.Parameter(_make_scaling_factors(in_dim))
 
@@ -149,14 +166,24 @@ class iWLS(nn.Module):
 
     Mirror of :class:`WLS`: applies an :class:`OLP` channel mixer, undoes
     the learnable per-subband scaling, and reconstructs the spatial signal
-    with the inverse 2D DWT.
+    with the inverse 2D DWT. ``idwt_factory`` provides the corresponding
+    narrow compatibility hook for an exact host backend.
     """
 
-    def __init__(self, in_dim: int, out_dim: int, wave: str = "haar") -> None:
+    def __init__(
+        self,
+        in_dim: int,
+        out_dim: int,
+        wave: str = "haar",
+        idwt_factory: Optional[WaveletTransformFactory] = None,
+    ) -> None:
         super().__init__()
-        from compressai.layers.wave import IDWT2D
 
-        self.idwt = IDWT2D(wave=wave)
+        if idwt_factory is None:
+            from compressai.layers.wave import IDWT2D
+
+            idwt_factory = IDWT2D
+        self.idwt = idwt_factory(wave)
         self.olp = OLP(in_dim, out_dim * 4)
         self.scaling_factors = nn.Parameter(_make_scaling_factors(out_dim))
 

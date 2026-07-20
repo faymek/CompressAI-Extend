@@ -3,10 +3,11 @@
 
 """GLIC compatibility model for the official CVPR 2026 MSE checkpoints.
 
-The graph feature aggregation and Haar-wavelet auxiliary transforms preserve
-the author release's model arithmetic while using CompressAI's current
-entropy-model and actual-coding APIs. The upstream MIT notice is retained in
-``third_party/glic/LICENSE``.
+The graph feature aggregation uses CompressAI's shared native AuxT WLS / iWLS
+blocks and ``pytorch_wavelets`` Haar transforms with current entropy-model and
+actual-coding APIs. The preparation converter transfers the released
+PascalCase OLP weights and replaces deterministic author filter buffers. The
+upstream MIT notice is retained in ``third_party/glic/LICENSE``.
 """
 
 from __future__ import annotations
@@ -14,7 +15,6 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, cast
 
-import pywt
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -33,6 +33,7 @@ from compressai.layers import (
     sequential_channel_ramp,
     subpel_conv3x3,
 )
+from compressai.models._helpers.auxt import OLP as _OLP, WLS, iWLS
 from compressai.models.sensetime import Elic2022Official
 from compressai.models.utils import conv
 from compressai.ops import quantize_ste
@@ -138,204 +139,6 @@ class _GatedTransformCNN(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         x = self.mixer(x)
         return x + self.mlp(self.norm2(x))
-
-
-class _OLP(nn.Module):
-    """Author orthogonal-linear-projection layer used by the wavelet branch."""
-
-    def __init__(self, in_features: int, out_dim: int, bias: bool = True):
-        super().__init__()
-        self.linear = nn.Linear(in_features, out_dim, bias=bias)
-        self.in_dim = in_features
-        self.out_dim = out_dim
-        self.identity_matrix = torch.eye(min(in_features, out_dim))
-
-    def loss(self) -> Tensor:
-        kernel_matrix = self.linear.weight
-        if self.in_dim > self.out_dim:
-            gram_matrix = torch.mm(kernel_matrix, kernel_matrix.t())
-        else:
-            gram_matrix = torch.mm(kernel_matrix.t(), kernel_matrix)
-        return F.mse_loss(gram_matrix, self.identity_matrix.to(gram_matrix.device))
-
-    def forward(self, x: Tensor) -> Tensor:
-        return self.linear(x)
-
-
-class _DWTFunction(torch.autograd.Function):
-    @staticmethod
-    def forward(ctx, x: Tensor, w_ll: Tensor, w_lh: Tensor, w_hl: Tensor, w_hh: Tensor):
-        x = x.contiguous()
-        ctx.save_for_backward(w_ll, w_lh, w_hl, w_hh)
-        ctx.shape = x.shape
-        channels = x.shape[1]
-        padding = w_ll.shape[-1] // 4
-        bands = [
-            F.conv2d(
-                x,
-                weight.expand(channels, -1, -1, -1),
-                stride=2,
-                groups=channels,
-                padding=padding,
-            )
-            for weight in (w_ll, w_lh, w_hl, w_hh)
-        ]
-        return torch.cat(bands, dim=1)
-
-    @staticmethod
-    def backward(ctx, grad_output: Tensor):
-        grad_input = None
-        if ctx.needs_input_grad[0]:
-            w_ll, w_lh, w_hl, w_hh = ctx.saved_tensors
-            batch, channels, height, width = ctx.shape
-            grad_output = grad_output.view(batch, 4, -1, height // 2, width // 2)
-            grad_output = grad_output.transpose(1, 2).reshape(
-                batch, -1, height // 2, width // 2
-            )
-            filters = torch.cat([w_ll, w_lh, w_hl, w_hh], dim=0).repeat(
-                channels, 1, 1, 1
-            )
-            grad_input = F.conv_transpose2d(
-                grad_output,
-                filters,
-                stride=2,
-                groups=channels,
-                padding=w_ll.shape[-1] // 4,
-            )
-        return grad_input, None, None, None, None
-
-
-class _IDWTFunction(torch.autograd.Function):
-    @staticmethod
-    def forward(ctx, x: Tensor, filters: Tensor) -> Tensor:
-        ctx.save_for_backward(filters)
-        ctx.shape = x.shape
-        batch, _, height, width = x.shape
-        x = x.view(batch, 4, -1, height, width).transpose(1, 2)
-        channels = x.shape[1]
-        x = x.reshape(batch, -1, height, width)
-        return F.conv_transpose2d(
-            x, filters.repeat(channels, 1, 1, 1), stride=2, groups=channels
-        )
-
-    @staticmethod
-    def backward(ctx, grad_output: Tensor):
-        grad_input = None
-        if ctx.needs_input_grad[0]:
-            (filters,) = ctx.saved_tensors
-            batch, channels, height, width = ctx.shape
-            channels //= 4
-            grad_output = grad_output.contiguous()
-            w_ll, w_lh, w_hl, w_hh = torch.unbind(filters, dim=0)
-            bands = [
-                F.conv2d(
-                    grad_output,
-                    weight.unsqueeze(1).expand(channels, -1, -1, -1),
-                    stride=2,
-                    groups=channels,
-                )
-                for weight in (w_ll, w_lh, w_hl, w_hh)
-            ]
-            grad_input = torch.cat(bands, dim=1)
-        return grad_input, None
-
-
-class _DWT2d(nn.Module):
-    def __init__(self, wave: str = "haar"):
-        super().__init__()
-        wavelet = pywt.Wavelet(wave)
-        dec_hi = torch.tensor(wavelet.dec_hi[::-1])
-        dec_lo = torch.tensor(wavelet.dec_lo[::-1])
-        for name, first, second in (
-            ("w_ll", dec_lo, dec_lo),
-            ("w_lh", dec_lo, dec_hi),
-            ("w_hl", dec_hi, dec_lo),
-            ("w_hh", dec_hi, dec_hi),
-        ):
-            self.register_buffer(
-                name,
-                (first.unsqueeze(0) * second.unsqueeze(1))
-                .unsqueeze(0)
-                .unsqueeze(0)
-                .to(torch.float32),
-            )
-
-    def forward(self, x: Tensor) -> Tensor:
-        return _DWTFunction.apply(x, self.w_ll, self.w_lh, self.w_hl, self.w_hh)
-
-
-class _IDWT2d(nn.Module):
-    def __init__(self, wave: str = "haar"):
-        super().__init__()
-        wavelet = pywt.Wavelet(wave)
-        rec_hi = torch.tensor(wavelet.rec_hi)
-        rec_lo = torch.tensor(wavelet.rec_lo)
-        filters = torch.cat(
-            [
-                (first.unsqueeze(0) * second.unsqueeze(1)).unsqueeze(0).unsqueeze(1)
-                for first, second in (
-                    (rec_lo, rec_lo),
-                    (rec_lo, rec_hi),
-                    (rec_hi, rec_lo),
-                    (rec_hi, rec_hi),
-                )
-            ],
-            dim=0,
-        )
-        self.register_buffer("filters", filters.to(torch.float32))
-
-    def forward(self, x: Tensor) -> Tensor:
-        return _IDWTFunction.apply(x, self.filters)
-
-
-class _WLS(nn.Module):
-    def __init__(self, in_dim: int, out_dim: int):
-        super().__init__()
-        self.dwt = _DWT2d(wave="haar")
-        self.OLP = _OLP(in_dim * 4, out_dim)
-        self.scaling_factors = nn.Parameter(
-            torch.cat(
-                [
-                    torch.zeros(1, 1, in_dim) + 0.5,
-                    torch.zeros(1, 1, in_dim) + 0.5,
-                    torch.zeros(1, 1, in_dim) + 0.5,
-                    torch.zeros(1, 1, in_dim),
-                ],
-                dim=2,
-            )
-        )
-
-    def forward(self, x: Tensor) -> Tensor:
-        x = self.dwt(x)
-        batch, _, height, width = x.shape
-        x = x.view(batch, -1, height * width).permute(0, 2, 1)
-        x = self.OLP(x * torch.exp(self.scaling_factors))
-        return x.view(batch, height, width, -1).permute(0, 3, 1, 2)
-
-
-class _IWLS(nn.Module):
-    def __init__(self, in_dim: int, out_dim: int):
-        super().__init__()
-        self.idwt = _IDWT2d(wave="haar")
-        self.OLP = _OLP(in_dim, out_dim * 4)
-        self.scaling_factors = nn.Parameter(
-            torch.cat(
-                [
-                    torch.zeros(1, 1, out_dim) + 0.5,
-                    torch.zeros(1, 1, out_dim) + 0.5,
-                    torch.zeros(1, 1, out_dim) + 0.5,
-                    torch.zeros(1, 1, out_dim),
-                ],
-                dim=2,
-            )
-        )
-
-    def forward(self, x: Tensor) -> Tensor:
-        batch, _, height, width = x.shape
-        x = x.view(batch, -1, height * width).permute(0, 2, 1)
-        x = self.OLP(x) / torch.exp(self.scaling_factors)
-        x = x.view(batch, height, width, -1).permute(0, 3, 1, 2)
-        return self.idwt(x)
 
 
 def _cosine_similarity(
@@ -941,10 +744,10 @@ class _GLICAnalysisTransform(nn.Module):
         super().__init__()
         embed_dim0, embed_dim1, embed_dim2 = 128, 192, 192
         self.AuxT_enc = nn.Sequential(
-            _WLS(3, embed_dim0),
-            _WLS(embed_dim0, embed_dim1),
-            _WLS(embed_dim1, embed_dim2),
-            _WLS(embed_dim2, M),
+            WLS(3, embed_dim0),
+            WLS(embed_dim0, embed_dim1),
+            WLS(embed_dim1, embed_dim2),
+            WLS(embed_dim2, M),
         )
         self.g1 = nn.Sequential(
             *[_GatedTransformCNN(embed_dim0, embed_dim0) for _ in range(3)]
@@ -1021,10 +824,10 @@ class _GLICSynthesisTransform(nn.Module):
         super().__init__()
         embed_dim1, embed_dim2, embed_dim3 = 128, 192, 192
         self.AuxT_dec = nn.Sequential(
-            _IWLS(M, embed_dim3),
-            _IWLS(embed_dim3, embed_dim2),
-            _IWLS(embed_dim2, embed_dim1),
-            _IWLS(embed_dim1, 3),
+            iWLS(M, embed_dim3),
+            iWLS(embed_dim3, embed_dim2),
+            iWLS(embed_dim2, embed_dim1),
+            iWLS(embed_dim1, 3),
         )
         self.g1 = _GFA(
             dim=embed_dim3,
@@ -1288,11 +1091,6 @@ class GLIC(Elic2022Official):
             Tensor,
             sum(module.loss() for module in self.modules() if isinstance(module, _OLP)),
         )
-
-    def forward(self, x: Tensor) -> Dict[str, Tensor]:
-        y = self.g_a(x)
-        y_out = self.latent_codec(y)
-        return {"x_hat": self.g_s(y_out["y_hat"]), "likelihoods": y_out["likelihoods"]}
 
     def energy(self, x: Tensor) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
         return self.g_a.forward_energy(x)

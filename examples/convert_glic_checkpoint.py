@@ -1,29 +1,38 @@
-"""Normalize official GLIC checkpoints for strict CompressAI-Extend loading."""
+"""Convert the released GLIC state layout to shared native AuxT blocks.
+
+The author checkpoints name the projection module ``OLP`` and serialize their
+custom PyWavelets convolution kernels. GLIC now uses CompressAI's shared
+``WLS`` / ``iWLS`` blocks backed by ``pytorch_wavelets``. The projection
+weights transfer byte-for-byte under the conventional lowercase ``olp`` name;
+the native DWT/IDWT filter buffers are deterministic constructor state and are
+materialized during checkpoint preparation.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import Dict
 
 from torch import Tensor
 
 
-def normalize_glic_key(key: str) -> str:
-    """Apply the explicit author-release compatibility renames."""
-    if key.startswith("module."):
-        key = key.removeprefix("module.")
-    if "entropy_bottleneck" in key:
-        key = key.replace("entropy_bottleneck.matrices.", "entropy_bottleneck._matrix")
-        key = key.replace("entropy_bottleneck.biases.", "entropy_bottleneck._bias")
-        key = key.replace("entropy_bottleneck.factors.", "entropy_bottleneck._factor")
-    return key
+_DWT_FILTER_NAMES = frozenset({"w_ll", "w_lh", "w_hl", "w_hh"})
 
 
-def convert_glic_state_dict(state_dict: Mapping[str, Tensor]) -> dict[str, Tensor]:
-    """Return a collision-free state dict in the current GLIC key layout."""
-    converted: dict[str, Tensor] = {}
-    for raw_key, value in state_dict.items():
-        key = normalize_glic_key(raw_key)
-        if key in converted:
-            raise KeyError(f"GLIC conversion maps multiple tensors to {key!r}.")
-        converted[key] = value
+def _is_replaced_wavelet_buffer(key: str) -> bool:
+    leaf = key.rsplit(".", 1)[-1]
+    return (
+        key.startswith("g_a.AuxT_enc.") and ".dwt." in key and leaf in _DWT_FILTER_NAMES
+    ) or (key.startswith("g_s.AuxT_dec.") and ".idwt." in key and leaf == "filters")
+
+
+def convert_glic_state_dict(state_dict: Dict[str, Tensor]) -> Dict[str, Tensor]:
+    """Map an author GLIC raw state dict onto native shared AuxT naming."""
+    converted: Dict[str, Tensor] = {}
+    for key, value in state_dict.items():
+        if _is_replaced_wavelet_buffer(key):
+            continue
+        converted_key = key.replace(".OLP.", ".olp.")
+        if converted_key in converted:
+            raise KeyError(f"GLIC converter produced duplicate key: {converted_key}")
+        converted[converted_key] = value
     return converted

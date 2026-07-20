@@ -85,6 +85,7 @@ lalic = [
 ]
 glic = [
   "PyWavelets>=1.4,<2",
+  "pytorch_wavelets",
 ]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
@@ -124,6 +125,7 @@ lic-lalic = [
 ]
 lic-glic = [
   "PyWavelets>=1.4,<2",
+  "pytorch_wavelets",
 ]
 
 [tool.uv.sources]

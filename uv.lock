@@ -457,6 +457,7 @@ doc = [
 ]
 glic = [
     { name = "pywavelets" },
+    { name = "pytorch-wavelets" },
 ]
 lalic = [
     { name = "ninja" },
@@ -502,6 +503,7 @@ eval = [
 ]
 lic-glic = [
     { name = "pywavelets" },
+    { name = "pytorch-wavelets" },
 ]
 lic-lalic = [
     { name = "ninja" },
@@ -543,6 +545,7 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'test'" },
     { name = "pytorch-msssim" },
     { name = "pytorch-wavelets", marker = "extra == 'wavelet'" },
+    { name = "pytorch-wavelets", marker = "extra == 'glic'" },
     { name = "pywavelets", marker = "extra == 'glic'", specifier = ">=1.4,<2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.8.6" },
     { name = "scipy" },
@@ -583,7 +586,10 @@ eval = [
     { name = "pyiqa", specifier = ">=0.1.12,<0.2" },
     { name = "pyyaml", specifier = ">=6,<7" },
 ]
-lic-glic = [{ name = "pywavelets", specifier = ">=1.4,<2" }]
+lic-glic = [
+    { name = "pywavelets", specifier = ">=1.4,<2" },
+    { name = "pytorch-wavelets" },
+]
 lic-lalic = [{ name = "ninja", specifier = ">=1.11,<2" }]
 test = [
     { name = "plotly" },

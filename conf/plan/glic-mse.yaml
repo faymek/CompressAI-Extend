@@ -6,7 +6,7 @@ card:
   name: Adaptive Learned Image Compression with Graph Neural Networks
   family: glic
   release: cvpr-2026-official
-  variant: graph-feature-aggregation-with-haar-auxiliary-transforms
+  variant: graph-feature-aggregation-with-native-haar-auxiliary-transforms
   objective: mse
   curve_metric: psnr
   paper: https://arxiv.org/abs/2603.25316
@@ -18,9 +18,9 @@ card:
   runtime:
     uv_group: lic-glic
     required_command: "uv run --group eval --group lic-glic"
-    third_party_compute: PyWavelets
+    third_party_compute: PyWavelets, pytorch_wavelets
     native_extension: none
-    device_boundary: "PyWavelets creates fixed Haar filters; network forward and coding run on CUDA."
+    device_boundary: "pytorch_wavelets materializes fixed Haar filters; network forward and coding run on CUDA."
   model_profile:
     parameters: {status: pending, value: null}
     complexity:
@@ -31,45 +31,77 @@ card:
   reproduction:
     status: integrated
     reference_type: author-readme-estimated-rd-curves
-    source_equivalence: diagnostic-exact-kodim01-with-minimal-legacy-hyperprior-patch
-    standard_batch: passed-2026-07-20
+    source_equivalence: not-required-for-user-approved-native-wavelet-kodak-comparison
+    standard_batch: native-wavelet-kodak-passed-2026-07-20
+    historical_exact_backend_batch: passed-2026-07-20
+    native_wavelet_kodak_batch: passed-2026-07-20
+    native_wavelet_kodak_max_abs_delta:
+      actual_bpp: 0.000064426
+      estimated_bpp: 0.000099301
+      psnr_db: 0.002751708
+      ms_ssim: 0.000020541
     integrated_points: [mse-l0017, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
     remaining_points: []
     mse-l0017:
       verdict: integrated-standard-artifact
       source_equivalence: not-run
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 1.521759, CLIC20-pro-val: 0.784066, Tecnick: 0.738379}
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 1.527954}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 1.521759, CLIC20-pro-val: 0.784066, Tecnick: 0.738379}
       accepted: true
     mse-l0035:
       verdict: integrated-standard-artifact
       source_equivalence: not-run
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 1.030090, CLIC20-pro-val: 0.641018, Tecnick: 0.613039}
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 1.029894}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 1.030090, CLIC20-pro-val: 0.641018, Tecnick: 0.613039}
       accepted: true
     mse-l0067:
       verdict: integrated-standard-artifact
       source_equivalence: not-run
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 0.810621, CLIC20-pro-val: 0.549935, Tecnick: 0.546670}
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 0.802097}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 0.810621, CLIC20-pro-val: 0.549935, Tecnick: 0.546670}
       accepted: true
     mse-l013:
       verdict: integrated-standard-artifact
-      source_equivalence: diagnostic-exact-kodim01-with-minimal-legacy-hyperprior-patch
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 0.672324, CLIC20-pro-val: 0.510227, Tecnick: 0.494722}
+      source_equivalence: not-run
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 0.660322}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        source_equivalence: diagnostic-exact-kodim01-with-minimal-legacy-hyperprior-patch
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 0.672324, CLIC20-pro-val: 0.510227, Tecnick: 0.494722}
       accepted: true
     mse-l025:
       verdict: integrated-standard-artifact
       source_equivalence: not-run
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 0.540172, CLIC20-pro-val: 0.426426, Tecnick: 0.417472}
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 0.546294}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 0.540172, CLIC20-pro-val: 0.426426, Tecnick: 0.417472}
       accepted: true
     mse-l05:
       verdict: integrated-standard-artifact
       source_equivalence: not-run
-      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
-      rate_gap: {Kodak: 0.474689, CLIC20-pro-val: 0.400121, Tecnick: 0.382902}
+      actual_coding: [Kodak]
+      rate_gap: {Kodak: 0.478972}
+      native_wavelet_kodak: passed
+      historical_exact_backend:
+        actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+        rate_gap: {Kodak: 0.474689, CLIC20-pro-val: 0.400121, Tecnick: 0.382902}
       accepted: true
 
 model:
@@ -104,34 +136,44 @@ multi_run:
   mse-l0017:
     run_id: mse-l0017
     card: {lambda: 0.0017}
-    standard: weights/glic/mse-l0017.caext.pth
+    standard: weights/glic/native-wavelets/mse-l0017.caext.pth
   mse-l0035:
     run_id: mse-l0035
     card: {lambda: 0.0035}
-    standard: weights/glic/mse-l0035.caext.pth
+    standard: weights/glic/native-wavelets/mse-l0035.caext.pth
   mse-l0067:
     run_id: mse-l0067
     card: {lambda: 0.0067}
-    standard: weights/glic/mse-l0067.caext.pth
+    standard: weights/glic/native-wavelets/mse-l0067.caext.pth
   mse-l013:
     run_id: mse-l013
     card: {lambda: 0.013}
-    standard: weights/glic/mse-l013.caext.pth
+    standard: weights/glic/native-wavelets/mse-l013.caext.pth
   mse-l025:
     run_id: mse-l025
     card: {lambda: 0.025}
-    standard: weights/glic/mse-l025.caext.pth
+    standard: weights/glic/native-wavelets/mse-l025.caext.pth
   mse-l05:
     run_id: mse-l05
     card: {lambda: 0.05}
-    standard: weights/glic/mse-l05.caext.pth
+    standard: weights/glic/native-wavelets/mse-l05.caext.pth
 
 prepare:
   _defaults:
     converter:
       file: examples/convert_glic_checkpoint.py
       function: convert_glic_state_dict
-    load: {strict: true}
+    load:
+      strict: true
+      allowed_missing_suffixes:
+        - .dwt.transform.h0_col
+        - .dwt.transform.h1_col
+        - .dwt.transform.h0_row
+        - .dwt.transform.h1_row
+        - .idwt.inverse.g0_col
+        - .idwt.inverse.g1_col
+        - .idwt.inverse.g0_row
+        - .idwt.inverse.g1_row
     update: {force: true}
     smoke: {size: 128}
   mse-l0017:

@@ -9,8 +9,8 @@ import torch
 from my import eval_v3
 from my.model_zoo import (
     STANDARD_CHECKPOINT_FORMAT,
-    load_config,
     load_file_symbol,
+    load_config,
     load_standard_model,
     model_definition,
 )
@@ -20,21 +20,21 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GLIC_PLAN = PROJECT_ROOT / "conf" / "plan" / "glic-mse.yaml"
 
 
-def test_glic_converter_normalizes_only_explicit_author_compatibility_keys():
-    converter = load_file_symbol(
-        "examples/convert_glic_checkpoint.py", "convert_glic_state_dict"
-    )
-    converted = converter(
-        {
-            "module.g_a.0.weight": torch.ones(1),
-            "module.latent_codec.hyper.entropy_bottleneck.matrices.0": torch.ones(1),
+def test_glic_card_declares_native_wavelet_checkpoint_migration():
+    config = load_config(GLIC_PLAN)
+    points = dict(eval_v3.card_points(config, None))
+    assert all(
+        point["prepare"]["converter"]
+        == {
+            "file": "examples/convert_glic_checkpoint.py",
+            "function": "convert_glic_state_dict",
         }
+        for point in points.values()
     )
-
-    assert set(converted) == {
-        "g_a.0.weight",
-        "latent_codec.hyper.entropy_bottleneck._matrix0",
-    }
+    assert all(
+        ".dwt.transform.h0_col" in point["prepare"]["load"]["allowed_missing_suffixes"]
+        for point in points.values()
+    )
 
 
 def test_glic_card_is_one_complete_cuda_mse_curve_with_isolated_uv_group():
@@ -60,19 +60,29 @@ def test_glic_card_is_one_complete_cuda_mse_curve_with_isolated_uv_group():
         point["prepare"]["source"]["state_dict_key"] is None
         for point in points.values()
     )
+    assert all("converter" in point["prepare"] for point in points.values())
     assert all(
-        point["load"]["path"].startswith("weights/glic/")
-        for point in points.values()
+        point["load"]["path"].startswith("weights/glic/") for point in points.values()
+    )
+    reproduction = config["card"]["reproduction"]
+    assert reproduction["standard_batch"] == ("native-wavelet-kodak-passed-2026-07-20")
+    assert all(reproduction[label]["actual_coding"] == ["Kodak"] for label in points)
+    assert all(
+        reproduction[label]["historical_exact_backend"]["actual_coding"]
+        == ["Kodak", "CLIC20-pro-val", "Tecnick"]
+        for label in points
     )
 
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as handle:
         pyproject = tomllib.load(handle)
     assert "lic-glic" in pyproject["dependency-groups"]
     assert "glic" in pyproject["project"]["optional-dependencies"]
+    assert "pytorch_wavelets" in pyproject["dependency-groups"]["lic-glic"]
+    assert "pytorch_wavelets" in pyproject["project"]["optional-dependencies"]["glic"]
 
 
 def test_glic_standard_artifact_strict_loads_with_isolated_dependency(tmp_path):
-    pytest.importorskip("pywt")
+    pytest.importorskip("pytorch_wavelets")
     from compressai.models.glic import GLIC
 
     model = GLIC(N=16, M=16, groups=[4, 4, 4, 4]).cpu().eval()
@@ -113,6 +123,50 @@ def test_glic_standard_artifact_strict_loads_with_isolated_dependency(tmp_path):
     assert any(key.startswith("latent_codec.hyper.") for key in loaded.state_dict())
     assert not any(key.startswith("latent_codec.z.") for key in loaded.state_dict())
     assert not loaded.training
+
+
+def test_glic_reuses_the_shared_auxt_blocks_and_base_forward():
+    pytest.importorskip("pytorch_wavelets")
+    from compressai.layers.wave import DWT2D, IDWT2D
+    from compressai.models._helpers.auxt import OLP, WLS, iWLS
+    from compressai.models.base import SimpleVAECompressionModel
+    from compressai.models.glic import GLIC
+
+    model = GLIC(N=16, M=16, groups=[4, 4, 4, 4])
+
+    assert GLIC.forward is SimpleVAECompressionModel.forward
+    assert any(isinstance(module, OLP) for module in model.modules())
+    assert isinstance(model.g_a.AuxT_enc[0], WLS)
+    assert isinstance(model.g_s.AuxT_dec[0], iWLS)
+    assert not any(key.endswith("identity_matrix") for key in model.state_dict())
+    assert any(".olp.linear.weight" in key for key in model.state_dict())
+    assert not any(".OLP.linear.weight" in key for key in model.state_dict())
+    assert isinstance(model.g_a.AuxT_enc[0].dwt, DWT2D)
+    assert isinstance(model.g_s.AuxT_dec[0].idwt, IDWT2D)
+    assert torch.isfinite(model.ortho_loss())
+
+
+def test_glic_converter_preserves_projection_weights_and_drops_old_filters():
+    converter = load_file_symbol(
+        "examples/convert_glic_checkpoint.py", "convert_glic_state_dict"
+    )
+    state_dict = {
+        "g_a.AuxT_enc.0.OLP.linear.weight": torch.ones(8, 12),
+        "g_a.AuxT_enc.0.OLP.linear.bias": torch.zeros(8),
+        "g_a.AuxT_enc.0.dwt.w_ll": torch.zeros(1),
+        "g_a.AuxT_enc.0.dwt.w_lh": torch.zeros(1),
+        "g_s.AuxT_dec.0.OLP.linear.weight": torch.ones(12, 8),
+        "g_s.AuxT_dec.0.idwt.filters": torch.zeros(1),
+        "latent_codec.hyper.entropy_bottleneck.quantiles": torch.zeros(3),
+    }
+
+    converted = converter(state_dict)
+
+    assert "g_a.AuxT_enc.0.olp.linear.weight" in converted
+    assert "g_a.AuxT_enc.0.olp.linear.bias" in converted
+    assert "g_s.AuxT_dec.0.olp.linear.weight" in converted
+    assert "latent_codec.hyper.entropy_bottleneck.quantiles" in converted
+    assert not any(key.endswith(("w_ll", "w_lh", "filters")) for key in converted)
 
 
 def test_glic_card_dispatches_every_label_to_actual_and_estimate(monkeypatch):

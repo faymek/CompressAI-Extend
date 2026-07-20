@@ -1375,9 +1375,45 @@ evidence rather than an inherited verdict.
 `conf/plan/glic-mse.yaml` integrates the six-point official MSE curve from
 `UnoC-727/GLIC` revision `53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326`.
 The self-contained card uses the isolated `lic-glic` UV group for
-`PyWavelets`; it creates fixed Haar filters only, while graph construction,
-network execution and actual coding run on CUDA. The card preserves the author
-evaluator's trailing edge-replicated padding to a multiple of 128.
+`PyWavelets` and `pytorch_wavelets`; graph construction, network execution
+and actual coding run on CUDA. The card preserves the author evaluator's
+trailing edge-replicated padding to a multiple of 128.
+
+The current model reuses CompressAI's shared AuxT `WLS` / `iWLS` with the
+native `DWT2D` / `IDWT2D` wrappers. This intentionally changes the author
+state layout: `examples/convert_glic_checkpoint.py` renames `.OLP.` to
+`.olp.` and drops only the deterministic author wavelet-filter buffers, which
+the native modules reconstruct. The new standard artifacts live under
+`weights/glic/native-wavelets/`; the older exact-backend artifacts remain
+untouched for historical audit. The independent legacy-hyperprior wrapper is
+still necessary for forward and actual coding.
+
+The backend change was accepted under the user's requested final-Kodak
+criterion rather than a bit-exact gate. A complete six-label CUDA
+actual+estimate Kodak run (`6 × 2 × 24 = 288` finite records) passed every
+rate-gap check. Relative to the retained exact PyWavelets backend, the largest
+absolute delta is `0.000064426` actual bpp, `0.000099301` estimated bpp,
+`0.002751708 dB` PSNR, and `0.000020541` MS-SSIM. All native-backend
+estimated/actual gaps remain below 3%.
+
+The preceding exact-backend maintenance lineage first removed redundant
+conversion, shared the original PyWavelets layer arithmetic, and then shared
+the AuxT block logic. The native-backend migration deliberately supersedes its
+direct-raw/no-converter runtime path while retaining the historical artifacts
+and three-dataset benchmark for audit.
+
+### Current native-wavelet artifacts and Kodak validation
+
+| Label | Raw SHA-256 | Native standard SHA-256 | Actual bpp | Estimate bpp | Gap | Actual PSNR | Actual MS-SSIM |
+|---|---|---|---:|---:|---:|---:|---:|
+| mse-l0017 | `260959c0ee47703d443b4bdef98a3bf95febc4eaf3a2641db08433c80224bf84` | `12c599b2b5c53a4f38e67b23e4d94e5101936e2bd4f6f8755a43456eb8473daa` | 0.111507840 | 0.109804051 | 1.527954% | 29.231110 | 0.928970233 |
+| mse-l0035 | `2ce467fd8921b05382a7666ac5be86ae5fa4c918900f93d42e3245ea88c66f50` | `5beddc48c282dde2557a9d9c22876b5c99c4189f05f7a6d3dedc7de80d941185` | 0.186353895 | 0.184434648 | 1.029894% | 30.978551 | 0.953409282 |
+| mse-l0067 | `9821ce85172bbe5fa3683cc1832aa64cba71bb8f50b106c13e3c46f6b7f9919f` | `80d05de834a9a8d209db6ea95c26d0f4014c338f028bec790e5c553bbaf83985` | 0.283070882 | 0.280800379 | 0.802097% | 32.663066 | 0.968876697 |
+| mse-l013 | `8f9c6bdbdd75f16e94f9ae850944b8b86a21db25ee42fa80038a5361b8a4cf88` | `785db5506ae5a7b27786d17e78b53c5a9a0da1da42402a2b3ff3cf88b02252f6` | 0.416680230 | 0.413928797 | 0.660322% | 34.423007 | 0.979376870 |
+| mse-l025 | `bd5668c330373dcbfea6ca84807f7f5f66c117153bdcd6eb3e6d9c5673733295` | `bf1a419977609bfd39c11844c54a696e5fcb1d07ed6be9032e7d676fc356b3aa` | 0.587809245 | 0.584598079 | 0.546294% | 36.204869 | 0.986154079 |
+| mse-l05 | `a15f6a1d3bebd8eddc68a3e5f3d5f8ca3e28972b429e10bdfbe01b3a7d45f225` | `27b5f1a5d11904f680ae6495b4de9e4f055988f49720c1c978ce1c4f768cc7fb` | 0.821400960 | 0.817466678 | 0.478972% | 38.122310 | 0.990807272 |
+
+### Historical exact-backend artifacts
 
 | Label | Raw SHA-256 | Standard SHA-256 |
 |---|---|---|
@@ -1388,8 +1424,8 @@ evaluator's trailing edge-replicated padding to a multiple of 128.
 | mse-l025 | `bd5668c330373dcbfea6ca84807f7f5f66c117153bdcd6eb3e6d9c5673733295` | `2dd7d520ec0f990d3aa20d424d561d181d83dbd016111f486a73257aa0e73693` |
 | mse-l05 | `a15f6a1d3bebd8eddc68a3e5f3d5f8ca3e28972b429e10bdfbe01b3a7d45f225` | `7b536d193873b0867cadfb6c14e3cda8b6ddc488f6bd019b89d439f620295c3c` |
 
-All six existing standard artifacts were metadata-validated and fresh
-strict-loaded before the CUDA batch. One batch
+All six historical exact-backend standard artifacts were metadata-validated and
+fresh strict-loaded before the CUDA batch. One historical batch
 (`/tmp/glic-mse-full.json`) completed actual+estimate coding for every label
 on Kodak / CLIC20-pro-val / Tecnick (24 / 41 / 100 images), with per-image
 macro averaging and original-pixel payload denominators.
@@ -1421,13 +1457,14 @@ dataset-average rate gap is below 3%.
 The author README's public R-D arrays are the reference, with an important
 protocol qualification: they do not identify whether their displayed bpp is
 the forward estimate or coded payload, although the released `test.py` reports
-both. The integrated **estimated** bpp values match those arrays most closely:
+both. The historical exact-backend **estimated** bpp values match those arrays
+most closely:
 the largest absolute delta is `0.002204079` bpp (mse-l0035 / Kodak), and the
 largest PSNR delta is `0.022300` dB (mse-l0017 / CLIC20-pro-val). Actual bpp is
 expectedly higher because of finite bitstream payloads; its largest absolute
 delta to the README bpp is `0.004123378`.
 
-For the source diagnostic, the original author model was run with only its
+For the historical source diagnostic, the original author model was run with only its
 release-era `HyperpriorLatentCodec` constructor replaced by the local legacy
 wrapper required by the current CompressAI ABI. On `kodim01.png` at mse-l013,
 the patched source and standard artifact had zero maximum difference for
@@ -1435,9 +1472,12 @@ forward reconstruction, y/z likelihoods and actual reconstruction, and both
 emitted 36,308 payload bytes. This is diagnostic evidence, not a substituted
 full-dataset source-equivalence claim.
 
-Status: **integrated under the standard-artifact operational criterion**. No
-point inherits source equivalence from another rate; source diagnostics are
-`not-run` except the explicitly documented mse-l013 one-image probe.
+Status: **integrated under the standard-artifact operational criterion**. The
+current native-wavelet artifacts have the user-authorized complete Kodak
+actual+estimate validation above; the historical exact-backend three-dataset
+batch remains separately recorded rather than being presented as bit-exact
+native-backend evidence. No point inherits source equivalence from another
+rate; the historical mse-l013 one-image probe remains diagnostic only.
 
 ## Entry template
 

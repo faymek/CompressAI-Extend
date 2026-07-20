@@ -463,6 +463,20 @@ class TestWLSiWLS:
         assert torch.allclose(wls(x), wls2(x))
 
     @staticmethod
+    def test_wls_iwls_accept_exact_backend_factories():
+        pytest.importorskip("pywt")
+        from compressai.layers.wave import PyWaveletsDWT2D, PyWaveletsIDWT2D
+        from compressai.models._helpers.auxt import WLS, iWLS
+
+        wls = WLS(in_dim=3, out_dim=8, dwt_factory=PyWaveletsDWT2D)
+        iwls = iWLS(in_dim=8, out_dim=3, idwt_factory=PyWaveletsIDWT2D)
+        x = torch.randn(2, 3, 16, 16)
+
+        assert isinstance(wls.dwt, PyWaveletsDWT2D)
+        assert isinstance(iwls.idwt, PyWaveletsIDWT2D)
+        assert iwls(wls(x)).shape == x.shape
+
+    @staticmethod
     def test_aux_loss_returns_zero_when_no_olp_present():
         import torch.nn as _nn
 

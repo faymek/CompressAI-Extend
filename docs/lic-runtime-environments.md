@@ -7,7 +7,7 @@ matching UV dependency group for the card being executed.
 | Card family | UV group | Extra dependency | Native boundary |
 |---|---|---|---|
 | LALIC | `lic-lalic` | `ninja>=1.11,<2`; `einops` is already a base dependency | JIT-built BiWKV4 forward CUDA operator; inference-only |
-| GLIC | `lic-glic` | `PyWavelets>=1.4,<2`; `einops` and `numpy` are already base dependencies | No native extension; PyWavelets only constructs fixed Haar filters, while model execution stays on CUDA |
+| GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
 
 For LALIC, sync/run with the evaluator and model group together:
 

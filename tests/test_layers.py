@@ -294,6 +294,32 @@ class TestWavelet:
 
         assert isinstance(is_pytorch_wavelets_available(), bool)
 
+    @staticmethod
+    def test_pywavelets_dwt_idwt_round_trip_and_state_layout():
+        pytest.importorskip("pywt")
+        from compressai.layers.wave import PyWaveletsDWT2D, PyWaveletsIDWT2D
+
+        dwt = PyWaveletsDWT2D(wave="haar")
+        idwt = PyWaveletsIDWT2D(wave="haar")
+        x = torch.randn(2, 3, 16, 16, requires_grad=True)
+
+        subbands = dwt(x)
+        assert subbands.shape == (2, 12, 8, 8)
+        assert set(dwt.state_dict()) == {"w_ll", "w_lh", "w_hl", "w_hh"}
+        assert set(idwt.state_dict()) == {"filters"}
+
+        reconstruction = idwt(subbands)
+        assert reconstruction.shape == x.shape
+        assert (reconstruction - x).abs().max().item() < 1e-6
+        reconstruction.square().mean().backward()
+        assert x.grad is not None and torch.isfinite(x.grad).all()
+
+    @staticmethod
+    def test_is_pywavelets_available_returns_bool():
+        from compressai.layers.wave import is_pywavelets_available
+
+        assert isinstance(is_pywavelets_available(), bool)
+
 
 class TestQReLU:
     @staticmethod
