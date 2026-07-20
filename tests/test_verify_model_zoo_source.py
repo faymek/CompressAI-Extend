@@ -2,6 +2,7 @@ import torch
 
 from my.verify_model_zoo_source import (
     compare_state_dicts,
+    load_raw_model,
     source_gate_passed,
     streams_equal,
     verify_reference_code_identity,
@@ -61,6 +62,41 @@ def test_compare_state_dicts_reports_exact_and_mismatch():
     result = compare_state_dicts(source, standard)
     assert not result["exact"]
     assert result["mismatch_keys"] == ["weight"]
+
+
+def test_load_raw_model_reuses_state_without_converter(monkeypatch, tmp_path):
+    class UpdateableLinear(torch.nn.Linear):
+        def update(self, force=True):
+            return bool(force)
+
+    raw_path = tmp_path / "raw.pth"
+    source_model = UpdateableLinear(2, 3)
+    torch.save({"state_dict": source_model.state_dict()}, raw_path)
+    monkeypatch.setattr(
+        "my.verify_model_zoo_source.instantiate_model",
+        lambda config: UpdateableLinear(2, 3),
+    )
+
+    loaded, provenance = load_raw_model(
+        {
+            "model": {"type": "test.UpdateableLinear"},
+            "prepare": {
+                "source": {
+                    "path": str(raw_path),
+                    "state_dict_key": "state_dict",
+                    "weights_only": True,
+                },
+                "load": {"strict": True},
+                "update": {"force": True},
+            },
+        }
+    )
+
+    assert provenance["path"] == str(raw_path)
+    assert all(
+        torch.equal(loaded.state_dict()[key], value)
+        for key, value in source_model.state_dict().items()
+    )
 
 
 def test_reference_code_identity_uses_locked_revision(monkeypatch):

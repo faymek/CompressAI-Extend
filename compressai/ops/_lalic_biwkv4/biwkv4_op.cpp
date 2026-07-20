@@ -1,6 +1,7 @@
 /******************************************************************************
  * Copyright (c) 2025 Shanghai AI Lab.
  ******************************************************************************/
+// Packaged as a model-private LALIC operator by CompressAI-Extend.
 
 #include <torch/extension.h>
 #include <c10/cuda/CUDAException.h>

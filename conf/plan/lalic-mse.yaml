@@ -16,6 +16,7 @@ card:
     uv_group: lic-lalic
     required_command: "uv run --group eval --group lic-lalic"
     native_extension: caext_lalic_biwkv4
+    native_extension_sources: compressai.ops._lalic_biwkv4
     native_extension_scope: inference-only
     cuda_toolkit_boundary: "Use a CUDA toolkit compatible with torch.version.cuda."
   model_profile:
@@ -90,9 +91,6 @@ multi_run:
 
 prepare:
   _defaults:
-    converter:
-      file: examples/convert_lalic_checkpoint.py
-      function: convert_lalic_state_dict
     load: {strict: true}
     update: {force: true}
     smoke: {size: 256}

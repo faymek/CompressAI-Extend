@@ -185,9 +185,10 @@ def _materialize_pretrained_point(
         source.setdefault("weights_only", True)
 
         converter = selected_prepare.get("converter")
-        if not isinstance(converter, Mapping):
-            raise KeyError("prepare._defaults.converter must be a mapping.")
-        converter = deepcopy(dict(converter))
+        if converter is not None and not isinstance(converter, Mapping):
+            raise TypeError("prepare.converter must be a mapping when provided.")
+        if converter is not None:
+            converter = deepcopy(dict(converter))
         prepare_load = selected_prepare.get("load", {})
         if not isinstance(prepare_load, Mapping):
             raise TypeError("prepare load must be a mapping when provided.")
@@ -221,11 +222,14 @@ def _materialize_pretrained_point(
         selected_prepare = {
             **selected_prepare,
             "source": source,
-            "converter": converter,
             "load": prepare_load,
             "update": update,
             "smoke": smoke,
         }
+        if converter is None:
+            selected_prepare.pop("converter", None)
+        else:
+            selected_prepare["converter"] = converter
 
     result = deepcopy(dict(config))
     for key in ("run_id", "point", "prepare"):

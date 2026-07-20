@@ -10,7 +10,6 @@ from my import eval_v3
 from my.model_zoo import (
     STANDARD_CHECKPOINT_FORMAT,
     load_config,
-    load_file_symbol,
     load_standard_model,
     model_definition,
 )
@@ -20,23 +19,18 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LALIC_PLAN = PROJECT_ROOT / "conf" / "plan" / "lalic-mse.yaml"
 
 
-def test_lalic_converter_normalizes_only_explicit_author_compatibility_keys():
-    converter = load_file_symbol(
-        "examples/convert_lalic_checkpoint.py", "convert_lalic_state_dict"
-    )
-    converted = converter(
-        {
-            "module.g_a.0.weight": torch.ones(1),
-            "module.block.downsample.weight": torch.ones(1),
-            "module.entropy_bottleneck.matrices.0": torch.ones(1),
-        }
+def test_lalic_card_reuses_raw_state_without_a_converter():
+    from compressai.ops._lalic_biwkv4 import source_paths
+
+    source_paths_result = source_paths()
+    assert all(path.is_file() for path in source_paths_result)
+    assert all(
+        "compressai/ops/_lalic_biwkv4" in str(path) for path in source_paths_result
     )
 
-    assert set(converted) == {
-        "g_a.0.weight",
-        "block.skip.weight",
-        "entropy_bottleneck._matrix0",
-    }
+    config = load_config(LALIC_PLAN)
+    points = dict(eval_v3.card_points(config, None))
+    assert all("converter" not in point["prepare"] for point in points.values())
 
 
 def test_lalic_card_is_one_complete_cuda_mse_curve_with_isolated_uv_group():
@@ -57,6 +51,7 @@ def test_lalic_card_is_one_complete_cuda_mse_curve_with_isolated_uv_group():
     ]
     assert all(point["load"]["prepare_pretrained"] for point in points.values())
     assert all(point["prepare"]["source"]["sha256"] for point in points.values())
+    assert all("converter" not in point["prepare"] for point in points.values())
     assert all(
         point["load"]["path"].startswith("weights/lalic/") for point in points.values()
     )

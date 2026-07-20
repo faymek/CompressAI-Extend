@@ -1,6 +1,7 @@
 /******************************************************************************
 * Copyright (c) 2025 Shanghai AI Lab.
 ******************************************************************************/
+// Packaged as a model-private LALIC operator by CompressAI-Extend.
 // BiWKV from VisionRWKV https://github.com/OpenGVLab/Vision-RWKV
 // Derived from the LALIC author's dynamic-T_MAX forward implementation.
 

@@ -1,3 +1,4 @@
+from argparse import Namespace
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from my.model_zoo import (
     model_definition,
     select_multi_run,
 )
+from my.prepare_checkpoint import prepare_config
 
 
 NATIVE_PLAN_NAMES = (
@@ -298,6 +300,65 @@ def test_load_standard_model_prepares_missing_artifact(monkeypatch, tmp_path):
     assert isinstance(model, torch.nn.Identity)
     assert len(calls) == 1
     assert standard_path.is_file()
+
+
+def test_prepare_config_reuses_raw_state_without_converter(monkeypatch, tmp_path):
+    raw_path = tmp_path / "raw.pth"
+    standard_path = tmp_path / "prepared.pth"
+    source_model = torch.nn.Linear(2, 3)
+    torch.save({"state_dict": source_model.state_dict()}, raw_path)
+
+    monkeypatch.setattr(
+        torch.nn.Linear,
+        "update",
+        lambda self, force=True: bool(force),
+        raising=False,
+    )
+    config = {
+        "id": "direct-raw",
+        "run_id": "low",
+        "model": {
+            "type": "torch.nn.Linear",
+            "in_features": 2,
+            "out_features": 3,
+        },
+        "load": {
+            "path": str(standard_path),
+            "prepare_pretrained": True,
+            "state_dict_key": "state_dict",
+            "weights_only": True,
+            "strict": True,
+        },
+        "prepare": {
+            "source": {
+                "path": str(raw_path),
+                "state_dict_key": "state_dict",
+                "weights_only": True,
+            },
+            "load": {"strict": True},
+            "update": {"force": True},
+        },
+    }
+
+    result = prepare_config(
+        config,
+        Namespace(
+            device="cuda",
+            skip_smoke=True,
+            force=False,
+            multi_run=False,
+            run_label=None,
+        ),
+    )
+
+    checkpoint = torch.load(standard_path, map_location="cpu", weights_only=True)
+    assert result["model_type"] == "Linear"
+    assert checkpoint["meta"]["converter"] == {"kind": "none"}
+    loaded = load_standard_model(config)
+    assert all(
+        torch.equal(loaded.state_dict()[key], value)
+        for key, value in source_model.state_dict().items()
+    )
 
 
 def test_load_standard_model_uses_existing_artifact_without_prepare(

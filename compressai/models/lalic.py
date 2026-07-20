@@ -12,7 +12,6 @@ overwriting either ``torch.ops`` namespace.
 
 from __future__ import annotations
 
-from pathlib import Path
 from threading import Lock
 from typing import Any, Dict, List, Mapping, Tuple
 
@@ -38,6 +37,7 @@ from compressai.layers import (
 )
 from compressai.models.sensetime import Elic2022Official
 from compressai.ops import quantize_ste
+from compressai.ops._lalic_biwkv4 import source_paths as biwkv4_source_paths
 from compressai.registry import register_model
 
 __all__ = ["LALIC"]
@@ -57,13 +57,9 @@ def load_biwkv4() -> None:
     with _BIWKV_LOAD_LOCK:
         if _biwkv_loaded:
             return
-        source_dir = Path(__file__).with_name("_lalic_legacy") / "cuda"
         load(
             name=_BIWKV_EXTENSION_NAME,
-            sources=[
-                str(source_dir / "biwkv4_op.cpp"),
-                str(source_dir / "biwkv4_cuda.cu"),
-            ],
+            sources=[str(path) for path in biwkv4_source_paths()],
             verbose=False,
             # Keep the author's math-affecting compilation flags and released
             # sm_86 binary target. RTX 4090 (sm_89) can execute this same-major

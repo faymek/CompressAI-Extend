@@ -1325,10 +1325,19 @@ Authoritative batch results:
 `sjtu-medialab/RwkvCompress` at revision
 `d2808464be304a956ff94687b1b0f2c1e68fe8dc`. The self-contained card uses the
 isolated `lic-lalic` UV group and its private, inference-only
-`caext_lalic_biwkv4` CUDA operator. All six existing standard artifacts were
-metadata-validated and fresh strict-loaded after the compatibility cleanup;
-the post-cleanup q4 CUDA CDF-update + actual compress/decompress smoke produced
-a finite `(1, 3, 256, 256)` reconstruction.
+`caext_lalic_biwkv4` CUDA operator. Its packaged C++/CUDA sources live in
+`compressai/ops/_lalic_biwkv4`, not in `compressai.models`: this is a
+model-private operation boundary and is deliberately not a public `ops`
+export. Lazy loading leaves strict checkpoint loading free of JIT side effects.
+
+The card now omits `prepare.converter`. All six raw author checkpoints
+strict-load directly through the current `CompressionModel` compatibility
+path; after `update(force=True)`, each direct-loaded state dict exactly equals
+its existing standard artifact (1,623 tensors per point). A fresh q1 standard
+artifact made through the no-converter prepare branch has
+`meta.converter = {"kind": "none"}` and the same state dict as the retained
+artifact. The old converter therefore was redundant and was removed without
+rewriting the established artifact hashes or the accepted batch result.
 
 | Label | Raw SHA-256 | Standard SHA-256 |
 |---|---|---|

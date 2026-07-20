@@ -99,8 +99,10 @@ def load_raw_model(config: Mapping[str, Any]) -> tuple[torch.nn.Module, dict[str
         raise KeyError("The selected label has no prepare recipe.")
     source = prepare.get("source")
     converter_spec = prepare.get("converter")
-    if not isinstance(source, Mapping) or not isinstance(converter_spec, Mapping):
-        raise KeyError("prepare requires source and converter mappings.")
+    if not isinstance(source, Mapping):
+        raise KeyError("prepare requires a source mapping.")
+    if converter_spec is not None and not isinstance(converter_spec, Mapping):
+        raise TypeError("prepare.converter must be a mapping when provided.")
 
     source_path = resolve_project_path(str(source["path"]))
     source_sha256 = sha256_file(source_path)
@@ -119,11 +121,14 @@ def load_raw_model(config: Mapping[str, Any]) -> tuple[torch.nn.Module, dict[str
         checkpoint,
         source.get("state_dict_key", "state_dict"),
     )
-    converter = load_file_symbol(
-        str(converter_spec["file"]),
-        str(converter_spec["function"]),
-    )
-    converted = converter(state_dict)
+    if converter_spec is None:
+        converted = state_dict
+    else:
+        converter = load_file_symbol(
+            str(converter_spec["file"]),
+            str(converter_spec["function"]),
+        )
+        converted = converter(state_dict)
     model = instantiate_model(config).eval()
     load_cfg = prepare.get("load", {})
     if not isinstance(load_cfg, Mapping):

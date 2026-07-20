@@ -41,6 +41,14 @@ def count_payload_bytes(value: Any) -> int:
     return 0
 
 
+def display_project_path(path: Path) -> str:
+    """Prefer repository-relative provenance without rejecting external paths."""
+    try:
+        return str(path.relative_to(resolve_project_path(".")))
+    except ValueError:
+        return str(path)
+
+
 @torch.inference_mode()
 def actual_coding_smoke(
     model: torch.nn.Module,
@@ -126,8 +134,10 @@ def prepare_config(
 
     source_cfg = prepare_cfg.get("source")
     converter_cfg = prepare_cfg.get("converter")
-    if not isinstance(source_cfg, dict) or not isinstance(converter_cfg, dict):
-        raise KeyError("Preparation requires 'prepare.source' and 'prepare.converter'.")
+    if not isinstance(source_cfg, dict):
+        raise KeyError("Preparation requires a 'prepare.source' mapping.")
+    if converter_cfg is not None and not isinstance(converter_cfg, dict):
+        raise TypeError("prepare.converter must be a mapping when provided.")
 
     source_path = resolve_project_path(str(source_cfg["path"]))
     destination_path = resolve_project_path(str(load_cfg["path"]))
@@ -157,11 +167,23 @@ def prepare_config(
         source_cfg.get("state_dict_key", "state_dict"),
     )
 
-    converter = load_file_symbol(
-        str(converter_cfg["file"]),
-        str(converter_cfg["function"]),
-    )
-    converted_state_dict = converter(raw_state_dict)
+    if converter_cfg is None:
+        # A raw artifact that already satisfies the current model's strict
+        # loading contract needs no synthetic identity converter. Keeping this
+        # branch explicit makes the lack of a transformation auditable in the
+        # resulting standard-artifact metadata.
+        converted_state_dict = raw_state_dict
+        converter_metadata: dict[str, str] = {"kind": "none"}
+    else:
+        converter = load_file_symbol(
+            str(converter_cfg["file"]),
+            str(converter_cfg["function"]),
+        )
+        converted_state_dict = converter(raw_state_dict)
+        converter_metadata = {
+            "file": str(converter_cfg["file"]),
+            "function": str(converter_cfg["function"]),
+        }
 
     prepare_load_cfg = prepare_cfg.get("load", {})
     if not isinstance(prepare_load_cfg, dict):
@@ -191,14 +213,13 @@ def prepare_config(
         "model": model_definition(config),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": {
-            "path": str(source_path.relative_to(resolve_project_path("."))),
+            # Cards normally reference the repository's ``weights`` symlink,
+            # but preparation also supports an explicitly external raw source.
+            "path": display_project_path(source_path),
             "url": source_cfg.get("url"),
             "sha256": source_sha256,
         },
-        "converter": {
-            "file": converter_cfg["file"],
-            "function": converter_cfg["function"],
-        },
+        "converter": converter_metadata,
         "post_load_update": {
             "force": force_update,
             "changed_cdf_state": was_updated,
@@ -217,7 +238,7 @@ def prepare_config(
 
     reloaded = load_standard_model(config)
     result: dict[str, Any] = {
-        "standard_checkpoint": str(destination_path.relative_to(resolve_project_path("."))),
+        "standard_checkpoint": display_project_path(destination_path),
         "standard_sha256": sha256_file(destination_path),
         "source_sha256": source_sha256,
         "model_type": type(reloaded).__name__,
@@ -246,9 +267,7 @@ def existing_standard_result(config: dict[str, Any]) -> dict[str, Any] | None:
     reloaded = load_standard_model(config)
     return {
         "status": "already-prepared",
-        "standard_checkpoint": str(
-            destination_path.relative_to(resolve_project_path("."))
-        ),
+        "standard_checkpoint": display_project_path(destination_path),
         "standard_sha256": sha256_file(destination_path),
         "model_type": type(reloaded).__name__,
     }
