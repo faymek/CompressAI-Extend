@@ -93,6 +93,12 @@ cmic = [
   "mamba-ssm",
   "ninja>=1.11,<2",
 ]
+flic = [
+  # The author implementation writes its channel-autoregressive y stream with
+  # this file-backed range coder. Keep it opt-in: importing the model itself
+  # must not require the extension.
+  "range-coder==1.1",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -138,6 +144,9 @@ lic-cmic = [
   "causal-conv1d",
   "mamba-ssm",
   "ninja>=1.11,<2",
+]
+lic-flic = [
+  "range-coder==1.1",
 ]
 
 [tool.uv.sources]

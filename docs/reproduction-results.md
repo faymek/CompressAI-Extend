@@ -1559,6 +1559,79 @@ Status: **integrated under the standard-artifact operational criterion**. Each
 label earned its own complete CUDA actual+estimate result; no source result,
 adjacent rate, or other objective supplies its verdict.
 
+## 2026-07-20 — FLIC / FTIC MSE λ=0.0018–0.0483
+
+`conf/plan/flic-mse.yaml` integrates the six-point MSE curve released with
+the official FTIC / FLIC implementation at
+[`qingshi9974/ICLR2024-FTIC` revision
+`e0d488626d4744cd17bb9c6887ed64a5907fa63a`](https://github.com/qingshi9974/ICLR2024-FTIC/tree/e0d488626d4744cd17bb9c6887ed64a5907fa63a).
+The audited repository declares no license.  The original evaluator's RGB,
+symmetric-zero-pad-to-256, crop-back, original-pixel denominator, and
+per-image macro-average protocol is retained.
+
+The self-contained card performs direct raw strict loads; `prepare` only
+verifies provenance, updates CDF state, and emits the standard artifact.  It
+has no converter.  The isolated `lic-flic` UV group holds `range-coder==1.1`
+solely for an author-stream diagnostic.  The default actual-coding path uses
+the bundled `_flic_range` extension: CUDA constructs its fixed-precision
+dynamic CDF rows, and the normal CPU entropy-coder boundary consumes them.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-l0018 | `555bd8131d6cfd3fc39354b02976a8382dcf62235aebf00cd37067cb5ced2bf1` | `f17e090161ac9a9e84b53ae81812d56996d3ecc837bcc969ec9e10562760b9b1` |
+| mse-l0035 | `b71e74a14aecac9dbcb14cc4b7fcf1cccf27c9d7e16242c66907b6966acfe42b` | `099725bb7d86f2dd72c5f8ffe44b57bdeede7f4a923a7d3d3298da73ce51201a` |
+| mse-l0067 | `9d393209e3a31e7e8d4c47fce36aa31bf7bab248ea5286596a8de743df5664ef` | `65c8763bbb7a17c061d5ef2cd7c6734ad03089b01b4385f8b8faf17932d4c511` |
+| mse-l013 | `f65f9eb7b7a7403dadd0340b383ade3593bdb9cfd8f832baad6f4de6d70c7e15` | `71a56a731e8b5c0ec49a6eb9c734db5d58c9ddfb6b2aa7daeb78d2c1e3508003` |
+| mse-l025 | `eda1aea7cedc01d7686a306434f0c453729b7fe88741c2dd626987ecc352872d` | `2d6ed038a2b796dc4cb006d4c6f00b3fce9cc121c4f656e310c68278660ff680` |
+| mse-l0483 | `fb1f167423fc36f36c25f3bc1a2443aabae9025ea5114a0a63631022742ee356` | `682264f8ae9f7182ec0052d0e408fd31d4c89537171a462b7ec4d7da598969fc` |
+
+The final CUDA batch was checked with
+`my/validate_eval_v3_result.py`: all `6 × 2 × (24 + 41 + 100) = 1,980`
+image-mode records are present and finite, each fresh strict-loaded artifact
+matches its hash, and every average estimated/actual gap is below 3% (maximum
+`1.607455%`).
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | Actual PSNR | Actual MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0018 | Kodak | 24 | 0.129727681 | 0.128428272 | 1.001644% | 29.651194 | 0.937310236 |
+| mse-l0018 | CLIC20-pro-val | 41 | 0.106638418 | 0.104924253 | 1.607455% | 31.407293 | 0.950974866 |
+| mse-l0018 | Tecnick | 100 | 0.115532111 | 0.113855488 | 1.451218% | 31.658221 | 0.958773292 |
+| mse-l0035 | Kodak | 24 | 0.200017293 | 0.198263290 | 0.876926% | 31.143402 | 0.956791048 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.159442815 | 0.157128413 | 1.451556% | 32.825481 | 0.964617328 |
+| mse-l0035 | Tecnick | 100 | 0.163169056 | 0.160849730 | 1.421425% | 33.099033 | 0.969412096 |
+| mse-l0067 | Kodak | 24 | 0.298685710 | 0.296291268 | 0.801659% | 32.714744 | 0.970507157 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.229817831 | 0.226686291 | 1.362618% | 34.223725 | 0.974188857 |
+| mse-l0067 | Tecnick | 100 | 0.224972444 | 0.221769043 | 1.423908% | 34.485250 | 0.976937268 |
+| mse-l013 | Kodak | 24 | 0.435996162 | 0.432763244 | 0.741501% | 34.428116 | 0.980256853 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.328530133 | 0.324258565 | 1.300206% | 35.688026 | 0.981081925 |
+| mse-l013 | Tecnick | 100 | 0.311002500 | 0.306593761 | 1.417590% | 35.909322 | 0.982708790 |
+| mse-l025 | Kodak | 24 | 0.613642375 | 0.609273087 | 0.712025% | 36.169728 | 0.986600009 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.459387472 | 0.453623352 | 1.254740% | 37.149281 | 0.986120862 |
+| mse-l025 | Tecnick | 100 | 0.425616167 | 0.419600499 | 1.413402% | 37.300798 | 0.986958443 |
+| mse-l0483 | Kodak | 24 | 0.841700236 | 0.836018103 | 0.675078% | 37.933431 | 0.990758965 |
+| mse-l0483 | CLIC20-pro-val | 41 | 0.637052301 | 0.629622310 | 1.166308% | 38.640322 | 0.989893839 |
+| mse-l0483 | Tecnick | 100 | 0.581393056 | 0.573536744 | 1.351291% | 38.681426 | 0.990092624 |
+
+The author README arrays are the reference and do not identify whether their
+displayed rate is estimated or actual, so this record reports both.  Against
+those arrays, the largest absolute actual-rate difference is `0.010052301`
+bpp, the largest estimate-rate difference is `0.006526913` bpp, and the
+largest actual-PSNR difference is `0.027293` dB.  They are protocol-qualified
+reported values, not a same-source exact comparator.
+
+The experimental TCA predecessor KV cache remains disabled in the card.  A
+full Kodak `mse-l013` diagnostic preserved R-D (actual bpp `0.435996162` vs
+`0.435997857`; PSNR `34.428116` vs `34.428112`) but was slower in that
+controlled run (`0.481906/0.490642` s encode/decode per image without cache,
+`0.557787/0.515341` s with it).  The bundled batch coder also produced a
+zero-difference reconstruction in its bounded author-row diagnostic; the
+author and batch streams differed by 31 bytes on that image.  Neither is a
+full source-equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**.
+Every rate point earned its own full CUDA actual+estimate verdict; no label
+inherits an adjacent-point or source-equivalence verdict.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

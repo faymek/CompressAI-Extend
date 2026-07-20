@@ -74,6 +74,8 @@ def get_extensions():
     rans_lib_dir = cwd / "third_party/ryg_rans"
     rans_ext_dir = ext_dirs / "rans"
     ops_ext_dir = ext_dirs / "ops"
+    flic_range_lib_dir = cwd / "third_party/range_coder"
+    flic_range_ext_dir = ext_dirs / "flic_range"
 
     def find_sources(path):
         return [str(p.relative_to(cwd)) for p in path.glob("*.cpp")]
@@ -96,6 +98,16 @@ def get_extensions():
             name=f"{package_name}._CXX",
             sources=find_sources(ops_ext_dir),
             language="c++",
+            extra_compile_args=extra_compile_args,
+        ),
+        Pybind11Extension(
+            name=f"{package_name}._flic_range",
+            sources=[
+                str((flic_range_ext_dir / "range_batch.cpp").relative_to(cwd)),
+                str((flic_range_lib_dir / "range_coder_impl.cpp").relative_to(cwd)),
+            ],
+            language="c++",
+            include_dirs=[flic_range_lib_dir, flic_range_ext_dir],
             extra_compile_args=extra_compile_args,
         ),
     ]
