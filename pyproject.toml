@@ -80,6 +80,9 @@ attn = [
 wavelet = [
   "pytorch_wavelets",
 ]
+lalic = [
+  "ninja>=1.11,<2",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -112,6 +115,9 @@ eval = [
   "bd-metric>=0.9.0,<1",
   "pyyaml>=6,<7",
   "pyiqa>=0.1.12,<0.2",
+]
+lic-lalic = [
+  "ninja>=1.11,<2",
 ]
 
 [tool.uv.sources]

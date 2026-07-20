@@ -1319,6 +1319,48 @@ Authoritative batch results:
 - `/tmp/cheng2020-attn-mse-q1-q6-post-source-full-cuda.json`
 - `/tmp/cheng2020-attn-msssim-q1-q6-full-cuda-v2.json`
 
+## 2026-07-20 — LALIC MSE q1–q6
+
+`conf/plan/lalic-mse.yaml` integrates the official Bi-RWKV4 MSE curve from
+`sjtu-medialab/RwkvCompress` at revision
+`d2808464be304a956ff94687b1b0f2c1e68fe8dc`. The self-contained card uses the
+isolated `lic-lalic` UV group and its private, inference-only
+`caext_lalic_biwkv4` CUDA operator. All six existing standard artifacts were
+metadata-validated and fresh strict-loaded after the compatibility cleanup;
+the post-cleanup q4 CUDA CDF-update + actual compress/decompress smoke produced
+a finite `(1, 3, 256, 256)` reconstruction.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-l0018 | `7ee052024ae70dec61f14f1b480706797e7855952818170aa560e20536f20584` | `ed078f1bde7e4f9c73a050974fea4c1b0110c40b8e689d5617a5f27169413110` |
+| mse-l0035 | `371c4467ef4e26e9c0f9ea9c298653cf9322c49dffc0be7fccbe708d0eff4f7a` | `bc93d1f31371e12e308cdd063bd69ebf6a03eb16c6fa42a077dcc6d55a8f11b9` |
+| mse-l0067 | `2684fbb8ebc5f9aec2d3f6aab927e409e09609cdf64a90aa8cbc044889586252` | `da3932816e326e0442ba4376612373ed09619a1e2f0160eb707b5e8653c2aa23` |
+| mse-l013 | `aafcc2a0be7c9dfe1ee2d88c558d47784582bf1a18ffea7caf957b1577827364` | `6c8bc2afa5357e84fe12973b1998f820c41512b12a18a4bdd564d2b96bace4d9` |
+| mse-l025 | `1c98570750143e896d490836988d94d1f5549db9d42eb9d0c6e259602c335489` | `24380029a683516a08139516a8c2e5708834289886564edfc0396f5fa3080e24` |
+| mse-l0483 | `cd2a1a9967229e67f61e476700b7fc9bb4c4fce6dca3cf9a9951d7b7ca224589` | `225389ff9d1595f142c7175b325039d8d857c4d1b5836184d103ca6b86c715a3` |
+
+One CUDA batch (`/tmp/lalic-mse-full.json`) completed actual+estimate coding
+for every point on Kodak / CLIC20-pro-val / Tecnick (24 / 41 / 100 images),
+with per-image macro averaging and original-pixel payload denominators. It
+passes `my/validate_eval_v3_result.py`; all 1,980 image-mode records are
+finite and every dataset-level estimated/actual gap is below 3%.
+
+| Label | Kodak actual / estimate / gap | CLIC20-pro-val actual / estimate / gap | Tecnick actual / estimate / gap |
+|---|---|---|---|
+| mse-l0018 | 0.114909 / 0.113090 / 1.583073% | 0.089222 / 0.088549 / 0.753937% | 0.099334 / 0.098595 / 0.744324% |
+| mse-l0035 | 0.186086 / 0.184149 / 1.041093% | 0.140846 / 0.140297 / 0.389871% | 0.146327 / 0.145800 / 0.360012% |
+| mse-l0067 | 0.285702 / 0.283496 / 0.772067% | 0.206882 / 0.205875 / 0.487175% | 0.204064 / 0.203079 / 0.482260% |
+| mse-l013 | 0.425629 / 0.423059 / 0.603842% | 0.304702 / 0.303382 / 0.433074% | 0.291036 / 0.289801 / 0.424157% |
+| mse-l025 | 0.601437 / 0.598413 / 0.502855% | 0.431737 / 0.430166 / 0.363855% | 0.405297 / 0.403993 / 0.321743% |
+| mse-l0483 | 0.830638 / 0.826507 / 0.497270% | 0.607829 / 0.605495 / 0.383966% | 0.565070 / 0.562888 / 0.386283% |
+
+The comparison reference is the preserved pre-integration author-source
+actual-coding result, not a fresh source-tensor equivalence gate. Its same
+dataset MSE values differ by at most `0.000136` bpp and `0.001515` dB from the
+integrated batch. Status: **fully integrated under the standard-artifact
+operational criterion**; fresh source equivalence remains `not-run` diagnostic
+evidence rather than an inherited verdict.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

@@ -1,4 +1,4 @@
 include LICENSE
 include requirements.txt
-recursive-include compressai *.cpp *.hpp
+recursive-include compressai *.cpp *.cu *.hpp
 recursive-include third_party *.h

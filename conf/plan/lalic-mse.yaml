@@ -1,0 +1,152 @@
+# One self-contained MSE R-D card for the official LALIC q1--q6 release.
+id: lalic
+run_id: mse-l013
+
+card:
+  name: Linear Attention Modeling for Learned Image Compression
+  family: lalic
+  release: cvpr-2025-official
+  variant: bi-rwkv4-rwkv-scctx
+  objective: mse
+  paper: CVPR 2025
+  implementation: https://github.com/sjtu-medialab/RwkvCompress
+  source_revision: d2808464be304a956ff94687b1b0f2c1e68fe8dc
+  license: MIT
+  runtime:
+    uv_group: lic-lalic
+    required_command: "uv run --group eval --group lic-lalic"
+    native_extension: caext_lalic_biwkv4
+    native_extension_scope: inference-only
+    cuda_toolkit_boundary: "Use a CUDA toolkit compatible with torch.version.cuda."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: pre-integration-author-source-actual
+    source_equivalence: not-run
+    standard_batch: passed-2026-07-20
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    remaining_points: []
+
+model:
+  type: compressai.models.lalic.LALIC
+  N: 128
+  M: 320
+  dims: [96, 144, 256, 320, 256, 192]
+  depths: [2, 4, 6, 6]
+  groups: [16, 16, 32, 64, 192]
+  use_ckpt: false
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0018:
+    run_id: mse-l0018
+    card: {lambda: 0.0018, quality: 1}
+    standard: weights/lalic/mse-l0018.caext.pth
+  mse-l0035:
+    run_id: mse-l0035
+    card: {lambda: 0.0035, quality: 2}
+    standard: weights/lalic/mse-l0035.caext.pth
+  mse-l0067:
+    run_id: mse-l0067
+    card: {lambda: 0.0067, quality: 3}
+    standard: weights/lalic/mse-l0067.caext.pth
+  mse-l013:
+    run_id: mse-l013
+    card: {lambda: 0.013, quality: 4}
+    standard: weights/lalic/mse-l013.caext.pth
+  mse-l025:
+    run_id: mse-l025
+    card: {lambda: 0.025, quality: 5}
+    standard: weights/lalic/mse-l025.caext.pth
+  mse-l0483:
+    run_id: mse-l0483
+    card: {lambda: 0.0483, quality: 6}
+    standard: weights/lalic/mse-l0483.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_lalic_checkpoint.py
+      function: convert_lalic_state_dict
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 256}
+  mse-l0018:
+    source:
+      path: weights/raw/lalic/lalic-q1.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q1.pth
+      canonical_filename: lalic-mse-q1.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: 7ee052024ae70dec61f14f1b480706797e7855952818170aa560e20536f20584
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/lalic/lalic-q2.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q2.pth
+      canonical_filename: lalic-mse-q2.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: 371c4467ef4e26e9c0f9ea9c298653cf9322c49dffc0be7fccbe708d0eff4f7a
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/lalic/lalic-q3.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q3.pth
+      canonical_filename: lalic-mse-q3.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: 2684fbb8ebc5f9aec2d3f6aab927e409e09609cdf64a90aa8cbc044889586252
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/lalic/lalic-q4.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q4.pth
+      canonical_filename: lalic-mse-q4.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: aafcc2a0be7c9dfe1ee2d88c558d47784582bf1a18ffea7caf957b1577827364
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/lalic/lalic-q5.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q5.pth
+      canonical_filename: lalic-mse-q5.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: 1c98570750143e896d490836988d94d1f5549db9d42eb9d0c6e259602c335489
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0483:
+    source:
+      path: weights/raw/lalic/lalic-q6.pth
+      original_path: /data/cluster/FengDonghui/ckpt/lalic-final/lalic-q6.pth
+      canonical_filename: lalic-mse-q6.pth
+      url: https://drive.google.com/drive/folders/1gEN-24FOe2z-NfwpJrj2JIHPlRBNxA8n?usp=sharing
+      sha256: cd2a1a9967229e67f61e476700b7fc9bb4c4fce6dca3cf9a9951d7b7ca224589
+      state_dict_key: state_dict
+      weights_only: true
