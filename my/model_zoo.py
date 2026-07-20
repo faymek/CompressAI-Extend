@@ -22,6 +22,30 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 STANDARD_CHECKPOINT_FORMAT = "compressai-extend/v1"
+NON_EXECUTABLE_PLAN_STATUSES = frozenset(
+    {"unavailable", "waiting-author-assets", "waiting-weight"}
+)
+
+
+def require_executable_plan(config: Mapping[str, Any]) -> None:
+    """Reject inventory-only cards before checkpoint preparation or loading."""
+    status = config.get("status")
+    if status not in NON_EXECUTABLE_PLAN_STATUSES:
+        return
+
+    card = config.get("card", {})
+    reason = None
+    if isinstance(card, Mapping):
+        reason = card.get("unavailable_reason")
+        for key in ("checkpoint", "author_assets"):
+            section = card.get(key)
+            if reason is None and isinstance(section, Mapping):
+                reason = section.get("reason")
+    suffix = f" Reason: {reason}" if isinstance(reason, str) and reason else ""
+    raise RuntimeError(
+        f"Model card {config.get('id', '<unknown>')!r} is not executable "
+        f"(status={status!r}).{suffix}"
+    )
 
 
 def resolve_project_path(value: str | Path) -> Path:
@@ -45,7 +69,7 @@ def _default_config_path(default: Mapping[str, Any], current_path: Path) -> Path
     if len(default) != 1:
         raise TypeError(
             "Each defaults entry must select exactly one config group, for example "
-            "'- /model: tcm-small'."
+            "'- /model: model-name'."
         )
     group, name = next(iter(default.items()))
     if not isinstance(group, str) or not isinstance(name, str) or not name:
@@ -100,7 +124,203 @@ def _load_config_file(config_path: Path, stack: tuple[Path, ...]) -> dict[str, A
 
 def load_config(path: str | Path) -> dict[str, Any]:
     config_path = resolve_project_path(path)
-    return _load_config_file(config_path, ())
+    config = _load_config_file(config_path, ())
+    load_cfg = config.get("load")
+    raw_multi_run = config.get("multi_run")
+    if not (
+        isinstance(load_cfg, Mapping)
+        and "default" in load_cfg
+        and isinstance(raw_multi_run, Mapping)
+    ):
+        return config
+    default = load_cfg["default"]
+    if default not in raw_multi_run:
+        raise KeyError(f"load.default does not exist in multi_run: {default!r}")
+    return _materialize_pretrained_point(
+        config,
+        str(default),
+        raw_multi_run[default],
+        keep_control=True,
+    )
+
+
+def _materialize_pretrained_point(
+    config: Mapping[str, Any],
+    label: str,
+    point: Any,
+    *,
+    keep_control: bool,
+) -> dict[str, Any]:
+    if not isinstance(point, Mapping):
+        raise TypeError(f"multi_run[{label!r}] must be a mapping.")
+    load_cfg = config.get("load")
+    if not isinstance(load_cfg, Mapping):
+        raise KeyError("A pretrained multi-run plan requires a load mapping.")
+    standard = point.get("standard")
+    if isinstance(standard, Mapping):
+        standard_path = standard.get("path")
+    else:
+        standard_path = standard
+    if not isinstance(standard_path, str) or not standard_path:
+        raise KeyError(f"multi_run[{label!r}] requires a standard checkpoint path.")
+
+    prepare_catalog = config.get("_prepare_catalog", config.get("prepare"))
+    if prepare_catalog is None:
+        prepare_catalog = {}
+    if not isinstance(prepare_catalog, Mapping):
+        raise TypeError("prepare must be a mapping when provided.")
+    selected_prepare = prepare_catalog.get(label)
+    if selected_prepare is not None:
+        if not isinstance(selected_prepare, Mapping):
+            raise TypeError(f"prepare[{label!r}] must be a mapping.")
+        prepare_defaults = prepare_catalog.get("_defaults", {})
+        if not isinstance(prepare_defaults, Mapping):
+            raise TypeError("prepare._defaults must be a mapping when provided.")
+        selected_prepare = _merge_config(prepare_defaults, selected_prepare)
+        source = selected_prepare.get("source")
+        if not isinstance(source, Mapping):
+            raise KeyError(f"prepare[{label!r}] requires a source mapping.")
+        source = deepcopy(dict(source))
+        source.setdefault("state_dict_key", "state_dict")
+        source.setdefault("weights_only", True)
+
+        converter = selected_prepare.get("converter")
+        if not isinstance(converter, Mapping):
+            raise KeyError("prepare._defaults.converter must be a mapping.")
+        converter = deepcopy(dict(converter))
+        prepare_load = selected_prepare.get("load", {})
+        if not isinstance(prepare_load, Mapping):
+            raise TypeError("prepare load must be a mapping when provided.")
+        prepare_load = deepcopy(dict(prepare_load))
+        prepare_load.setdefault("strict", True)
+        allowed_missing = prepare_load.setdefault("allowed_missing_suffixes", [])
+        if not isinstance(allowed_missing, list) or not all(
+            isinstance(value, str) for value in allowed_missing
+        ):
+            raise TypeError("allowed_missing_suffixes must be a list of strings.")
+        update = selected_prepare.get("update", {})
+        if not isinstance(update, Mapping):
+            raise TypeError("prepare update must be a mapping when provided.")
+        update = deepcopy(dict(update))
+        update.setdefault("force", True)
+        eval_cfg = config.get("eval", {})
+        if not isinstance(eval_cfg, Mapping):
+            raise TypeError("eval must be a mapping.")
+        smoke = selected_prepare.get("smoke", {})
+        if not isinstance(smoke, Mapping):
+            raise TypeError("prepare smoke must be a mapping when provided.")
+        smoke = deepcopy(dict(smoke))
+        smoke.setdefault(
+            "size",
+            max(
+                64,
+                int(eval_cfg.get("input_multiple", 64)),
+                int(eval_cfg.get("min_input_size", 0)),
+            ),
+        )
+        selected_prepare = {
+            **selected_prepare,
+            "source": source,
+            "converter": converter,
+            "load": prepare_load,
+            "update": update,
+            "smoke": smoke,
+        }
+
+    result = deepcopy(dict(config))
+    for key in ("run_id", "point", "prepare"):
+        result.pop(key, None)
+    model_override = point.get("model")
+    if model_override is not None:
+        base_model = config.get("model")
+        if not isinstance(base_model, Mapping):
+            raise KeyError("A multi-run model override requires a top-level model mapping.")
+        if not isinstance(model_override, Mapping):
+            raise TypeError(f"multi_run[{label!r}].model must be a mapping.")
+        result["model"] = _merge_config(base_model, model_override)
+    materialized_load = deepcopy(dict(load_cfg))
+    materialized_load.pop("default", None)
+    materialized_load["path"] = standard_path
+    materialized_load.setdefault("state_dict_key", "state_dict")
+    materialized_load.setdefault("weights_only", True)
+    materialized_load.setdefault("strict", True)
+    point_meta = {
+        key: deepcopy(value)
+        for key, value in point.items()
+        if key not in ("standard", "run_id", "model")
+    }
+    result["run_id"] = str(point.get("run_id", label))
+    result["point"] = {"label": label, **point_meta}
+    result["load"] = materialized_load
+    if selected_prepare is not None:
+        result["prepare"] = selected_prepare
+    if keep_control:
+        result["_prepare_catalog"] = deepcopy(dict(prepare_catalog))
+    else:
+        result.pop("multi_run", None)
+        result.pop("_prepare_catalog", None)
+    return result
+
+
+def expand_multi_run(
+    config: Mapping[str, Any],
+) -> list[tuple[str, dict[str, Any]]]:
+    """Expand an optional CoFAI-style ``multi_run`` mapping.
+
+    Each mapping key is the stable label for one RD point and its value is a
+    deep patch over the containing plan.  A null patch means "use the base
+    plan unchanged".  The control mapping is removed from every expanded
+    config so downstream single-run code cannot recurse accidentally.
+    """
+    raw_multi_run = config.get("multi_run")
+    if config.get("_prepare_catalog") is not None:
+        if not isinstance(raw_multi_run, Mapping) or not raw_multi_run:
+            raise TypeError("multi_run must be a non-empty mapping.")
+        return [
+            (
+                str(label),
+                _materialize_pretrained_point(
+                    config,
+                    str(label),
+                    point,
+                    keep_control=False,
+                ),
+            )
+            for label, point in raw_multi_run.items()
+        ]
+
+    if raw_multi_run is None:
+        return []
+    if not isinstance(raw_multi_run, Mapping):
+        raise TypeError("multi_run must be a mapping from labels to config patches.")
+
+    base = deepcopy(dict(config))
+    base.pop("multi_run", None)
+    expanded: list[tuple[str, dict[str, Any]]] = []
+    for label, patch in raw_multi_run.items():
+        if patch is None:
+            patch = {}
+        if not isinstance(patch, Mapping):
+            raise TypeError(
+                f"multi_run[{label!r}] must be a mapping or null, received "
+                f"{type(patch).__name__}."
+            )
+        expanded.append((str(label), _merge_config(base, patch)))
+    return expanded
+
+
+def select_multi_run(config: Mapping[str, Any], label: str) -> dict[str, Any]:
+    """Resolve one named point from a plan's optional ``multi_run`` mapping."""
+    expanded = dict(expand_multi_run(config))
+    if not expanded:
+        raise KeyError("--run-label requires a plan with a non-empty multi_run mapping.")
+    try:
+        return expanded[label]
+    except KeyError as error:
+        choices = ", ".join(expanded)
+        raise KeyError(
+            f"Unknown multi_run label {label!r}; available labels: {choices}."
+        ) from error
 
 
 def resolve_symbol(spec: str) -> Any:
@@ -249,11 +469,31 @@ def load_standard_model(
     *,
     map_location: str | torch.device = "cpu",
 ) -> torch.nn.Module:
+    require_executable_plan(config)
     load_cfg = config.get("load")
     if not isinstance(load_cfg, Mapping):
         raise KeyError("Model YAML requires top-level 'model' and 'load' mappings.")
 
     checkpoint_path = resolve_project_path(str(load_cfg["path"]))
+    if not checkpoint_path.is_file() and bool(load_cfg.get("prepare_pretrained", False)):
+        if not isinstance(config.get("prepare"), Mapping):
+            raise FileNotFoundError(
+                "Standard checkpoint is missing and this multi-run label has no "
+                f"prepare recipe: {checkpoint_path}"
+            )
+        from argparse import Namespace
+
+        from my.prepare_checkpoint import prepare_config
+
+        prepare_config(
+            dict(config),
+            Namespace(
+                device=str(load_cfg.get("prepare_device", "auto")),
+                skip_smoke=bool(load_cfg.get("skip_prepare_smoke", False)),
+                force=False,
+                multi_run=False,
+            ),
+        )
     checkpoint = torch.load(
         checkpoint_path,
         map_location=map_location,

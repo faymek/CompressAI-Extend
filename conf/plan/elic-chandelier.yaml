@@ -1,0 +1,141 @@
+# @package _global_
+
+# This curve is the public Vincent Chandelier reimplementation release.  It is
+# not the unavailable paper-author ELIC release and has an independent verdict.
+id: elic-chandelier
+
+card:
+  name: ELIC Chandelier
+  family: elic
+  variant: chandelier-2023-third-party
+  objective: mse
+  curve_metric: psnr
+
+  paper:
+    title: ELIC - Efficient Learned Image Compression with Unevenly Grouped Space-Channel Contextual Adaptive Coding
+    venue: CVPR
+    year: 2022
+    url: https://openaccess.thecvf.com/content/CVPR2022/html/He_ELIC_Efficient_Learned_Image_Compression_With_Unevenly_Grouped_Space-Channel_Contextual_Adaptive_Coding_CVPR_2022_paper.html
+
+  implementation:
+    url: https://github.com/VincentChandelier/ELiC-ReImplemetation
+    revision: 92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d
+    license: unavailable
+    provenance: public-third-party-reimplementation
+    boundary: not-the-paper-author-implementation
+
+  model_profile:
+    parameters: 33792771
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: psnr
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [l004, l008, l016, l032, l15, l45]
+    integrated_points: [l004, l008, l016, l032, l15, l45]
+    standard_batch: passed-with-explicit-rate-acceptance
+    source_equivalence: diagnostic-only-against-chandelier-source
+    bitstream: pointwise-required
+    paper_author_equivalence: unavailable
+    l004:
+      verdict: operationally-integrated-explicit-user-acceptance
+      source_diagnostic: mismatch-current-cuda
+      rate_gap: {Kodak: 3.349719, CLIC20-pro-val: 1.433584, Tecnick: 1.078159}
+      acceptance_override: user-accepted-slight-kodak-overage-on-2026-07-19
+      accepted: true
+    l008: {verdict: operationally-integrated, source_diagnostic: mismatch-current-cuda, accepted: true}
+    l016: {verdict: operationally-integrated, source_diagnostic: mismatch-current-cuda, accepted: true}
+    l032: {verdict: operationally-integrated, source_diagnostic: mismatch-current-cuda, accepted: true}
+    l15: {verdict: operationally-integrated, source_diagnostic: mismatch-current-cuda, accepted: true}
+    l45: {verdict: operationally-integrated, source_diagnostic: mismatch-current-cuda, accepted: true}
+    remaining_points: []
+
+model:
+  type: compressai.models.sensetime.Elic2022Chandelier
+  N: 192
+  M: 320
+  groups: [16, 16, 32, 64, 192]
+
+load:
+  prepare_pretrained: true
+  default: l032
+
+multi_run:
+  l004:
+    lambda: 0.004
+    standard: weights/elic-chandelier/mse-l004.caext.pth
+  l008:
+    lambda: 0.008
+    standard: weights/elic-chandelier/mse-l008.caext.pth
+  l016:
+    lambda: 0.016
+    standard: weights/elic-chandelier/mse-l016.caext.pth
+  l032:
+    lambda: 0.032
+    standard: weights/elic-chandelier/mse-l032.caext.pth
+  l15:
+    lambda: 0.15
+    standard: weights/elic-chandelier/mse-l15.caext.pth
+  l45:
+    lambda: 0.45
+    standard: weights/elic-chandelier/mse-l45.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_elic_chandelier_checkpoint.py
+      function: convert_elic_chandelier_state_dict
+  l004:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0004_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1YGVJ9bpeEq0xfqka2xkaMzhDkeYFJi6q/view
+      sha256: c56d4c1a03ed24cea371e7b6abbf90ec417eec3e49625284fbb685a757dac792
+  l008:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0008_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1VNE7rx-rBFLnNFkz56Zc-cPr6xrBBJdL/view
+      sha256: 4660eefab6243a7df02f1028e1f153401a594f4afeb0bbe35e74fbac895dab25
+  l016:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0016_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1MWlYAmpHbWlGtG7MBBTPEew800grY5yC/view
+      sha256: 22ac80a2f72ffb37924fe19ecc3fc8bfbede3138fdbcc164f820bf7c3331a322
+  l032:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0032_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1Moody9IR8CuAGwLCZ_ZMTfZXT0ehQhqc/view
+      sha256: 1ecd4eac804b84850fd3479c7d9a47f850a7e32bca2849406e58fbc809b31044
+  l15:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0150_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1s544Uxv0gBY3WvKBcGNb3Fb22zfmd9PL/view
+      sha256: 4ae38a952a4505e47eed831ecf1fa7370aa66e1dc69a00861f7943feb5590871
+  l45:
+    source:
+      path: weights/raw/elic-chandelier/ELIC_0450_ft_3980_Plateau.pth.tar
+      url: https://drive.google.com/file/d/1uuKQJiozcBfgGMJ8CfM6lrXOZWv6RUDN/view
+      sha256: 9a1ac35d806d441d04546ec49b3e849a62bfa410718d0623487c234d21fa4be8
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  metric_round_to_8bit: false
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

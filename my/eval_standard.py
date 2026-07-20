@@ -1,7 +1,7 @@
 """Evaluate a model YAML against one standard image dataset.
 
 Example:
-    uv run python -m my.eval_standard conf/plan/tcm-small-mse-l025.yaml --dataset Kodak --mode actual --device cuda
+    uv run python -m my.eval_standard conf/plan/tcm-small.yaml --dataset Kodak --mode actual --device cuda
 """
 
 from __future__ import annotations
@@ -23,7 +23,13 @@ from PIL import Image
 from pytorch_msssim import ms_ssim
 from torchvision.transforms import ToTensor
 
-from my.model_zoo import load_config, load_standard_model, resolve_project_path
+from my.model_zoo import (
+    expand_multi_run,
+    load_config,
+    load_standard_model,
+    resolve_project_path,
+    select_multi_run,
+)
 
 
 IMAGE_EXTENSIONS = {
@@ -60,8 +66,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mode", choices=("actual", "estimate"), default="actual")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--max-images", type=int, default=None)
+    run_group = parser.add_mutually_exclusive_group()
+    run_group.add_argument(
+        "--multi-run",
+        action="store_true",
+        help=(
+            "Expand the plan's optional multi_run mapping. If the mapping is "
+            "absent, evaluation remains a single run."
+        ),
+    )
+    run_group.add_argument(
+        "--run-label",
+        help="Evaluate one named multi_run point without traversing the full curve.",
+    )
     parser.add_argument(
-        "--output", type=Path, default=None, help="Optional JSON result path."
+        "--output",
+        type=Path,
+        default=None,
+        help=(
+            "Single-run JSON path, or a result directory when --multi-run is set."
+        ),
     )
     return parser.parse_args()
 
@@ -72,6 +96,22 @@ def select_device(requested: str) -> torch.device:
     if requested == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but torch.cuda.is_available() is false.")
     return torch.device(requested)
+
+
+def resolve_eval_device(
+    requested: str,
+    eval_config: Mapping[str, Any],
+) -> torch.device:
+    required = eval_config.get("required_device")
+    if required is None:
+        return select_device(requested)
+    if required not in ("cpu", "cuda"):
+        raise ValueError("eval.required_device must be 'cpu' or 'cuda'.")
+    if requested not in ("auto", required):
+        raise RuntimeError(
+            f"This plan requires --device {required}; received --device {requested}."
+        )
+    return select_device(str(required))
 
 
 def resolve_dataset(config: Mapping[str, Any], value: str) -> tuple[str, Path]:
@@ -130,13 +170,23 @@ def synchronize(device: torch.device) -> None:
 
 
 def measure_quality(
-    reconstruction: torch.Tensor, image: torch.Tensor
+    reconstruction: torch.Tensor,
+    image: torch.Tensor,
+    *,
+    round_to_8bit: bool = False,
 ) -> dict[str, float]:
+    if round_to_8bit:
+        reconstruction = (reconstruction * 255.0).clamp(0, 255).round()
+        image = (image * 255.0).clamp(0, 255).round()
+        data_range = 255.0
+    else:
+        data_range = 1.0
     mse = F.mse_loss(reconstruction, image).item()
-    psnr = 100.0 if mse < 1e-10 else -10.0 * math.log10(mse)
+    normalized_mse = mse / (data_range * data_range)
+    psnr = 100.0 if normalized_mse < 1e-10 else -10.0 * math.log10(normalized_mse)
     return {
         "psnr": psnr,
-        "ms_ssim": ms_ssim(reconstruction, image, data_range=1.0).item(),
+        "ms_ssim": ms_ssim(reconstruction, image, data_range=data_range).item(),
     }
 
 
@@ -148,6 +198,7 @@ def evaluate_image(
     multiple: int,
     min_input_size: int = 0,
     padding: str = "trailing",
+    metric_round_to_8bit: bool = False,
     mode: str,
     device: torch.device,
 ) -> dict[str, float | int | list[int]]:
@@ -204,7 +255,13 @@ def evaluate_image(
         "padded_size": list(padded.shape[-2:]),
         "crop_origin": list(crop_origin),
     }
-    result.update(measure_quality(reconstructed, image))
+    result.update(
+        measure_quality(
+            reconstructed,
+            image,
+            round_to_8bit=metric_round_to_8bit,
+        )
+    )
     if device.type == "cuda":
         result["peak_memory_bytes"] = torch.cuda.max_memory_allocated(device)
     return result
@@ -226,18 +283,17 @@ def average_records(records: list[Mapping[str, Any]]) -> dict[str, float]:
     }
 
 
-def main() -> None:
-    args = parse_args()
-    config = load_config(args.config)
+def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict[str, Any]:
     dataset_name, dataset_root = resolve_dataset(config, args.dataset)
     images = list_images(dataset_root)
     if args.max_images is not None:
         images = images[: args.max_images]
 
-    device = select_device(args.device)
     eval_cfg = config.get("eval", {})
-    cudnn_enabled = bool(eval_cfg.get("cudnn_enabled", True))
-    torch.backends.cudnn.enabled = cudnn_enabled
+    if not isinstance(eval_cfg, Mapping):
+        raise TypeError("eval must be a mapping.")
+    device = resolve_eval_device(args.device, eval_cfg)
+    torch.backends.cudnn.enabled = True
     model = load_standard_model(config).to(device).eval()
     multiple = int(eval_cfg.get("input_multiple", 64))
     if multiple <= 0:
@@ -246,6 +302,7 @@ def main() -> None:
     if min_input_size < 0:
         raise ValueError("eval.min_input_size must be non-negative.")
     padding = str(eval_cfg.get("padding", "trailing"))
+    metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
 
     records = []
     to_tensor = ToTensor()
@@ -258,29 +315,94 @@ def main() -> None:
             multiple=multiple,
             min_input_size=min_input_size,
             padding=padding,
+            metric_round_to_8bit=metric_round_to_8bit,
             mode=args.mode,
             device=device,
         )
         records.append({"file": str(path.relative_to(dataset_root)), **result})
 
-    output: dict[str, Any] = {
+    return {
         "model_id": config.get("id"),
         "run_id": config.get("run_id"),
         "dataset": dataset_name,
         "dataset_path": str(dataset_root),
         "mode": args.mode,
         "device": str(device),
-        "cudnn_enabled": cudnn_enabled,
         "num_images": len(records),
         "metrics": average_records(records),
         "records": records,
     }
-    rendered = json.dumps(output, indent=2, ensure_ascii=False)
-    print(rendered)
+
+
+def write_json(path: Path, value: Mapping[str, Any]) -> None:
+    output_path = resolve_project_path(path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(value, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def summarize_multi_run(
+    dataset: str,
+    results: list[tuple[str, Mapping[str, Any]]],
+) -> dict[str, Any]:
+    metric_keys = sorted(
+        {
+            key
+            for _, result in results
+            for key in result.get("metrics", {})
+        }
+    )
+    return {
+        "dataset": dataset,
+        "qualities": [label for label, _ in results],
+        "model_ids": [result.get("model_id") for _, result in results],
+        "run_ids": [result.get("run_id") for _, result in results],
+        "results": {
+            key: [result.get("metrics", {}).get(key) for _, result in results]
+            for key in metric_keys
+        },
+    }
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    if args.run_label is not None:
+        config = select_multi_run(config, args.run_label)
+    expanded = expand_multi_run(config) if args.multi_run else []
+    if expanded:
+        results: list[tuple[str, Mapping[str, Any]]] = []
+        for label, point_config in expanded:
+            result = evaluate_config(point_config, args)
+            results.append((label, result))
+            if args.output is not None:
+                write_json(args.output / f"q{label}" / f"{args.dataset}.json", result)
+        summary = summarize_multi_run(args.dataset, results)
+        if args.output is not None:
+            write_json(args.output / f"{args.dataset}-summary.json", summary)
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return
+
+    output = evaluate_config(config, args)
     if args.output is not None:
-        output_path = resolve_project_path(args.output)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(rendered + "\n", encoding="utf-8")
+        write_json(args.output, output)
+        console_output = {
+            key: output[key]
+            for key in (
+                "model_id",
+                "run_id",
+                "dataset",
+                "mode",
+                "device",
+                "num_images",
+                "metrics",
+            )
+        }
+    else:
+        console_output = output
+    print(json.dumps(console_output, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

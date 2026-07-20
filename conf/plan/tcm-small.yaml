@@ -1,0 +1,135 @@
+# @package _global_
+
+# One card describes one MSE-optimized R-D curve. A separately trained
+# MS-SSIM curve must use a distinct identity such as `tcm-small-msssim`.
+id: tcm-small
+
+card:
+  name: TCM Small
+  family: tcm
+  variant: small
+  objective: mse
+  curve_metric: psnr
+
+  paper:
+    title: Learned Image Compression with Mixed Transformer-CNN Architectures
+    venue: CVPR
+    year: 2023
+    url: https://openaccess.thecvf.com/content/CVPR2023/html/Liu_Learned_Image_Compression_With_Mixed_Transformer-CNN_Architectures_CVPR_2023_paper.html
+
+  implementation:
+    url: https://github.com/jmliu206/LIC_TCM
+    revision: 6c6d7a364817a4c372bd210dbbcb175f9172caa0
+    license: MIT
+    provenance: author-reimplementation
+
+  model_profile:
+    parameters: 45585872
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: psnr
+
+  reproduction:
+    status: integrated
+    validated_points: [mse-l0025, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    integrated_points: [mse-l0025, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    source_equivalence: pointwise-required
+    bitstream: accepted-with-native-group-stream-boundary
+    actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+    max_estimated_actual_gap_percent: 0.717505
+    remaining_points: []
+
+model:
+  type: compressai.models.tcm.TCMLegacy
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 64
+  M: 320
+  num_slices: 5
+  max_support_slices: 5
+
+load:
+  prepare_pretrained: true
+  default: mse-l025
+
+multi_run:
+  mse-l0025:
+    lambda: 0.0025
+    standard: weights/tcm/small-mse-l0025.caext.pth
+  mse-l0035:
+    lambda: 0.0035
+    standard: weights/tcm/small-mse-l0035.caext.pth
+  mse-l0067:
+    lambda: 0.0067
+    standard: weights/tcm/small-mse-l0067.caext.pth
+  mse-l013:
+    lambda: 0.013
+    standard: weights/tcm/small-mse-l013.caext.pth
+  mse-l025:
+    lambda: 0.025
+    standard: weights/tcm/small-mse-l025.caext.pth
+  mse-l05:
+    lambda: 0.05
+    standard: weights/tcm/small-mse-l05.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_tcm_checkpoint.py
+      function: convert_upstream_tcm_state_dict
+    load:
+      allowed_missing_suffixes: [relative_position_index]
+  mse-l0025:
+    source:
+      path: weights/raw/tcm/full-release/n64/0.0025.pth.tar
+      url: https://drive.google.com/file/d/1zpkW_MCkUWl8nRUlza0L7Fk7dXlXciZd/view
+      sha256: 9a3602a7fe9c904a11d206891cbd3a49be139293b015f91c1d7a064506f63f0d
+  mse-l0035:
+    source:
+      path: weights/raw/tcm/full-release/n64/0.0035.pth.tar
+      url: https://drive.google.com/file/d/1x2rfIQAv8RsjM3zEByDdOZJtEcPU5XZT/view
+      sha256: 2bdb3abf37ae9c656d8e5cb4704f3c604221b748437272b63a98a2a9a8ce220d
+  mse-l0067:
+    source:
+      path: weights/raw/tcm/full-release/n64/0.0067.pth.tar
+      url: https://drive.google.com/file/d/17THA1IiPStSO6jG4h5clwkw0ySzgLZID/view
+      sha256: 3aa66883f6e75cfa498eb3facc2e9b2dc37fded609590087879c525e94a32807
+  mse-l013:
+    source:
+      path: weights/raw/tcm/full-release/n64/0.013.pth.tar
+      url: https://drive.google.com/file/d/1UbfQFsrr-Z6SrvZvpX4p1QPta5FCORZ5/view
+      sha256: 5256ab3c27bda04778c9e81f50cdffcf209089772d8e37d6237f98f8c315e8dc
+  mse-l025:
+    source:
+      path: weights/raw/tcm/0.025.pth.tar
+      url: https://drive.google.com/file/d/1rc4E2Rke1Jd8UnLq73NaXbfAdcBGGPKg/view?usp=drive_link
+      sha256: ac7c2eb755562ae09418cb876cc7149d32b1148b201bb02d406bf4e935b69b40
+  mse-l05:
+    source:
+      path: weights/raw/tcm/full-release/n64/0.05.pth.tar
+      url: https://drive.google.com/file/d/1Quz6_jGJyaG6LMUbT4JuOhhQWxJN26Kh/view
+      sha256: 0ddd432ad2082c25dd1612fa0c861db97d02dbe3446ef7215dfc2971bf6a248b
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  min_input_size: 256
+  padding: trailing
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

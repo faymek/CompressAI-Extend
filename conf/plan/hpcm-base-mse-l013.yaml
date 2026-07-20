@@ -1,7 +1,4 @@
 # @package _global_
-defaults:
-  - /model: hpcm-base
-  - _self_
 
 id: hpcm-base
 run_id: mse-l013
@@ -14,6 +11,11 @@ card:
   metric: mse
   lambda: 0.013
   implementation: https://github.com/lyq133/LIC-HPCM
+
+model:
+  type: compressai.models.hpcm.HPCMBase
+  M: 320
+  N: 256
 
 load:
   path: weights/hpcm/base-mse-l013.caext.pth
@@ -46,3 +48,107 @@ eval:
     Kodak: data/Kodak
     CLIC20-pro-val: data/CLIC20-pro-val
     Tecnick: data/Tecnick
+
+# HPCM Large is intentionally not included: its released checkpoint has a
+# different 346-key architecture, while this validated implementation is Base.
+multi_run:
+  mse-l0018:
+    run_id: mse-l0018
+    card: {metric: mse, lambda: 0.0018}
+    load: {path: weights/hpcm/base-mse-l0018.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/mse/0.0018.pth.tar
+        url: https://drive.google.com/file/d/1nIoANbXzBNE0S_VoLo9ZDHU50lPMmeBP/view
+        sha256: dc7a6c0f4b93f2294df1ce5fc49a21ab5d8107b91c14e0ee819a9f8dbbb30964
+  mse-l0035:
+    run_id: mse-l0035
+    card: {metric: mse, lambda: 0.0035}
+    load: {path: weights/hpcm/base-mse-l0035.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/mse/0.0035.pth.tar
+        url: https://drive.google.com/file/d/15J_nl33_5R_qyTIzLAaT60ICn9BMGHlB/view
+        sha256: d291cbc2cfd1ad87e804d086d85f26f5be2abb02626b10113e42e68e72051229
+  mse-l0067:
+    run_id: mse-l0067
+    card: {metric: mse, lambda: 0.0067}
+    load: {path: weights/hpcm/base-mse-l0067.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/mse/0.0067.pth.tar
+        url: https://drive.google.com/file/d/1HIzsEqAPztaMh0Frqec4TtRwoc7uxO97/view
+        sha256: 72ebae1ad25bc895d48f958847d867d5a6779a6738989bb69dc2a6d32d83e379
+  mse-l013:
+  mse-l025:
+    run_id: mse-l025
+    card: {metric: mse, lambda: 0.025}
+    load: {path: weights/hpcm/base-mse-l025.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/mse/0.025.pth.tar
+        url: https://drive.google.com/file/d/1NFZD87BkfU28YnDqpzfphG0xDZDZpUA5/view
+        sha256: d62a420317da309f0807b4826bdc6e74e54a6f186f01b5c43c5641ac4b13d3f7
+  mse-l0483:
+    run_id: mse-l0483
+    card: {metric: mse, lambda: 0.0483}
+    load: {path: weights/hpcm/base-mse-l0483.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/mse/0.0483.pth.tar
+        url: https://drive.google.com/file/d/1G5wm4KENBY2qSAQBxNw3Rz4JcMxH8HXu/view
+        sha256: d0ade22a2f24be655d441b9b52c8f4c7ce0a2a8e862bfb6f9b486f6a787686fe
+  ms-ssim-l24:
+    run_id: ms-ssim-l24
+    card: {metric: ms-ssim, lambda: 2.4}
+    load: {path: weights/hpcm/base-ms-ssim-l24.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/2.4.pth.tar
+        url: https://drive.google.com/file/d/1AZ9dY2J9Rn17YSQe_NYIOID-st1C-68O/view
+        sha256: 1ff5006b066b107f7b90bbc6ea60b049dcb7233cf1c289ce944dd0739dc4a495
+  ms-ssim-l458:
+    run_id: ms-ssim-l458
+    card: {metric: ms-ssim, lambda: 4.58}
+    load: {path: weights/hpcm/base-ms-ssim-l458.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/4.58.pth.tar
+        url: https://drive.google.com/file/d/1Y8gEL4MRNB-TBbOMDUKeMTO_z1QhbwqL/view
+        sha256: 412e30ff2736a978d7e5e6ad84ca8021dd46badf2f6181542fbfdb5329514d78
+  ms-ssim-l873:
+    run_id: ms-ssim-l873
+    card: {metric: ms-ssim, lambda: 8.73}
+    load: {path: weights/hpcm/base-ms-ssim-l873.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/8.73.pth.tar
+        url: https://drive.google.com/file/d/1hXK-X6GsjjiULy6FvU80Smob_2UOFeFJ/view
+        sha256: 91d7de826c0c6ba95fa261aadc4b55d4e1ff2bf5c159da44feab4a0b2e43aaa7
+  ms-ssim-l1664:
+    run_id: ms-ssim-l1664
+    card: {metric: ms-ssim, lambda: 16.64}
+    load: {path: weights/hpcm/base-ms-ssim-l1664.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/16.64.pth.tar
+        url: https://drive.google.com/file/d/1antXt3M0ecOVejbpxL1U7CVx4TS_XPMQ/view
+        sha256: 1be4ba2004260088f20091f494f2e94a98ba5fb7c410bcf5f89f1d4895115d67
+  ms-ssim-l3173:
+    run_id: ms-ssim-l3173
+    card: {metric: ms-ssim, lambda: 31.73}
+    load: {path: weights/hpcm/base-ms-ssim-l3173.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/31.73.pth.tar
+        url: https://drive.google.com/file/d/1X_Q0hHwAW0GOsHWLoq84YKYqXrduFe6b/view
+        sha256: 554abec4dd899884be10774b413628e2d4073c421ab543fccee534c4ba6504bf
+  ms-ssim-l605:
+    run_id: ms-ssim-l605
+    card: {metric: ms-ssim, lambda: 60.5}
+    load: {path: weights/hpcm/base-ms-ssim-l605.caext.pth}
+    prepare:
+      source:
+        path: weights/raw/hpcm/full-release/base/ms-ssim/60.5.pth.tar
+        url: https://drive.google.com/file/d/1mX885h4eVwLvpeHpBHBoM1p4Z2VLV2y-/view
+        sha256: 8e2ce25431198408b8069238239b6fae52167e4d042cc20737173202896e6b9b

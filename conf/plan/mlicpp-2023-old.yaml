@@ -1,0 +1,151 @@
+# @package _global_
+
+id: mlicpp-2023-old
+
+card:
+  name: MLIC++ September 2023 Release
+  family: mlic
+  variant: mlicpp-2023-old
+  objective: mse
+  curve_metric: psnr
+  implementation:
+    url: https://github.com/JiangWeibeta/MLIC
+    revision: 4aa9d2a512eb9db382172058e6c278fb0d376e17
+    license: Apache-2.0
+    provenance: author-release-2023-09
+  reproduction:
+    status: fully-integrated
+    validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    source_equivalence: pointwise-required
+    mse-l0018:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 2.5565449172346084
+        CLIC20-pro-val: 1.074738421177244
+        Tecnick: 0.9740291911289269
+      accepted: true
+    mse-l0035:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 1.6298689543398903
+        CLIC20-pro-val: 0.6780627354883466
+        Tecnick: 0.6617926762921771
+      accepted: true
+    mse-l0067:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 1.1595486897991882
+        CLIC20-pro-val: 0.501603670442564
+        Tecnick: 0.4762603413989719
+      accepted: true
+    mse-l013:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.9583292514305009
+        CLIC20-pro-val: 0.41681031062687335
+        Tecnick: 0.4308984031699656
+      accepted: true
+    mse-l025:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.7650185601346517
+        CLIC20-pro-val: 0.5221289845584223
+        Tecnick: 0.49914545874714616
+      accepted: true
+    mse-l0483:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.5998863745328263
+        CLIC20-pro-val: 0.3125503799495384
+        Tecnick: 0.3427358057308279
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.mlic.MLICPlusPlus2023Legacy
+  N: 192
+  M: 320
+  slice_num: 10
+  context_window: 5
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+
+multi_run:
+  mse-l0018: {lambda: 0.0018, standard: weights/mlicpp-2023-old/mse-l0018.caext.pth}
+  mse-l0035: {lambda: 0.0035, standard: weights/mlicpp-2023-old/mse-l0035.caext.pth}
+  mse-l0067: {lambda: 0.0067, standard: weights/mlicpp-2023-old/mse-l0067.caext.pth}
+  mse-l013: {lambda: 0.013, standard: weights/mlicpp-2023-old/mse-l013.caext.pth}
+  mse-l025: {lambda: 0.025, standard: weights/mlicpp-2023-old/mse-l025.caext.pth}
+  mse-l0483: {lambda: 0.0483, standard: weights/mlicpp-2023-old/mse-l0483.caext.pth}
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_mlic_checkpoint.py
+      function: convert_upstream_mlicpp_state_dict
+    load:
+      allowed_missing_suffixes: [relative_position_index]
+  mse-l0018:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0018.pth.tar
+      url: https://drive.google.com/file/d/1rRdM5X5ueWvW5-ZN3gwPoXGECvgIcz-2/view
+      sha256: 2823b3d9abd29eab97dc9aa0c3d1e5053b26a7f59dc8773cc794653a3b53d906
+      weights_only: false
+  mse-l0035:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0035.pth.tar
+      url: https://drive.google.com/file/d/1SlIsurg4JocEBAWrnp1jiEe1EnFgw5AP/view
+      sha256: 5577dcccc7d154c07b9cc14f222606717cac12ac263f569cba11b012994e9fde
+      weights_only: false
+  mse-l0067:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0067.pth.tar
+      url: https://drive.google.com/file/d/1CKpyUXwifJZ9gb0l_Di6R-TMH9f4UmAU/view
+      sha256: 605731cbb6b153f7c64564763291b21f16866dbf65d6bd2b4a0cedbe85591ce7
+      weights_only: false
+  mse-l013:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0130.pth.tar
+      url: https://drive.google.com/file/d/1Qp4YBea3GkLSGDyYgo7OeaWZa5_rX8kJ/view
+      sha256: 32b9be7434545b5414e0ce3509bc0820e550c770178de6a70df8249dbaf3ac4a
+      weights_only: false
+  mse-l025:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0250.pth.tar
+      url: https://drive.google.com/file/d/1krGCTYat0Qkcp0QPaNC5sP3ofrq-eQsv/view
+      sha256: 9c282c7b5827d66a2750b6f9c2aa54639e636c5c2b625bc2a84f37dc03e3399e
+      weights_only: false
+  mse-l0483:
+    source:
+      path: weights/raw/mlicpp-old/mse/0.0483.pth.tar
+      url: https://drive.google.com/file/d/1mIDwO_2Q1sNVriCFiLS1oxgfbVUaHihl/view
+      sha256: 79d5b8f5101fbcccf6c4de8882fd80340f86423a3db8f64d1b55757f2903d42f
+      weights_only: false
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

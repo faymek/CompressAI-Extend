@@ -54,7 +54,9 @@ __all__ = [
     "HyperAnalysis",
     "HyperSynthesis",
     "LatentResidualPrediction",
+    "LatentResidualPrediction2023",
     "SynthesisTransform",
+    "SynthesisTransform2023",
 ]
 
 
@@ -191,6 +193,26 @@ class SynthesisTransform(nn.Module):
         return self.synthesis_transform(input_tensor)
 
 
+class SynthesisTransform2023(nn.Module):
+    """Synthesis transform used by the released September 2023 checkpoints."""
+
+    def __init__(self, N: int, M: int) -> None:
+        super().__init__()
+        self.synthesis_transform = nn.Sequential(
+            _ResidualBlock(M, N),
+            _ResidualBlockUpsample(N, N, 2),
+            _ResidualBlock(N, N),
+            _ResidualBlockUpsample(N, N, 2),
+            _ResidualBlock(N, N),
+            _ResidualBlockUpsample(N, N, 2),
+            _ResidualBlock(N, N),
+            subpel_conv3x3(N, 3, 2),
+        )
+
+    def forward(self, input_tensor: Tensor) -> Tensor:
+        return self.synthesis_transform(input_tensor)
+
+
 class EntropyParameters(nn.Module):
     def __init__(
         self,
@@ -227,6 +249,36 @@ class LatentResidualPrediction(nn.Module):
             conv3x3(224, 128),
             act(),
             conv3x3(128, out_dim),
+        )
+
+    def forward(self, input_tensor: Tensor) -> Tensor:
+        return 0.5 * torch.tanh(self.lrp_transform(input_tensor))
+
+
+class LatentResidualPrediction2023(nn.Module):
+    """Four-layer LRP used by the released September 2023 checkpoints."""
+
+    def __init__(
+        self,
+        in_dim: int,
+        out_dim: int,
+        act: Type[nn.Module] = nn.GELU,
+    ) -> None:
+        super().__init__()
+        diff = abs(out_dim - in_dim)
+        widths = (
+            in_dim - diff // 4,
+            in_dim - diff // 2,
+            in_dim - diff * 3 // 4,
+        )
+        self.lrp_transform = nn.Sequential(
+            conv3x3(in_dim, widths[0]),
+            act(),
+            conv3x3(widths[0], widths[1]),
+            act(),
+            conv3x3(widths[1], widths[2]),
+            act(),
+            conv3x3(widths[2], out_dim),
         )
 
     def forward(self, input_tensor: Tensor) -> Tensor:

@@ -1,0 +1,70 @@
+# @package _global_
+# Separate MLIC+ MS-SSIM paper curve inventory. No author checkpoint exists,
+# so the reported curve must not be treated as executable multi_run.
+
+id: mlicplus-msssim
+status: waiting-author-assets
+
+card:
+  name: Multi-Reference Entropy Model Plus for Learned Image Compression
+  family: mlic
+  variant: mlicplus
+  objective: ms-ssim
+  curve_metric: ms-ssim
+  reported_curve:
+    lambdas: [2.4, 4.58, 8.73, 16.64, 31.73, 60.5]
+    executable: false
+  paper:
+    title: MLIC Multi-Reference Entropy Model for Learned Image Compression
+    venue: ACM Multimedia
+    year: 2023
+    url: https://arxiv.org/abs/2211.07273
+  implementation:
+    url: https://github.com/InterDigitalInc/CompressAI
+    revision: 6aec9508c6bf5b593957f037e96430c65df1ea42
+    license: BSD-3-Clause-Clear
+    provenance: compressai-paper-family-adaptation
+  author_assets:
+    url: https://github.com/JiangWeibeta/MLIC
+    license: Apache-2.0
+    status: unavailable
+    reason: The public branch history releases MLIC++ code and checkpoints, not an executable MLIC+ checkpoint.
+  checkpoint:
+    status: unavailable
+    reason: No executable author MLIC+ MS-SSIM checkpoint is present in the public release history.
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+      reason: Deferred inventory metadata; no complexity measurement is run in this pass.
+  reproduction:
+    status: waiting-author-assets
+    reference_type: unavailable
+    source_equivalence: not-run-no-checkpoint
+    actual_coding: not-run-no-checkpoint
+    validated_points: []
+    integrated_points: []
+    remaining_points: []
+    inherited_verdict: false
+    next_required_evidence: Publicly traceable checkpoints for the MLIC+ MS-SSIM curve.
+model:
+  type: compressai.models.mlic.MLICPlus
+  N: 192
+  M: 320
+  slice_num: 10
+  context_window: 5
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  metric_round_to_8bit: true
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

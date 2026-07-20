@@ -1,0 +1,166 @@
+# @package _global_
+
+# One card describes the official MS-SSIM R-D curve. CompressAI changes N at
+# q4, so q4-q6 override the base model mapping inside their labels.
+id: cheng2020-attn-msssim
+
+card:
+  name: Cheng2020 Attention MS-SSIM
+  family: cheng2020-attn
+  variant: official-quality-scaled
+  objective: ms-ssim
+  curve_metric: ms-ssim
+
+  paper:
+    title: Learned Image Compression with Discretized Gaussian Mixture Likelihoods and Attention Modules
+    venue: CVPR
+    year: 2020
+    url: https://openaccess.thecvf.com/content_CVPR_2020/html/Cheng_Learned_Image_Compression_With_Discretized_Gaussian_Mixture_Likelihoods_and_Attention_CVPR_2020_paper.html
+
+  implementation:
+    url: https://github.com/InterDigitalInc/CompressAI
+    revision: 1c9e3eee83a8f4c8162d38b52f78f5b0c40de175
+    license: BSD-3-Clause
+    provenance: compressai-maintained-model-zoo
+
+  model_profile:
+    parameters:
+      q1-q3: 13183293
+      q4-q6: 29631788
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: ms-ssim
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [q1, q2, q3, q4, q5, q6]
+    integrated_points: [q1, q2, q3, q4, q5, q6]
+    source_equivalence: exact
+    bitstream: pointwise-required
+    q1:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q2:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q3:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q4:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q5:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q6:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.waseda.Cheng2020Attention
+  N: 128
+
+load:
+  prepare_pretrained: true
+  default: q1
+
+multi_run:
+  q1:
+    quality: 1
+    lambda: 2.4
+    standard: weights/cheng2020-attn/msssim-q1.caext.pth
+  q2:
+    quality: 2
+    lambda: 4.58
+    standard: weights/cheng2020-attn/msssim-q2.caext.pth
+  q3:
+    quality: 3
+    lambda: 8.73
+    standard: weights/cheng2020-attn/msssim-q3.caext.pth
+  q4:
+    quality: 4
+    lambda: 16.64
+    model: {N: 192}
+    standard: weights/cheng2020-attn/msssim-q4.caext.pth
+  q5:
+    quality: 5
+    lambda: 31.73
+    model: {N: 192}
+    standard: weights/cheng2020-attn/msssim-q5.caext.pth
+  q6:
+    quality: 6
+    lambda: 60.5
+    model: {N: 192}
+    standard: weights/cheng2020-attn/msssim-q6.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_cheng2020_attn_checkpoint.py
+      function: convert_cheng2020_attn_state_dict
+  q1:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-1-c5381d91.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-1-c5381d91.pth.tar
+      sha256: c5381d91c8297cd4ed9d92f1ed372977084fa136443cdce7354972897d95830f
+  q2:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-2-5dad201d.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-2-5dad201d.pth.tar
+      sha256: 5dad201df71fc7348c88e7e3ce459f4fe0348ec67715651988da9e046994d7c7
+  q3:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-3-5c9be841.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-3-5c9be841.pth.tar
+      sha256: 5c9be8410aa89dc2fc1611927ca27ff18771cd4c4948d9636bf2991d3ea432b8
+  q4:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-4-8b2f647e.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-4-8b2f647e.pth.tar
+      sha256: 8b2f647e2ea85e3fac074f0aeefe016350f1e061de39a51223bcc601bc3c468f
+  q5:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-5-5ca1f34c.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-5-5ca1f34c.pth.tar
+      sha256: 5ca1f34c971ab2bc58d3a85c20377e07100ef1b05cfb629a6c24676b84f90af1
+  q6:
+    source:
+      path: weights/raw/cheng2020-attn/cheng2020_attn-ms-ssim-6-216423ec.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/cheng2020_attn-ms-ssim-6-216423ec.pth.tar
+      sha256: 216423ec6ac365d6753ce297202892878bf320b899b69842dd19ee3b9889915d
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  metric_round_to_8bit: true
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

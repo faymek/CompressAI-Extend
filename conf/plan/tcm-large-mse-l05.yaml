@@ -1,0 +1,68 @@
+# @package _global_
+
+id: tcm-large
+run_id: mse-l05
+
+card:
+  name: Learned Image Compression with Mixed Transformer-CNN Architectures
+  family: tcm
+  variant: large
+  paper: CVPR 2023
+  metric: mse
+  lambda: 0.05
+  implementation: https://github.com/jmliu206/LIC_TCM
+  reproduction:
+    status: integrated
+    validated_points: [mse-l05]
+    integrated_points: [mse-l05]
+    source_equivalence: accepted-with-native-group-stream-boundary
+    actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+    max_estimated_actual_gap_percent: 0.391043
+
+model:
+  type: compressai.models.tcm.TCMLegacy
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 128
+  M: 320
+  num_slices: 5
+  max_support_slices: 5
+
+load:
+  prepare_pretrained: true
+  path: weights/tcm/large-mse-l05.caext.pth
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+prepare:
+  source:
+    path: weights/raw/tcm/full-release/n128/0.05.pth.tar
+    url: https://drive.google.com/file/d/1TK-CPiD2QwtWJqZoT_OyCtnxdQ7UNP56/view
+    sha256: 7405d025e133e6441f7e6a0592659eb346fca47551639b3979671bdd0692a894
+    state_dict_key: state_dict
+    weights_only: true
+  converter:
+    file: examples/convert_tcm_checkpoint.py
+    function: convert_upstream_tcm_state_dict
+  load:
+    strict: true
+    allowed_missing_suffixes: [relative_position_index]
+  update:
+    force: true
+  smoke:
+    size: 256
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  min_input_size: 256
+  padding: trailing
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

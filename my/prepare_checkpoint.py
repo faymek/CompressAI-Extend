@@ -1,7 +1,7 @@
 """Convert one raw third-party checkpoint into a standard Extend checkpoint.
 
 Example:
-    uv run python -m my.prepare_checkpoint conf/plan/tcm-small-mse-l025.yaml --device cuda
+    uv run python -m my.prepare_checkpoint conf/plan/tcm-small.yaml --device cuda
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import torch
 
 from my.model_zoo import (
     STANDARD_CHECKPOINT_FORMAT,
+    expand_multi_run,
     extract_state_dict,
     instantiate_model,
     load_config,
@@ -25,6 +26,7 @@ from my.model_zoo import (
     load_standard_model,
     model_definition,
     resolve_project_path,
+    select_multi_run,
     sha256_file,
 )
 
@@ -86,6 +88,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Allow replacing an existing standard checkpoint.",
     )
+    run_group = parser.add_mutually_exclusive_group()
+    run_group.add_argument(
+        "--multi-run",
+        action="store_true",
+        help=(
+            "Expand the plan's optional multi_run mapping. Existing valid "
+            "standard artifacts are reported and skipped unless --force is set."
+        ),
+    )
+    run_group.add_argument(
+        "--run-label",
+        help="Prepare one named multi_run point without traversing the full curve.",
+    )
     return parser.parse_args()
 
 
@@ -97,9 +112,10 @@ def select_device(requested: str) -> torch.device:
     return torch.device(requested)
 
 
-def main() -> None:
-    args = parse_args()
-    config = load_config(args.config)
+def prepare_config(
+    config: dict[str, Any],
+    args: argparse.Namespace,
+) -> dict[str, Any]:
     prepare_cfg = config.get("prepare")
     load_cfg = config.get("load")
     if not isinstance(prepare_cfg, dict) or not isinstance(load_cfg, dict):
@@ -217,7 +233,45 @@ def main() -> None:
             size=size,
         )
 
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return result
+
+
+def existing_standard_result(config: dict[str, Any]) -> dict[str, Any] | None:
+    load_cfg = config.get("load")
+    if not isinstance(load_cfg, dict):
+        return None
+    destination_path = resolve_project_path(str(load_cfg["path"]))
+    if not destination_path.is_file():
+        return None
+    reloaded = load_standard_model(config)
+    return {
+        "status": "already-prepared",
+        "standard_checkpoint": str(
+            destination_path.relative_to(resolve_project_path("."))
+        ),
+        "standard_sha256": sha256_file(destination_path),
+        "model_type": type(reloaded).__name__,
+    }
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    if args.run_label is not None:
+        config = select_multi_run(config, args.run_label)
+        existing = None if args.force else existing_standard_result(config)
+        print(json.dumps(existing or prepare_config(config, args), indent=2, ensure_ascii=False))
+        return
+    expanded = expand_multi_run(config) if args.multi_run else []
+    if expanded:
+        results: dict[str, Any] = {}
+        for label, point_config in expanded:
+            existing = None if args.force else existing_standard_result(point_config)
+            results[label] = existing or prepare_config(point_config, args)
+        print(json.dumps({"multi_run": results}, indent=2, ensure_ascii=False))
+        return
+
+    print(json.dumps(prepare_config(config, args), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

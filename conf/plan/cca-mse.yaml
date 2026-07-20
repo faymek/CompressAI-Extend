@@ -1,0 +1,108 @@
+# @package _global_
+
+id: cca
+
+card:
+  name: Causal Context Adjustment Loss for Learned Image Compression
+  family: cca
+  variant: author-release
+  objective: mse
+  curve_metric: psnr
+
+  paper:
+    title: Causal Context Adjustment Loss for Learned Image Compression
+    venue: NeurIPS
+    year: 2024
+
+  implementation:
+    url: https://github.com/LabShuHangGU/CCA
+    revision: c7088d297dda5189d0ccc7f911fb60235dfd9cbc
+    license: MIT
+    provenance: author-release
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [beta-03, beta-085, beta-18, beta-35]
+    integrated_points: [beta-03, beta-085, beta-18, beta-35]
+    standard_batch: passed
+    source_equivalence: diagnostic-mismatch-not-gating
+    bitstream: accepted-with-native-group-stream-boundary
+    source_diagnostic_points: [beta-03, beta-085, beta-18, beta-35]
+    rejected_points: []
+    remaining_points: []
+
+model:
+  type: compressai.models.cca.CCAModelLegacy
+  latent_channels: 320
+  hyper_channels: 192
+  slice_proportions: [8, 28, 56, 92, 136]
+  encoder_dims: [192, 224, 256]
+  encoder_layers: [4, 4, 4]
+  em_hidden_channels: 224
+  em_num_layers: 4
+  cca_training: true
+
+load:
+  prepare_pretrained: true
+  default: beta-03
+
+multi_run:
+  beta-03:
+    beta: 0.3
+    paper_lambda: 0.3
+    standard: weights/cca/beta-03.caext.pth
+  beta-085:
+    beta: 0.85
+    paper_lambda: 0.85
+    standard: weights/cca/beta-085.caext.pth
+  beta-18:
+    beta: 1.8
+    paper_lambda: 1.8
+    standard: weights/cca/beta-18.caext.pth
+  beta-35:
+    beta: 3.5
+    paper_lambda: 3.5
+    standard: weights/cca/beta-35.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_cca_checkpoint.py
+      function: convert_upstream_cca_state_dict
+  beta-03:
+    source:
+      path: weights/raw/cca/checkpoint_lambda_0.3.pth.tar
+      url: https://drive.google.com/file/d/1gAUvZKKzlh0Tuo22kTMIxNmUZlXogpRO/view
+      sha256: 50ea70e77d9db871c8330c733d4306579fbf7e0079613b726f3adbc245a63313
+      weights_only: false
+  beta-085:
+    source:
+      path: weights/raw/cca/full-curve/checkpoint_lambda_0.85.pth.tar
+      url: https://drive.google.com/file/d/1K3veWSXFtANS71LY-ksiMXiNjIqL_mL1/view
+      sha256: 7733add4e8e3b01a9afa2ba5c668a7e4e8688164670a0987e16161157786bb9b
+      weights_only: false
+  beta-18:
+    source:
+      path: weights/raw/cca/full-curve/checkpoint_lambda_1.8.pth.tar
+      url: https://drive.google.com/file/d/17KRA3NYxuNyszhIIR9HGC0ODPx9HcDyB/view
+      sha256: c868dab9a5da3d13f303ce329cb7732fe21c54ecf43af576213475b7f1a478ff
+      weights_only: false
+  beta-35:
+    source:
+      path: weights/raw/cca/full-curve/checkpoint_lambda_3.5.pth.tar
+      url: https://drive.google.com/file/d/1gION784PtjcxAzIgdb-eSjhuZkeG9z_l/view
+      sha256: c59aa91f0860f102c4a3159ca094ef80c5773fb905fe88d2222841f87a72b23d
+      weights_only: false
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

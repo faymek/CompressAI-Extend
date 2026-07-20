@@ -1,8 +1,0 @@
-# @package _global_
-# MLIC++ architecture for the corrected 2024-04-08 checkpoint.
-model:
-  type: compressai.models.mlic.MLICPlusPlus
-  N: 192
-  M: 320
-  slice_num: 10
-  context_window: 5

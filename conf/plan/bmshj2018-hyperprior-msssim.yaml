@@ -1,0 +1,205 @@
+# @package _global_
+
+# One card describes the official MS-SSIM R-D curve. CompressAI changes the
+# constructor widths at q6, so q6-q8 override the base model mapping.
+id: bmshj2018-hyperprior-msssim
+
+card:
+  name: Scale Hyperprior MS-SSIM
+  family: bmshj2018-hyperprior
+  variant: official-quality-scaled
+  objective: ms-ssim
+  curve_metric: ms-ssim
+
+  paper:
+    title: Variational Image Compression with a Scale Hyperprior
+    venue: ICLR
+    year: 2018
+    url: https://openreview.net/forum?id=rkcQFMZRb
+
+  implementation:
+    url: https://github.com/InterDigitalInc/CompressAI
+    revision: 1c9e3eee83a8f4c8162d38b52f78f5b0c40de175
+    license: BSD-3-Clause
+    provenance: compressai-maintained-model-zoo
+
+  model_profile:
+    parameters:
+      q1-q5: 5075843
+      q6-q8: 11816323
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: ms-ssim
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    integrated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    standard_batch: passed
+    source_equivalence: diagnostic-only
+    bitstream: pointwise-required
+    q1:
+      verdict: operationally-integrated
+      source_diagnostic: likelihood-exceeds-self-repeat-bound
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.2792671818635419, CLIC20-pro-val: 0.12690201005208557, Tecnick: 0.07619933190651944}
+      accepted: true
+    q2:
+      verdict: integrated-source-equivalent
+      source_equivalence: cuda-self-repeat-bound
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.18877890985907414
+        CLIC20-pro-val: 0.0797022477446562
+        Tecnick: 0.04715999052934766
+      accepted: true
+    q3:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-standard-kodim17
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.38386625831428617, CLIC20-pro-val: 0.3480655100357994, Tecnick: 0.2999828517437285}
+      accepted: true
+    q4:
+      verdict: integrated-source-equivalent
+      source_equivalence: cuda-self-repeat-bound
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.27774961395517234
+        CLIC20-pro-val: 0.2037999870196449
+        Tecnick: 0.19563006311350814
+      accepted: true
+    q5:
+      verdict: integrated-source-equivalent
+      source_equivalence: cuda-self-repeat-bound
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap:
+        Kodak: 0.20865825598418422
+        CLIC20-pro-val: 0.1962434133345487
+        Tecnick: 0.1817338266356626
+      accepted: true
+    q6:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim09
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.36184374558283655, CLIC20-pro-val: 0.3458824501163172, Tecnick: 0.3442837296963481}
+      accepted: true
+    q7:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-standard-kodim09
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.11212175891820969, CLIC20-pro-val: 0.12947229196118368, Tecnick: 0.11348483084272483}
+      accepted: true
+    q8:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim19
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.2095028686951822, CLIC20-pro-val: 0.23419931379716408, Tecnick: 0.1705004663374153}
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.google.ScaleHyperprior
+  N: 128
+  M: 192
+
+load:
+  prepare_pretrained: true
+  default: q1
+
+multi_run:
+  q1:
+    quality: 1
+    standard: weights/bmshj2018-hyperprior/msssim-q1.caext.pth
+  q2:
+    quality: 2
+    standard: weights/bmshj2018-hyperprior/msssim-q2.caext.pth
+  q3:
+    quality: 3
+    standard: weights/bmshj2018-hyperprior/msssim-q3.caext.pth
+  q4:
+    quality: 4
+    standard: weights/bmshj2018-hyperprior/msssim-q4.caext.pth
+  q5:
+    quality: 5
+    standard: weights/bmshj2018-hyperprior/msssim-q5.caext.pth
+  q6:
+    quality: 6
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/msssim-q6.caext.pth
+  q7:
+    quality: 7
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/msssim-q7.caext.pth
+  q8:
+    quality: 8
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/msssim-q8.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_bmshj2018_checkpoint.py
+      function: convert_bmshj2018_state_dict
+  q1:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-1-5cf249be.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-1-5cf249be.pth.tar
+      sha256: 5cf249be582358682ab8076f8b6b1fdf087231ef4882cc528e9488245229be09
+  q2:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-2-1ff60d1f.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-2-1ff60d1f.pth.tar
+      sha256: 1ff60d1f475c2f65503197d70fd0e7c613d39f10d2f8cf8fd4e83ef2b49962b3
+  q3:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-3-92dd7878.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-3-92dd7878.pth.tar
+      sha256: 92dd7878965f0de4eb272e7dc329880fb4f7ddc58a446438c0648a7596a08964
+  q4:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-4-4377354e.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-4-4377354e.pth.tar
+      sha256: 4377354e171771ac145560dcfd94d6eabfed278755e087cc63a40b302e9adfce
+  q5:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-5-c34afc8d.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-5-c34afc8d.pth.tar
+      sha256: c34afc8d9737aa89cfcff6f6b5cbe8f6469a1363c947d0b60fc220407211db92
+  q6:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-6-3a6d8229.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-6-3a6d8229.pth.tar
+      sha256: 3a6d8229567f2bcf2e0e3f60c772d3855eb0da4916d1ff2566d19659e2a86855
+  q7:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-7-8747d3bc.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-7-8747d3bc.pth.tar
+      sha256: 8747d3bc40d3e5541bfa13e60af21d912d8f508fb0bc33bb5ab87319c0088ad7
+  q8:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-ms-ssim-8-cc15b5f3.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-ms-ssim-8-cc15b5f3.pth.tar
+      sha256: cc15b5f38ce3ecb98c9a90c6940aa5a9d445d5a0b0dd23c695e83440d3cb6a95
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  metric_round_to_8bit: true
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

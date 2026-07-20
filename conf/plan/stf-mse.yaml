@@ -1,0 +1,160 @@
+# @package _global_
+
+id: stf
+
+card:
+  name: The Devil Is in the Details - Window-based Attention for Image Compression
+  family: stf
+  variant: legacy-numerical-order
+  objective: mse
+  curve_metric: psnr
+
+  paper:
+    title: The Devil Is in the Details - Window-based Attention for Image Compression
+    venue: CVPR
+    year: 2022
+    url: https://openaccess.thecvf.com/content/CVPR2022/html/Zou_The_Devil_Is_in_the_Details_Window-Based_Attention_for_Image_Compression_CVPR_2022_paper.html
+
+  implementation:
+    url: https://github.com/Googolxx/STF
+    revision: bbcfe3a48f195eda1e3af4a103ae4d00b5b84331
+    license: Apache-2.0
+    provenance: author-release
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    source_equivalence: pointwise-required
+    bitstream: native-group-stream-boundary
+    mse-l0018:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 1.343327877541101, CLIC20-pro-val: 0.11691507439596355, Tecnick: 0.6662438872055986}
+      accepted: true
+    mse-l0035:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.9429786400970582, CLIC20-pro-val: 0.176046413873872, Tecnick: 0.41489016830735387}
+      accepted: true
+    mse-l0067:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.8687275170146065, CLIC20-pro-val: 0.03128618899058058, Tecnick: 0.10321019005078867}
+      accepted: true
+    mse-l013:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.7673295275197698, CLIC20-pro-val: 0.679970376709654, Tecnick: 0.6241434207911858}
+      accepted: true
+    mse-l025:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.587377849035759, CLIC20-pro-val: 0.45762763532339923, Tecnick: 0.11162078997939213}
+      accepted: true
+    mse-l0483:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.4625871094220627, CLIC20-pro-val: 0.3586031159018367, Tecnick: 0.18794865596125443}
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.stf.STFLegacy
+  pretrain_img_size: 256
+  patch_size: 2
+  in_chans: 3
+  embed_dim: 48
+  depths: [2, 2, 6, 2]
+  num_heads: [3, 6, 12, 24]
+  window_size: 4
+  num_slices: 12
+  max_support_slices: 6
+  mlp_ratio: 4.0
+  qkv_bias: true
+  qk_scale: null
+  drop_rate: 0.0
+  attn_drop_rate: 0.0
+  drop_path_rate: 0.2
+  patch_norm: true
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+
+multi_run:
+  mse-l0018:
+    lambda: 0.0018
+    standard: weights/stf/mse-l0018.caext.pth
+  mse-l0035:
+    lambda: 0.0035
+    standard: weights/stf/mse-l0035.caext.pth
+  mse-l0067:
+    lambda: 0.0067
+    standard: weights/stf/mse-l0067.caext.pth
+  mse-l013:
+    lambda: 0.013
+    standard: weights/stf/mse-l013.caext.pth
+  mse-l025:
+    lambda: 0.025
+    standard: weights/stf/mse-l025.caext.pth
+  mse-l0483:
+    lambda: 0.0483
+    standard: weights/stf/mse-l0483.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_stf_checkpoint.py
+      function: convert_upstream_stf_state_dict
+    load:
+      allowed_missing_suffixes: [relative_position_index]
+  mse-l0018:
+    source:
+      path: weights/raw/stf/full-curve/stf_0018_best.pth.tar
+      url: https://drive.google.com/file/d/15ujpSjif628iwVEay3mAWN-Vyqls3r23/view
+      sha256: a21e000c855892a07829ec065cc9e46610bd3a9948fd54935f3d63bb5e40f12b
+  mse-l0035:
+    source:
+      path: weights/raw/stf/full-curve/stf_0035_best.pth.tar
+      url: https://drive.google.com/file/d/1OFzZoEaofNgsimBuOPHtgOJiGsR_RS-M/view
+      sha256: aa41d3b18db966c811d4f700de09ea359b84308f1eb346f32001df1cede80d25
+  mse-l0067:
+    source:
+      path: weights/raw/stf/full-curve/stf_0067_best.pth.tar
+      url: https://drive.google.com/file/d/1SjhqcKyP3SqVm4yhJQslJ6HgY1E8FcBL/view
+      sha256: 31417ab73d95188e2cb1c98b6ee680fc83dffe87cc993eebed91e59b4a9b89d2
+  mse-l013:
+    source:
+      path: weights/raw/stf/stf_013_best.pth.tar
+      url: https://drive.google.com/file/d/1mupv4vcs8wpNdXCPclXghliikJyYjgj-/view?usp=share_link
+      sha256: d4a70f32bbc4faa2c7b594e8a5168a357fdb4b3c1444b55bb9c6f0a87bac3fe9
+  mse-l025:
+    source:
+      path: weights/raw/stf/full-curve/stf_025_best.pth.tar
+      url: https://drive.google.com/file/d/1rsYgEYuqSYBIA4rfvAjXtVSrjXOzkJlB/view
+      sha256: 332c4ce421ce9778a8da3afd364496a2db13396d8ab10a5f95c72073b6ac199a
+  mse-l0483:
+    source:
+      path: weights/raw/stf/full-curve/stf_0483_best.pth.tar
+      url: https://drive.google.com/file/d/1cH5cR-0VdsQqCchyN3DO62Sx0WGjv1h8/view
+      sha256: 34972da47d7a8a1526a60026c013b142282178a14462798379127c7eb3d66a85
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  min_input_size: 256
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

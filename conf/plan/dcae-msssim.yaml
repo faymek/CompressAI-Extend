@@ -1,0 +1,106 @@
+# @package _global_
+
+id: dcae-msssim
+
+card:
+  name: Learned Image Compression with Dictionary-based Entropy Model
+  family: dcae
+  variant: author-release
+  objective: ms-ssim
+  curve_metric: ms-ssim
+  implementation:
+    url: https://github.com/CVL-UESTC/DCAE
+    revision: e2525a00467cbc326045674c7e5e0f1d9964604b
+    license: MIT
+    provenance: author-release
+  reproduction:
+    status: fully-integrated
+    validated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
+    integrated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
+    standard_batch: passed
+    source_equivalence: diagnostic-mismatch-not-gating
+    msssim-l24: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    msssim-l458: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    msssim-l873: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    msssim-l1664: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    msssim-l3173: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    msssim-l605: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    remaining_points: []
+
+model:
+  type: compressai.models.dcae.DCAELegacy
+  head_dim: [8, 16, 32, 32, 16, 8]
+  N: 192
+  M: 320
+  hyper_channels: 192
+  num_slices: 5
+  max_support_slices: 5
+  feature_dims: [96, 144, 256]
+  block_num: [1, 2, 12]
+  dict_num: 128
+  dict_head_num: 20
+  dictionary_dim: 640
+  window_size: 8
+  hyper_window_size: 4
+  hyper_head_dim: 32
+
+load:
+  prepare_pretrained: true
+  default: msssim-l24
+
+multi_run:
+  msssim-l24: {lambda: 2.4, standard: weights/dcae/msssim-l24.caext.pth}
+  msssim-l458: {lambda: 4.58, standard: weights/dcae/msssim-l458.caext.pth}
+  msssim-l873: {lambda: 8.73, standard: weights/dcae/msssim-l873.caext.pth}
+  msssim-l1664: {lambda: 16.64, standard: weights/dcae/msssim-l1664.caext.pth}
+  msssim-l3173: {lambda: 31.73, standard: weights/dcae/msssim-l3173.caext.pth}
+  msssim-l605: {lambda: 60.5, standard: weights/dcae/msssim-l605.caext.pth}
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_dcae_checkpoint.py
+      function: convert_upstream_dcae_legacy_state_dict
+  msssim-l24:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/2.40checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1BIgupje5UcEwzOch3QG1pooCxRxE6Rtt/view
+      sha256: 28ba49f6d3a2122ac8f105a37d46731fa1cd07af4303575572b132bcf4d813c7
+  msssim-l458:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/4.58checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1br6rf4WtwLY9NPvRCY3GyVP_lvrXRi9y/view
+      sha256: 6a5acfbbbf9e2acd3457a37afe8ba90d45864e42a6242a763cf6c0b294e05e8c
+  msssim-l873:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/8.73checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1U-1f24E6IrKjdHvzObnMslYBLA2YAKXe/view
+      sha256: ce47ba2de590f8f703196adecf5c6e0bdc6f03f3482485bfba7b3056c7daeb51
+  msssim-l1664:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/16.64checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1hzgbNPGxfXrwQN-OmTIujGBXCIXYsnW1/view
+      sha256: 65b30f798061521f350f237d2ea4bb766c5eb146b4b8479972533fb56e8b46a8
+  msssim-l3173:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/31.73checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1208tRiJw37ruKON1JVPj2YLp23l2O42U/view
+      sha256: 185877e8c14fdafffb50850746f5a120a4b9f562197a120f9a358662fcd8d4a5
+  msssim-l605:
+    source:
+      path: weights/raw/dcae/full-curve/ms-ssim/60.5checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1S81POfELTNyWmy2mMRlL70vuKjGC5QC_/view
+      sha256: f809d240472046e12d9e18610397187a1913590bf835e54b2cfc1a4317dcebe8
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  min_input_size: 256
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

@@ -37,6 +37,7 @@ from compressai.models.mlic import (
     MLIC,
     MLICPlus,
     MLICPlusPlus,
+    MLICPlusPlus2023Legacy,
     MLICv2,
 )
 
@@ -44,6 +45,7 @@ _VARIANTS: Dict[str, Type[nn.Module]] = {
     "mlic": MLIC,
     "mlic+": MLICPlus,
     "mlicpp": MLICPlusPlus,
+    "mlicpp-2023": MLICPlusPlus2023Legacy,
     "mlicv2": MLICv2,
 }
 
@@ -253,7 +255,7 @@ def main() -> None:
         raise SystemExit(f"checkpoint not found: {args.src}")
 
     state_dict = load_state_dict(args.src)
-    if args.variant == "mlicpp":
+    if args.variant in ("mlicpp", "mlicpp-2023"):
         state_dict = convert_upstream_mlicpp_state_dict(state_dict)
     print(f"loaded checkpoint -> {len(state_dict)} compressai keys")
 

@@ -1,8 +1,0 @@
-# @package _global_
-# Corrected MLIC++ architecture with source-compatible decoder output.
-model:
-  type: compressai.models.mlic.MLICPlusPlusLegacy
-  N: 192
-  M: 320
-  slice_num: 10
-  context_window: 5

@@ -1,5 +1,0 @@
-# @package _global_
-model:
-  type: compressai.models.hpcm.HPCMBase
-  M: 320
-  N: 256

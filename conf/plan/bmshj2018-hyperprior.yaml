@@ -1,0 +1,156 @@
+# @package _global_
+
+# One card describes the official MSE R-D curve. CompressAI changes the
+# constructor widths at q6, so those labels override the base model mapping.
+id: bmshj2018-hyperprior
+
+card:
+  name: Scale Hyperprior
+  family: bmshj2018-hyperprior
+  variant: official-quality-scaled
+  objective: mse
+  curve_metric: psnr
+
+  paper:
+    title: Variational Image Compression with a Scale Hyperprior
+    venue: ICLR
+    year: 2018
+    url: https://openreview.net/forum?id=rkcQFMZRb
+
+  implementation:
+    url: https://github.com/InterDigitalInc/CompressAI
+    revision: 1c9e3eee83a8f4c8162d38b52f78f5b0c40de175
+    license: BSD-3-Clause
+    provenance: compressai-maintained-model-zoo
+
+  model_profile:
+    parameters:
+      q1-q5: 5075843
+      q6-q8: 11816323
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: psnr
+
+  reproduction:
+    status: integrated
+    validated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    integrated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    source_equivalence: "q1-q8 passed pointwise; q3-q8 exact under the card batch protocol"
+    bitstream: "q1-q8 source streams byte-identical pointwise"
+    actual_coding: "q1-q8 Kodak, CLIC20-pro-val, Tecnick passed pointwise"
+    estimated_actual_rate: "q3-q8 maximum dataset-average relative gap 0.2332611324%; tolerance 3%"
+
+model:
+  type: compressai.models.google.ScaleHyperprior
+  N: 128
+  M: 192
+
+load:
+  prepare_pretrained: true
+  default: q1
+
+multi_run:
+  q1:
+    quality: 1
+    lambda: 0.0018
+    standard: weights/bmshj2018-hyperprior/mse-q1.caext.pth
+  q2:
+    quality: 2
+    lambda: 0.0035
+    standard: weights/bmshj2018-hyperprior/mse-q2.caext.pth
+  q3:
+    quality: 3
+    lambda: 0.0067
+    standard: weights/bmshj2018-hyperprior/mse-q3.caext.pth
+  q4:
+    quality: 4
+    lambda: 0.013
+    standard: weights/bmshj2018-hyperprior/mse-q4.caext.pth
+  q5:
+    quality: 5
+    lambda: 0.025
+    standard: weights/bmshj2018-hyperprior/mse-q5.caext.pth
+  q6:
+    quality: 6
+    lambda: 0.0483
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/mse-q6.caext.pth
+  q7:
+    quality: 7
+    lambda: 0.0932
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/mse-q7.caext.pth
+  q8:
+    quality: 8
+    lambda: 0.18
+    model: {N: 192, M: 320}
+    standard: weights/bmshj2018-hyperprior/mse-q8.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_bmshj2018_checkpoint.py
+      function: convert_bmshj2018_state_dict
+  q1:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-1-7eb97409.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-1-7eb97409.pth.tar
+      sha256: 7eb97409f2dcdd46afdd3cab13d288b76aa787dc74cfc4794988aa7504bb71fe
+  q2:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-2-93677231.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-2-93677231.pth.tar
+      sha256: 9367723108465d5dc3b5471fd3436a39eef8eca15e9329589afa9b6d272bb98f
+  q3:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-3-6d87be32.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-3-6d87be32.pth.tar
+      sha256: 6d87be32fcd1b2649edf01b6112acfcbb40a9b17088ed5030d0a310de58c430c
+  q4:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-4-de1b779c.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-4-de1b779c.pth.tar
+      sha256: de1b779c71f3e8ebe761ab61a5cf2365d5f85d65da9bfb2bbc1e129eb233a1a2
+  q5:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-5-f8b614e1.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-5-f8b614e1.pth.tar
+      sha256: f8b614e1147c05d4f09cf73eb21d151af5c90747f53648ef78384461d83c395b
+  q6:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-6-1ab9c41e.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-6-1ab9c41e.pth.tar
+      sha256: 1ab9c41ea828a64fe41d4571e8b1c2ae2ee53aa0ba369244935208038c43a585
+  q7:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-7-3804dcbd.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-7-3804dcbd.pth.tar
+      sha256: 3804dcbd32610b7eecf0579e1010e75b2b2981f14fedbd01be7d8e8ab576124a
+  q8:
+    source:
+      path: weights/raw/bmshj2018-hyperprior/bmshj2018-hyperprior-8-a583f0cf.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/bmshj2018-hyperprior-8-a583f0cf.pth.tar
+      sha256: a583f0cf0318a34f59abf09c6b5a0ab00835abae07e9b16d69135bc5b72dcf3c
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  metric_round_to_8bit: true
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

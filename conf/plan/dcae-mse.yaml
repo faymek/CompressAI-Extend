@@ -1,0 +1,107 @@
+# @package _global_
+
+id: dcae
+
+card:
+  name: Learned Image Compression with Dictionary-based Entropy Model
+  family: dcae
+  variant: author-release
+  objective: mse
+  curve_metric: psnr
+  implementation:
+    url: https://github.com/CVL-UESTC/DCAE
+    revision: e2525a00467cbc326045674c7e5e0f1d9964604b
+    license: MIT
+    provenance: author-release
+  reproduction:
+    status: fully-integrated
+    validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    standard_batch: passed
+    historical_protocol_points: [mse-l013]
+    source_equivalence: diagnostic-mismatch-not-gating
+    mse-l0018: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    mse-l0035: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    mse-l0067: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    mse-l013: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    mse-l025: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    mse-l05: {verdict: operationally-integrated, source_diagnostic: mismatch}
+    remaining_points: []
+
+model:
+  type: compressai.models.dcae.DCAELegacy
+  head_dim: [8, 16, 32, 32, 16, 8]
+  N: 192
+  M: 320
+  hyper_channels: 192
+  num_slices: 5
+  max_support_slices: 5
+  feature_dims: [96, 144, 256]
+  block_num: [1, 2, 12]
+  dict_num: 128
+  dict_head_num: 20
+  dictionary_dim: 640
+  window_size: 8
+  hyper_window_size: 4
+  hyper_head_dim: 32
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+
+multi_run:
+  mse-l0018: {lambda: 0.0018, standard: weights/dcae/mse-l0018.caext.pth}
+  mse-l0035: {lambda: 0.0035, standard: weights/dcae/mse-l0035.caext.pth}
+  mse-l0067: {lambda: 0.0067, standard: weights/dcae/mse-l0067.caext.pth}
+  mse-l013: {lambda: 0.013, standard: weights/dcae/mse-l013.caext.pth}
+  mse-l025: {lambda: 0.025, standard: weights/dcae/mse-l025.caext.pth}
+  mse-l05: {lambda: 0.05, standard: weights/dcae/mse-l05.caext.pth}
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_dcae_checkpoint.py
+      function: convert_upstream_dcae_legacy_state_dict
+  mse-l0018:
+    source:
+      path: weights/raw/dcae/full-curve/mse/0.0018checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1JzVuERiZe8cStgLnE5TJii_ssppgY1p-/view
+      sha256: 373a7483f0fc2b8b8923e84756bf15f3bf5f8757f55c749004605b8f7a6910f8
+  mse-l0035:
+    source:
+      path: weights/raw/dcae/full-curve/mse/0.0035checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1JE0SO876a-btXzOQLTilj7D0vJdePlB4/view
+      sha256: e18178596cf83124158045a8f0c114cede9a02202fc7489929fddefd2b396966
+  mse-l0067:
+    source:
+      path: weights/raw/dcae/full-curve/mse/0.0067checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1LdycatKcGXHvFjoR-NE-GWnPlL9-BRWX/view
+      sha256: 9c8896b7f86286dbf5492fa7335b706657672817a7949b05263f681164177584
+  mse-l013:
+    source:
+      path: weights/raw/dcae/0.013checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1kXfvxsljdN3EfXDGqzknFc2Ecsgf8qgS/view
+      sha256: aec3992a15648195e44d5b6bc3d971a19b272335086878cf1b7c6de5b411a4c1
+  mse-l025:
+    source:
+      path: weights/raw/dcae/full-curve/mse/0.025checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1-6ZZ-bScGYj448h1sqMTX4w2Q75MQQ1q/view
+      sha256: fea42668bc91d5e319fbd73d257cca5a1b5b01d3a6854978d36fa43dbe2ebfa9
+  mse-l05:
+    source:
+      path: weights/raw/dcae/full-curve/mse/0.05checkpoint_best.pth.tar
+      url: https://drive.google.com/file/d/1jCsRJq7Ttx22-yWQbEQAHJWbdIDtc30k/view
+      sha256: e9a19cde948bd366562a066a8f187ab9bfaf13339588a5754e4689f4ec31614f
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  min_input_size: 256
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

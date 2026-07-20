@@ -1,0 +1,188 @@
+# @package _global_
+
+# One card describes the official MS-SSIM R-D curve. CompressAI changes M at
+# q5, so q5-q8 override the base model mapping inside their labels.
+id: mbt2018-msssim
+
+card:
+  name: Joint Autoregressive and Hierarchical Priors MS-SSIM
+  family: mbt2018
+  variant: official-quality-scaled
+  objective: ms-ssim
+  curve_metric: ms-ssim
+
+  paper:
+    title: Joint Autoregressive and Hierarchical Priors for Learned Image Compression
+    venue: NeurIPS
+    year: 2018
+    url: https://proceedings.neurips.cc/paper/2018/hash/53edebc543333dfbf7c5933af792c9c4-Abstract.html
+
+  implementation:
+    url: https://github.com/InterDigitalInc/CompressAI
+    revision: 1c9e3eee83a8f4c8162d38b52f78f5b0c40de175
+    license: BSD-3-Clause
+    provenance: compressai-maintained-model-zoo
+
+  model_profile:
+    parameters:
+      q1-q4: 14130467
+      q5-q8: 25504596
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+
+  rd_summary:
+    bd_rate:
+      status: pending
+      value_percent: null
+      anchor: null
+      dataset: Kodak
+      metric: ms-ssim
+
+  reproduction:
+    status: fully-integrated
+    validated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    integrated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    source_equivalence: diagnostic-only
+    bitstream: pointwise-required
+    q1:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-standard-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q2:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim09
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q3:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim19
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q4:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-standard-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q5:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-standard-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q6:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q7:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    q8:
+      verdict: operationally-integrated
+      source_diagnostic: non-finite-official-source-kodim04
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.google.JointAutoregressiveHierarchicalPriors
+  N: 192
+  M: 192
+
+load:
+  prepare_pretrained: true
+  default: q1
+
+multi_run:
+  q1:
+    quality: 1
+    standard: weights/mbt2018/msssim-q1.caext.pth
+  q2:
+    quality: 2
+    standard: weights/mbt2018/msssim-q2.caext.pth
+  q3:
+    quality: 3
+    standard: weights/mbt2018/msssim-q3.caext.pth
+  q4:
+    quality: 4
+    standard: weights/mbt2018/msssim-q4.caext.pth
+  q5:
+    quality: 5
+    model: {M: 320}
+    standard: weights/mbt2018/msssim-q5.caext.pth
+  q6:
+    quality: 6
+    model: {M: 320}
+    standard: weights/mbt2018/msssim-q6.caext.pth
+  q7:
+    quality: 7
+    model: {M: 320}
+    standard: weights/mbt2018/msssim-q7.caext.pth
+  q8:
+    quality: 8
+    model: {M: 320}
+    standard: weights/mbt2018/msssim-q8.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_mbt2018_checkpoint.py
+      function: convert_mbt2018_state_dict
+  q1:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-1-2878436b.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-1-2878436b.pth.tar
+      sha256: 2878436b060522d307f07676074a9deeb62bc1f5e96e6383fbd2f51788cdc13f
+  q2:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-2-c41cb208.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-2-c41cb208.pth.tar
+      sha256: c41cb208ae44c4ba794384ecfc4efb70fc547b113d35758386a0f6ba6b6e4a99
+  q3:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-3-d0dd64e8.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-3-d0dd64e8.pth.tar
+      sha256: d0dd64e876bcabf756f65f1f5b2990af107a33d94d9f072d7fc3b5a4e894fb71
+  q4:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-4-a120e037.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-4-a120e037.pth.tar
+      sha256: a120e037fccda3cdbd2c751094a65b94d62405593958db686fbeceb02c9299e1
+  q5:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-5-9b30e3b7.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-5-9b30e3b7.pth.tar
+      sha256: 9b30e3b7ef5eb1bb8f325c66e887d033b258f8f247fdc82b4bfa06796560b756
+  q6:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-6-f8b3626f.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-6-f8b3626f.pth.tar
+      sha256: f8b3626f5dfb08c3fe66aadc189fbfd2144510ee2d35da091df75b4577d720a5
+  q7:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-7-16e6ff50.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-7-16e6ff50.pth.tar
+      sha256: 16e6ff508a5a17bfd6d9bed5eddd77ebd850ed274d359c6201be2b9e159edc58
+  q8:
+    source:
+      path: weights/raw/mbt2018/mbt2018-ms-ssim-8-0cb49d43.pth.tar
+      url: https://compressai.s3.amazonaws.com/models/v1/mbt2018-ms-ssim-8-0cb49d43.pth.tar
+      sha256: 0cb49d438732eb8dff738433105a7a15a8b831cd3dbf526eb0fdc127f98da734
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  metric_round_to_8bit: true
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

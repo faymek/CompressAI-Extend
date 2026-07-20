@@ -1,0 +1,66 @@
+# @package _global_
+# Architecture-only inventory entry. The official release set currently has
+# no N=96 checkpoint, so this file deliberately has no load/prepare work point.
+
+id: tcm-base
+status: unavailable
+
+card:
+  name: Learned Image Compression with Mixed Transformer-CNN Architectures
+  family: tcm
+  variant: base
+  objective: mse
+  curve_metric: psnr
+  paper:
+    title: Learned Image Compression with Mixed Transformer-CNN Architectures
+    venue: CVPR
+    year: 2023
+    url: https://openaccess.thecvf.com/content/CVPR2023/html/Liu_Learned_Image_Compression_With_Mixed_Transformer-CNN_Architectures_CVPR_2023_paper.html
+  implementation:
+    url: https://github.com/jmliu206/LIC_TCM
+    revision: 2fe323b223318829d07b04402d8fb7cdd15ed139
+    license: Apache-2.0
+    provenance: author-release-architecture
+  checkpoint:
+    status: unavailable
+    reason: No official N=96 checkpoint is present in the author release set.
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+      reason: Deferred inventory metadata; no complexity measurement is run in this pass.
+  reproduction:
+    status: unavailable
+    reference_type: unavailable
+    source_equivalence: not-run-no-checkpoint
+    actual_coding: not-run-no-checkpoint
+    validated_points: []
+    integrated_points: []
+    remaining_points: []
+    next_required_evidence: A publicly traceable author checkpoint for the N=96 TCM Base architecture.
+
+model:
+  type: compressai.models.tcm.TCMLegacy
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 96
+  M: 320
+  num_slices: 5
+  max_support_slices: 5
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  min_input_size: 256
+  padding: trailing
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

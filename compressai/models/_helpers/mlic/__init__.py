@@ -48,7 +48,9 @@ from .transforms import (
     HyperAnalysis,
     HyperSynthesis,
     LatentResidualPrediction,
+    LatentResidualPrediction2023,
     SynthesisTransform,
+    SynthesisTransform2023,
 )
 from .utils import (
     checkerboard_anchor,
@@ -70,10 +72,12 @@ __all__ = [
     "HyperAnalysis",
     "HyperSynthesis",
     "LatentResidualPrediction",
+    "LatentResidualPrediction2023",
     "LinearGlobalInterContext",
     "LinearGlobalIntraContext",
     "LocalContext",
     "SynthesisTransform",
+    "SynthesisTransform2023",
     "StackedCheckerboardConv",
     "VanillaGlobalInterContext",
     "VanillaGlobalIntraContext",

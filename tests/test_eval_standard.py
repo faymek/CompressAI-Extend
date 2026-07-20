@@ -1,6 +1,11 @@
+import pytest
 import torch
 
-from my.eval_standard import pad_to_multiple
+from my.eval_standard import (
+    measure_quality,
+    pad_to_multiple,
+    resolve_eval_device,
+)
 
 
 def test_pad_to_multiple_symmetric_returns_crop_origin():
@@ -23,3 +28,20 @@ def test_pad_to_multiple_defaults_to_trailing_padding():
     assert original_size == (3, 5)
     assert crop_origin == (0, 0)
     assert torch.equal(padded[..., :3, :5], image)
+
+
+def test_measure_quality_can_match_official_8bit_protocol():
+    image = torch.zeros(1, 3, 256, 256)
+    reconstruction = torch.full_like(image, 0.001)
+
+    rounded = measure_quality(reconstruction, image, round_to_8bit=True)
+
+    assert rounded["psnr"] == 100.0
+    assert rounded["ms_ssim"] == 1.0
+
+
+def test_required_eval_device_overrides_auto_and_rejects_conflict():
+    assert resolve_eval_device("auto", {"required_device": "cpu"}).type == "cpu"
+
+    with pytest.raises(RuntimeError, match="requires --device cpu"):
+        resolve_eval_device("cuda", {"required_device": "cpu"})

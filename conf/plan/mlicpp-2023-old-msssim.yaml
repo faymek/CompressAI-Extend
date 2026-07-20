@@ -1,0 +1,133 @@
+# @package _global_
+
+id: mlicpp-2023-old-msssim
+
+card:
+  name: MLIC++ September 2023 Release
+  family: mlic
+  variant: mlicpp-2023-old
+  objective: ms-ssim
+  curve_metric: ms-ssim
+  implementation:
+    url: https://github.com/JiangWeibeta/MLIC
+    revision: 4aa9d2a512eb9db382172058e6c278fb0d376e17
+    license: Apache-2.0
+    provenance: author-release-2023-09
+  reproduction:
+    status: fully-integrated
+    validated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
+    integrated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
+    source_equivalence: pointwise-required
+    msssim-l24:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 2.9769114955493508, CLIC20-pro-val: 1.263803074384672, Tecnick: 1.2746081105046563}
+      accepted: true
+    msssim-l458:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 1.9896441001624934, CLIC20-pro-val: 0.8549035019017714, Tecnick: 0.9034468584443289}
+      accepted: true
+    msssim-l873:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 1.459151104465839, CLIC20-pro-val: 0.484182260942988, Tecnick: 0.6383128234343306}
+      accepted: true
+    msssim-l1664:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 1.2436752232174046, CLIC20-pro-val: 0.7369929031946534, Tecnick: 0.7534130937928919}
+      accepted: true
+    msssim-l3173:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 1.0048973163380719, CLIC20-pro-val: 0.706552382111782, Tecnick: 0.7329242250525936}
+      accepted: true
+    msssim-l605:
+      verdict: integrated-source-equivalent
+      source_equivalence: exact-with-stream-grouping-boundary
+      actual_coding: [Kodak, CLIC20-pro-val, Tecnick]
+      rate_gap: {Kodak: 0.738592093439362, CLIC20-pro-val: 0.2030277077077915, Tecnick: 0.3495941346131392}
+      accepted: true
+    remaining_points: []
+
+model:
+  type: compressai.models.mlic.MLICPlusPlus2023Legacy
+  N: 192
+  M: 320
+  slice_num: 10
+  context_window: 5
+
+load:
+  prepare_pretrained: true
+  default: msssim-l1664
+
+multi_run:
+  msssim-l24: {lambda: 2.4, standard: weights/mlicpp-2023-old/msssim-l24.caext.pth}
+  msssim-l458: {lambda: 4.58, standard: weights/mlicpp-2023-old/msssim-l458.caext.pth}
+  msssim-l873: {lambda: 8.73, standard: weights/mlicpp-2023-old/msssim-l873.caext.pth}
+  msssim-l1664: {lambda: 16.64, standard: weights/mlicpp-2023-old/msssim-l1664.caext.pth}
+  msssim-l3173: {lambda: 31.73, standard: weights/mlicpp-2023-old/msssim-l3173.caext.pth}
+  msssim-l605: {lambda: 60.5, standard: weights/mlicpp-2023-old/msssim-l605.caext.pth}
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_mlic_checkpoint.py
+      function: convert_upstream_mlicpp_state_dict
+    load:
+      allowed_missing_suffixes: [relative_position_index]
+  msssim-l24:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/2.4.pth.tar
+      url: https://drive.google.com/file/d/1ATugqZaT11oVvClNc5t7JogvX8ImQn95/view
+      sha256: e53694d616d3014dc7111aa89d4002320a99a7529cb55f9c3cfd563a87a5d9bc
+      weights_only: false
+  msssim-l458:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/4.58.pth.tar
+      url: https://drive.google.com/file/d/1jpPVJUT8xInZfZYPF8TLTXDzy2Su0sd2/view
+      sha256: 8d9321d499601d0fd2276f8289781508b110f2fe3e2dc16b7e1653276d74ace0
+      weights_only: false
+  msssim-l873:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/8.73.pth.tar
+      url: https://drive.google.com/file/d/1siIS3GJVylTmdanGBLt-fO_HqtZ5H4_Z/view
+      sha256: 90c1a6b9b24e64550ea144cc55a602f570377a82d3fa2ce784ddd3f8d61ee11a
+      weights_only: false
+  msssim-l1664:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/16.64.pth.tar
+      url: https://drive.google.com/file/d/11Ld5Xvbp52LeIHiAJbvgbHf9wnkylWfj/view
+      sha256: a00150d3801eb693a350d3c56e957bcd75dc3d7e6b8124231541c9045fad6994
+      weights_only: false
+  msssim-l3173:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/31.73.pth.tar
+      url: https://drive.google.com/file/d/1AZvQZWNQgKicCG0vtKgnjZ5b5Mwqklrs/view
+      sha256: b45c90913fe61072524cbd631246e9ed7e4751b0ffdd366ac9f7a0f43a591329
+      weights_only: false
+  msssim-l605:
+    source:
+      path: weights/raw/mlicpp-old/ms-ssim/60.5.pth.tar
+      url: https://drive.google.com/file/d/1s39D48P_P6JB2CC33d5khlFTXZgOVlZo/view
+      sha256: ccf24b110a01ca066e854780e2ec3b5af781a98f37d210d0fbb8763677bf2631
+      weights_only: false
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick

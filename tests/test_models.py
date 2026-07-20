@@ -1300,6 +1300,35 @@ class TestMlic:
             decoded = legacy.decompress(encoded["strings"], encoded["shape"])["x_hat"]
         assert torch.equal(forward, decoded)
 
+    def test_mlicpp_2023_legacy_uses_released_old_transforms(self):
+        pytest.importorskip("timm")
+        from compressai.models.mlic import (
+            MLICPlusPlus2023Legacy,
+            MLICPlusPlusLegacy,
+        )
+
+        kwargs = dict(N=8, M=16, slice_num=4, context_window=3)
+        old = MLICPlusPlus2023Legacy(**kwargs).eval()
+        corrected = MLICPlusPlusLegacy(**kwargs).eval()
+
+        old_synthesis = old.g_s.synthesis_transform[0].conv1.weight
+        corrected_synthesis = corrected.g_s.synthesis_transform[0].conv1.weight
+        assert old_synthesis.shape[:2] == (8, 16)
+        assert corrected_synthesis.shape[:2] == (16, 16)
+
+        old_keys = set(old.state_dict())
+        corrected_keys = set(corrected.state_dict())
+        fourth_lrp = (
+            "latent_codec.y.latent_codec.y0."
+            "lrp_anchor.lrp_transform.6.weight"
+        )
+        assert fourth_lrp in old_keys
+        assert fourth_lrp not in corrected_keys
+
+        loaded = MLICPlusPlus2023Legacy.from_state_dict(old.state_dict())
+        assert isinstance(loaded, MLICPlusPlus2023Legacy)
+        assert set(loaded.state_dict()) == old_keys
+
     def test_mlicpp_upstream_state_dict_conversion(self):
         convert_upstream_mlicpp_state_dict = _load_convert_fn(
             "convert_mlic_checkpoint.py", "convert_upstream_mlicpp_state_dict"

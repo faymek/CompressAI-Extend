@@ -54,9 +54,11 @@ from compressai.models._helpers.mlic import (
     HyperAnalysis,
     HyperSynthesis,
     LatentResidualPrediction,
+    LatentResidualPrediction2023,
     LocalContext,
     StackedCheckerboardConv,
     SynthesisTransform,
+    SynthesisTransform2023,
     WindowCheckerboardAttn,
 )
 from compressai.models._helpers.mlicv2 import GSCModule, STMAnalysis, STMSynthesis
@@ -78,6 +80,7 @@ __all__ = [
     "MLIC",
     "MLICPlus",
     "MLICPlusPlus",
+    "MLICPlusPlus2023Legacy",
     "MLICPlusPlusLegacy",
     "MLICv2",
 ]
@@ -183,6 +186,7 @@ class _BaseMLIC(CompressionModel):
     _variant = "mlic"
     _analysis_cls = AnalysisTransform
     _synthesis_cls = SynthesisTransform
+    _lrp_cls = LatentResidualPrediction
 
     def __init__(
         self,
@@ -277,11 +281,11 @@ class _BaseMLIC(CompressionModel):
                     if variant == "mlicv2"
                     else None
                 ),
-                lrp_anchor=LatentResidualPrediction(
+                lrp_anchor=self._lrp_cls(
                     in_dim=M + (k + 1) * slice_ch,
                     out_dim=slice_ch,
                 ),
-                lrp_nonanchor=LatentResidualPrediction(
+                lrp_nonanchor=self._lrp_cls(
                     in_dim=M + (k + 1) * slice_ch,
                     out_dim=slice_ch,
                 ),
@@ -487,6 +491,14 @@ class MLICPlusPlusLegacy(MLICPlusPlus):
         for module in self.modules():
             if isinstance(module, MultiContextCheckerboardLatentCodec):
                 module._source_exact_full_grid_params = True
+
+
+@register_model("mlicpp-2023-legacy")
+class MLICPlusPlus2023Legacy(MLICPlusPlusLegacy):
+    """Source-compatible architecture for the September 2023 checkpoints."""
+
+    _synthesis_cls = SynthesisTransform2023
+    _lrp_cls = LatentResidualPrediction2023
 
 
 @register_model("mlicv2")
