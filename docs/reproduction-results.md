@@ -12,10 +12,31 @@ whether a later integration reproduces its intended implementation.
   the unpadded input pixel count.  It is not estimated likelihood bpp.
 - `delta = Extend - reference`.  A positive rate delta means Extend emits more
   bits; positive PSNR or MS-SSIM deltas mean higher reconstructed quality.
+- Complete-dataset estimated/actual rate consistency uses
+  `abs(estimated_bpp - actual_payload_bpp) / actual_payload_bpp * 100%`; each
+  fixed dataset must be at most `3%`. Actual coding and per-image finite checks
+  are required for the operational verdict. Source-equivalence is recorded on
+  a separate diagnostic axis and does not block a finite standard-only batch.
+- Before recording a complete standard-only batch, run
+  `python my/validate_eval_v3_result.py <plan> <result.json>`. It requires the
+  complete card label set, full declared datasets, actual+estimate records,
+  exact file coverage, resolved model/run ID, live standard-artifact SHA-256,
+  finite values, CUDA device, per-image macro-average bpp, and a recomputed
+  per-dataset rate gap within the card tolerance. This validator does not
+  replace the separate pointwise source-equivalence evidence.
+- `python my/validate_integration_result.py` remains available when exact
+  source-equivalence is being claimed. It is not required for the default
+  standard-only operational verdict.
 - Every reference must state whether it is a same-protocol run of the official
   implementation, a published paper/README value, or unavailable.  Do not
   compare numbers across incompatible crop, colour, padding, coder, or
   aggregation protocols as an exact reproduction claim.
+- Operational reporting first answers whether the converted standard artifacts
+  load and complete the full card batch. When available, compare aggregate
+  actual bpp, PSNR and MS-SSIM with the pre-integration implementation using
+  the same checkpoint and protocol; use paper/README values only as a
+  protocol-qualified fallback. Tensorwise maximum deltas and byte identity are
+  diagnostics, not standalone reasons to call a standard batch unusable.
 
 ## 2026-07-18 — `tcm-small/mse-l025`
 
@@ -24,15 +45,15 @@ whether a later integration reproduces its intended implementation.
 | Field | Value |
 |---|---|
 | Plan ID | `tcm-small/mse-l025` |
-| Plan | `conf/plan/tcm-small-mse-l025.yaml` |
-| Model config | `conf/model/tcm-small-legacy.yaml` |
+| Plan | `conf/plan/tcm-small.yaml` (`curve.default: mse-l025`) |
+| Model declaration | Inline in `conf/plan/tcm-small.yaml` |
 | Model | `compressai.models.tcm.TCMLegacy` (`N=64`, `M=320`, MSE `lambda=0.025`) |
 | Standard checkpoint | `weights/tcm/small-mse-l025.caext.pth` |
 | Standard checkpoint SHA-256 | `2b459586afc909acbbf8a130480b2819c2e75b7dab554a8955ffb13f11c03055` |
 | Raw official checkpoint SHA-256 | `ac7c2eb755562ae09418cb876cc7149d32b1148b201bb02d406bf4e935b69b40` (`weights/raw/tcm/0.025.pth.tar`) |
 | Official implementation reference | [LIC-TCM commit `6c6d7a364817a4c372bd210dbbcb175f9172caa0`](https://github.com/jmliu206/LIC_TCM/tree/6c6d7a364817a4c372bd210dbbcb175f9172caa0) with the same raw checkpoint |
 | Extend implementation revision | `f2cd8a9` |
-| Evaluation | `python -m my.eval_standard conf/plan/tcm-small-mse-l025.yaml --dataset <dataset> --mode actual --device cuda` |
+| Evaluation | `python -m my.eval_standard conf/plan/tcm-small.yaml --dataset <dataset> --mode actual --device cuda` |
 | Protocol | RGB inputs; right/bottom zero padding to a multiple of 128 and at least 256 px; crop back before quality metrics; per-image macro average |
 
 The reference below is a local, same-dataset, same-checkpoint run of the
@@ -61,6 +82,43 @@ actual payload bpp is `0.65344238` (`+0.00275983`).  That is the expected
 continuous-likelihood versus integer-CDF/ANS distinction and is separate from
 the official-source delta above.
 
+## 2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`
+
+All six TCM Small release points and the independent TCM Large release point
+were prepared as standard artifacts, fresh strict-loaded, compared against
+LIC-TCM commit `6c6d7a364817a4c372bd210dbbcb175f9172caa0` on all 24 Kodak
+images, and evaluated on CUDA with the standard-only batch card. For every
+point, author and Extend forward reconstruction, likelihood tensors, and
+actual decoded reconstruction had maximum absolute delta `0.0`. Extend keeps
+native per-group streams, so byte identity is not expected; the mean Kodak
+payload overhead was 23.33–24.83 bytes/image for Small and 25.33 bytes/image
+for Large.
+
+| Point | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| Small l0.0025 | `9a3602a7…3f0d` | `f83c1ad5…da3a` |
+| Small l0.0035 | `2bdb3abf…220d` | `0b7053cb…dd07` |
+| Small l0.0067 | `3aa66883…2807` | `cc428e0c…fb50` |
+| Small l0.013 | `5256ab3c…e8dc` | `f4377a04…d96` |
+| Small l0.025 | `ac7c2eb7…b40` | `2b459586…055` |
+| Small l0.05 | `0ddd432a…248b` | `42722007…443` |
+| Large l0.05 | `7405d025…a894` | `48da0bf9…686` |
+
+| Point | Dataset | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|
+| Small l0.0025 | Kodak / CLIC / Tecnick | 0.162238 / 0.118819 / 0.128021 | 0.161105 / 0.118264 / 0.127448 | 0.699% / 0.467% / 0.448% | 30.0419 / 31.9007 / 32.0704 | 0.943301 / 0.955967 / 0.962625 |
+| Small l0.0035 | Kodak / CLIC / Tecnick | 0.204956 / 0.148537 / 0.155356 | 0.203485 / 0.147755 / 0.154602 | 0.718% / 0.526% / 0.485% | 30.8568 / 32.6531 / 32.8240 | 0.953349 / 0.962905 / 0.967953 |
+| Small l0.0067 | Kodak / CLIC / Tecnick | 0.312534 / 0.222901 / 0.222185 | 0.310759 / 0.221928 / 0.221312 | 0.568% / 0.436% / 0.393% | 32.5334 / 34.1177 / 34.2749 | 0.968767 / 0.973367 / 0.976099 |
+| Small l0.013 | Kodak / CLIC / Tecnick | 0.455855 / 0.320366 / 0.309942 | 0.453820 / 0.319391 / 0.309119 | 0.446% / 0.304% / 0.265% | 34.1344 / 35.4703 / 35.5981 | 0.979258 / 0.980532 / 0.982006 |
+| Small l0.025 | Kodak / CLIC / Tecnick | 0.653442 / 0.463093 / 0.438710 | 0.650683 / 0.461472 / 0.437347 | 0.422% / 0.350% / 0.311% | 36.0556 / 37.0612 / 37.1225 | 0.986045 / 0.985778 / 0.986548 |
+| Small l0.05 | Kodak / CLIC / Tecnick | 0.899811 / 0.656162 / 0.613649 | 0.896477 / 0.654062 / 0.611975 | 0.370% / 0.320% / 0.273% | 37.9774 / 38.6857 / 38.6707 | 0.990714 / 0.989934 / 0.990094 |
+| Large l0.05 | Kodak / CLIC / Tecnick | 0.872504 / 0.637450 / 0.592564 | 0.869092 / 0.635332 / 0.590680 | 0.391% / 0.332% / 0.318% | 38.0440 / 38.7518 / 38.7390 | 0.990780 / 0.989971 / 0.990073 |
+
+Verdict: TCM Small MSE is a fully integrated six-point curve; TCM Large
+l0.05 is independently integrated. Both are accepted with the documented
+native group-stream boundary. TCM Base remains architecture-only because no
+official N=96 checkpoint is available.
+
 ## 2026-07-18 — `stf/mse-l013`
 
 ### Identity and provenance
@@ -68,15 +126,15 @@ the official-source delta above.
 | Field | Value |
 |---|---|
 | Plan ID | `stf/mse-l013` |
-| Plan | `conf/plan/stf-mse-l013.yaml` |
-| Model config | `conf/model/stf-legacy.yaml` |
+| Plan | `conf/plan/stf-mse.yaml` |
+| Model declaration | Inline in `conf/plan/stf-mse.yaml` |
 | Model | `compressai.models.stf.STFLegacy` (MSE `lambda=0.013`) |
 | Standard checkpoint | `weights/stf/mse-l013.caext.pth` |
 | Standard checkpoint SHA-256 | `43044b5620d97938265962effa17b4d0b0c99e3b784495cef25b41d9175cfd8c` |
 | Raw official checkpoint SHA-256 | `d4a70f32bbc4faa2c7b594e8a5168a357fdb4b3c1444b55bb9c6f0a87bac3fe9` (`weights/raw/stf/stf_013_best.pth.tar`) |
 | Official implementation reference | [Googolxx/STF commit `bbcfe3a48f195eda1e3af4a103ae4d00b5b84331`](https://github.com/Googolxx/STF/tree/bbcfe3a48f195eda1e3af4a103ae4d00b5b84331), Apache-2.0, with the same raw checkpoint |
 | Reference type | Official-source rerun |
-| Evaluation | `python -m my.eval_standard conf/plan/stf-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Evaluation | `python my/eval_v3.py conf/plan/stf-mse.yaml --labels mse-l013 --datasets <dataset> --mode both` |
 | Protocol | RGB inputs; symmetric zero padding to a multiple of 64 and at least 256 px; crop back before quality metrics; payload divided by original pixels; per-image macro average |
 
 The source-equivalence gate used the complete 24-image Kodak set with the same
@@ -90,11 +148,11 @@ reconstructions had maximum absolute delta `0.0` over the set.
 
 ### Fixed actual-coding benchmark
 
-| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
-|---|---:|---:|---:|---:|
-| Kodak | 24 | 0.45990668 | 33.98778132 | 0.97857915 |
-| CLIC20-pro-val | 41 | 0.33063864 | 35.28104733 | 0.98003408 |
-| Tecnick | 100 | 0.31992844 | 35.39244853 | 0.98155918 |
+| Dataset | Images | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.45990668 | 0.45637768 | 0.767330% | 33.98778132 | 0.97857915 |
+| CLIC20-pro-val | 41 | 0.33063864 | 0.32839039 | 0.679970% | 35.28104733 | 0.98003408 |
+| Tecnick | 100 | 0.31992844 | 0.31793163 | 0.624143% | 35.39244853 | 0.98155918 |
 
 ### Verdict and boundary
 
@@ -114,22 +172,70 @@ semantics and accepted for actual coding, but it does not claim byte-identical
 source bitstreams. Integer-CDF implied rate and final file/container bpp are
 unavailable in the current evaluator and are not inferred from payload bpp.
 
+### 2026-07-19 full MSE curve completion
+
+The remaining five labels were run together after their own full-Kodak CUDA
+author-source gates. The author checkout at
+`bbcfe3a48f195eda1e3af4a103ae4d00b5b84331` was clean; existing standard
+artifacts were metadata-validated and fresh strict-loaded. Every point had
+`0.0` maximum delta for forward, likelihood, and actual reconstruction over 24
+finite images.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Standard-author bytes/image (mean; range) |
+|---|---|---|---:|
+| mse-l0018 | `a21e000c855892a07829ec065cc9e46610bd3a9948fd54935f3d63bb5e40f12b` | `a070ab0cb49c2d44a9caf4318d4cf77047210cf727c19d92d83baad0f9c77ecb` | 67.3333; 60–72 |
+| mse-l0035 | `aa41d3b18db966c811d4f700de09ea359b84308f1eb346f32001df1cede80d25` | `921c80286dfb9f67c865155bdd9a3040f1e895885b6076181976f5f3c5b3e33e` | 68.6667; 64–80 |
+| mse-l0067 | `31417ab73d95188e2cb1c98b6ee680fc83dffe87cc993eebed91e59b4a9b89d2` | `808d38a9b836f460ff53f909cea40c86461a805c09d9c4627d5eda7532261a1c` | 67.6667; 56–76 |
+| mse-l025 | `332c4ce421ce9778a8da3afd364496a2db13396d8ab10a5f95c72073b6ac199a` | `1c7f64d8ab1ce4983417ae6698d2c884bf69fda3c5fa3c7bb1862cea7b5b0ffc` | 66.1667; 60–72 |
+| mse-l0483 | `34972da47d7a8a1526a60026c013b142282178a14462798379127c7eb3d66a85` | `5d06c749b99db58873327c8920c60df7da052c0edca728cb1f7e3d145ae720c3` | 65.3333; 52–76 |
+
+| Label | Dataset | Images | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| l0018 | Kodak | 24 | 0.11675686 | 0.11518844 | 1.343328% | 28.89489029 | 0.92737627 |
+| l0018 | CLIC20-pro-val | 41 | 0.09232734 | 0.09243529 | 0.116915% | 30.78387083 | 0.94437656 |
+| l0018 | Tecnick | 100 | 0.10486689 | 0.10556556 | 0.666244% | 30.94571087 | 0.95361576 |
+| l0035 | Kodak | 24 | 0.18595717 | 0.18420363 | 0.942979% | 30.38550101 | 0.95035291 |
+| l0035 | CLIC20-pro-val | 41 | 0.14139665 | 0.14164558 | 0.176046% | 32.19169126 | 0.96034351 |
+| l0035 | Tecnick | 100 | 0.15086533 | 0.15149126 | 0.414890% | 32.38839900 | 0.96591165 |
+| l0067 | Kodak | 24 | 0.30161879 | 0.29899854 | 0.868728% | 32.13383441 | 0.96757047 |
+| l0067 | CLIC20-pro-val | 41 | 0.22485694 | 0.22492729 | 0.031286% | 33.69993914 | 0.97187955 |
+| l0067 | Tecnick | 100 | 0.22168800 | 0.22145920 | 0.103210% | 33.85249465 | 0.97486195 |
+| l025 | Kodak | 24 | 0.64434814 | 0.64056339 | 0.587378% | 35.80763359 | 0.98545994 |
+| l025 | CLIC20-pro-val | 41 | 0.46324837 | 0.46112842 | 0.457628% | 36.78242589 | 0.98516350 |
+| l025 | Tecnick | 100 | 0.44362489 | 0.44312971 | 0.111621% | 36.84473150 | 0.98599496 |
+| l0483 | Kodak | 24 | 0.90434435 | 0.90016097 | 0.462587% | 37.70897557 | 0.99017060 |
+| l0483 | CLIC20-pro-val | 41 | 0.66255661 | 0.66018066 | 0.358603% | 38.39175492 | 0.98939035 |
+| l0483 | Tecnick | 100 | 0.62243511 | 0.62126525 | 0.187949% | 38.36598912 | 0.98963671 |
+
+All actual and estimate modes contain complete finite 24/41/100 records and
+all dataset-level gaps pass 3%. Together with the independently rechecked
+l0.013 point above, the six-point STF MSE card is now **fully integrated**;
+no label inherits another label's verdict.
+
 ## 2026-07-18 — `dcae/mse-l013`
+
+> Historical protocol record only. This run explicitly disabled cuDNN to
+> match the author's evaluation entry point. Point-level backend switches have
+> since been removed from the unified CUDA protocol, so this section does not
+> establish a current `integrated` verdict. All six DCAE MSE points, including
+> `mse-l013`, require a new author-source gate under the current unified
+> CUDA/cuDNN
+> protocol before any point can be marked integrated.
 
 ### Identity and provenance
 
 | Field | Value |
 |---|---|
 | Plan ID | `dcae/mse-l013` |
-| Plan | `conf/plan/dcae-mse-l013.yaml` |
-| Model config | `conf/model/dcae-legacy.yaml` |
+| Plan | `conf/plan/dcae-mse.yaml` |
+| Model declaration | Inline in `conf/plan/dcae-mse.yaml` |
 | Model | `compressai.models.dcae.DCAELegacy` (`N=192`, `M=320`, 5 slices, MSE `lambda=0.013`) |
 | Standard checkpoint | `weights/dcae/mse-l013.caext.pth` |
 | Standard checkpoint SHA-256 | `ba23e0944fca51d09d9f0b6f9a736fbdbef3a82a1268e80a1b506de9e2a7c3a0` |
 | Raw official checkpoint SHA-256 | `aec3992a15648195e44d5b6bc3d971a19b272335086878cf1b7c6de5b411a4c1` (`weights/raw/dcae/0.013checkpoint_best.pth.tar`, downloaded 2026-07-18) |
 | Official implementation reference | [CVL-UESTC/DCAE commit `e2525a00467cbc326045674c7e5e0f1d9964604b`](https://github.com/CVL-UESTC/DCAE/tree/e2525a00467cbc326045674c7e5e0f1d9964604b), MIT, with the same raw checkpoint |
 | Reference type | Official-source rerun |
-| Evaluation | `python -m my.eval_standard conf/plan/dcae-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Evaluation | `python my/eval_v3.py conf/plan/dcae-mse.yaml --labels mse-l013 --datasets <dataset> --mode both` |
 | Protocol | RGB inputs; symmetric zero padding to a multiple of 128 and at least 256 px; cuDNN disabled as required by the official evaluation entry points; crop back before quality metrics; payload divided by original pixels; per-image macro average |
 
 The source-equivalence gate used the complete 24-image Kodak set with the same
@@ -155,7 +261,10 @@ and are not benchmark results.
 
 ### Verdict and boundary
 
-Status: **integrated, accepted with a coder boundary**. `DCAELegacy` leaves the
+Historical status: **accepted with a coder boundary under the retired
+cuDNN-off protocol**. Current status: **rejected under the unified CUDA
+protocol; not integrated**.
+`DCAELegacy` leaves the
 default `DCAE` class unchanged and preserves the released implementation's
 W-MSA arithmetic and `[scales, means]` entropy-context channel order. The
 legacy converter correspondingly retains the upstream first-layer weight
@@ -171,6 +280,50 @@ point therefore does not claim byte-identical source bitstreams. Integer-CDF
 implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
+### Current unified CUDA source-gate results
+
+The author checkout was locked at commit
+`e2525a00467cbc326045674c7e5e0f1d9964604b` with no source modifications.
+All six MSE labels were independently metadata-validated and fresh
+strict-loaded, then completed all 24 Kodak images with finite tensors.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Forward max abs | Likelihood max abs | Actual max abs | Extend minus author bytes/image |
+|---|---|---|---:|---:|---:|---:|
+| l0.0018 | `373a7483f0fc2b8b8923e84756bf15f3bf5f8757f55c749004605b8f7a6910f8` | `0900e6f18d076b29a95c0c81378c8670c63b7306880f4f10d9c24a1263a4acaa` | 0.19670463 | 0.97990596 | 1.0 | 24.8333 |
+| l0.0035 | `e18178596cf83124158045a8f0c114cede9a02202fc7489929fddefd2b396966` | `b277fc642899d54d1884b90cefcabb9823b44e8bbc5ace4659a6e61f4f0eef77` | 0.12886977 | 0.99630511 | 1.0 | 24.8333 |
+| l0.0067 | `9c8896b7f86286dbf5492fa7335b706657672817a7949b05263f681164177584` | `30a1acdd2169fb8b1ba36bb0861301b789136e96ee829059cae420fecd23f3f4` | 0.12428838 | 0.99101156 | 1.0 | 24.5000 |
+| l0.013 | `aec3992a15648195e44d5b6bc3d971a19b272335086878cf1b7c6de5b411a4c1` | `ba23e0944fca51d09d9f0b6f9a736fbdbef3a82a1268e80a1b506de9e2a7c3a0` | 0.08568352 | 0.99978977 | 1.0 | 24.3333 |
+| l0.025 | `fea42668bc91d5e319fbd73d257cca5a1b5b01d3a6854978d36fa43dbe2ebfa9` | `baae3c8c48a67a7515b16412ce5db87497b826e65c39828f3734ec7870696e38` | 0.07788429 | 0.98902589 | 1.0 | 22.8333 |
+| l0.05 | `e9a19cde948bd366562a066a8f187ab9bfaf13339588a5754e4689f4ec31614f` | `7b3f5629a19e6e0b85d985c97458bd0e2fce4154ef8384268ff90e0ab72449a2` | 0.06932634 | 0.99778754 | 1.0 | 23.6667 |
+
+The byte overhead is the expected one-author-stream versus five-Extend-stream
+coder boundary. It cannot explain the large reconstruction and likelihood
+deltas. Consequently every MSE point is rejected, none enters the current
+post-source three-dataset batch, `integrated_points` is empty, and the card has
+no remaining MSE labels. The MS-SSIM curve remains a separate card and inherits
+none of these verdicts.
+
+## 2026-07-19 — `dcae` MS-SSIM full-curve source rejection
+
+The separate MS-SSIM card used the same locked, unchanged author checkout and
+ran all six objective-specific checkpoints independently. Every point was
+metadata-validated, fresh strict-loaded, and completed all 24 finite Kodak
+comparisons.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Forward max abs | Likelihood max abs | Actual max abs | Extend minus author bytes/image |
+|---|---|---|---:|---:|---:|---:|
+| l2.4 | `28ba49f6d3a2122ac8f105a37d46731fa1cd07af4303575572b132bcf4d813c7` | `75399378c50ff5e161c11593a5f376dc85e15e33fe7a49fadfd2d41a68b813f1` | 0.17864341 | 0.99278522 | 1.0 | 24.0000 |
+| l4.58 | `6a5acfbbbf9e2acd3457a37afe8ba90d45864e42a6242a763cf6c0b294e05e8c` | `cff464209e45b38cb87887eb9bf0c77e312871c4b51e92907559e3ee66812be3` | 0.14352131 | 0.83918089 | 1.0 | 24.0000 |
+| l8.73 | `ce47ba2de590f8f703196adecf5c6e0bdc6f03f3482485bfba7b3056c7daeb51` | `7fa70221d19df108e89a46280854c094cb448e2325a682036c2e7580cd3dfe58` | 0.16705912 | 0.95893061 | 1.0 | 23.8333 |
+| l16.64 | `65b30f798061521f350f237d2ea4bb766c5eb146b4b8479972533fb56e8b46a8` | `d4a409a4516978f7f3cb82e09343f325e689106cd0242e869a8490c8ddfc40b7` | 0.24601227 | 0.99645787 | 1.0 | 25.3333 |
+| l31.73 | `185877e8c14fdafffb50850746f5a120a4b9f562197a120f9a358662fcd8d4a5` | `9ddc893d61502776a093a5f114a2568939b1fa64acbdb3a5adf3162ec9637431` | 0.21252978 | 0.97793305 | 1.0 | 24.3333 |
+| l60.5 | `f809d240472046e12d9e18610397187a1913590bf835e54b2cfc1a4317dcebe8` | `56ff045661b05afb88f88e2a3f25b76b3bd605cf6675df698a6d4bc8633fd468` | 0.17076576 | 0.98560458 | 1.0 | 25.0000 |
+
+The expected one-stream versus five-group-stream overhead remains only a coder
+boundary; it does not explain these semantic deltas. All six MS-SSIM points
+are therefore rejected under the current protocol, none proceeds to the
+post-source three-dataset batch, and the MSE card contributes no verdict.
+
 ## 2026-07-18 — `mlicpp/mse-l025-updated`
 
 ### Identity and provenance
@@ -179,7 +332,7 @@ inferred from payload bpp.
 |---|---|
 | Plan ID | `mlicpp/mse-l025-updated` |
 | Plan | `conf/plan/mlicpp-mse-l025.yaml` |
-| Model config | `conf/model/mlicpp-legacy.yaml` |
+| Model declaration | Inline in `conf/plan/mlicpp-mse-l025.yaml` |
 | Model | `compressai.models.mlic.MLICPlusPlusLegacy` (`N=192`, `M=320`, 10 slices, MSE `lambda=0.025`) |
 | Standard checkpoint | `weights/mlicpp/mse-l025-updated.caext.pth` |
 | Standard checkpoint SHA-256 | `6eeca1dcd89b7a5ad643dd477806a9a624a88585a4c6b49d2e3fc9e50f6cf423` |
@@ -227,22 +380,22 @@ work point therefore does not claim byte-identical source bitstreams. Integer-
 CDF implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
-## 2026-07-18 — `cca/beta-03`
+## 2026-07-18 — `cca/beta-03` (historical cuDNN-off protocol)
 
 ### Identity and provenance
 
 | Field | Value |
 |---|---|
 | Plan ID | `cca/beta-03` |
-| Plan | `conf/plan/cca-beta-03.yaml` |
-| Model config | `conf/model/cca-legacy.yaml` |
+| Plan | `conf/plan/cca-mse.yaml` |
+| Model declaration | Inline in `conf/plan/cca-mse.yaml` |
 | Model | `compressai.models.cca.CCAModelLegacy` (`M=320`, `N=192`, slice sizes `8/28/56/92/136`, code `beta=0.3`, paper `lambda=0.3`) |
 | Standard checkpoint | `weights/cca/beta-03.caext.pth` |
 | Standard checkpoint SHA-256 | `ea906c1228135fafb8a64676f2b1758c2b8172cec33c5b0a304db2d03a8c8a85` |
 | Raw official checkpoint SHA-256 | `50ea70e77d9db871c8330c733d4306579fbf7e0079613b726f3adbc245a63313` (`weights/raw/cca/checkpoint_lambda_0.3.pth.tar`, downloaded 2026-07-18) |
 | Official implementation reference | [LabShuHangGU/CCA commit `c7088d297dda5189d0ccc7f911fb60235dfd9cbc`](https://github.com/LabShuHangGU/CCA/tree/c7088d297dda5189d0ccc7f911fb60235dfd9cbc), MIT, with the same author-linked checkpoint |
 | Reference type | Official-source rerun |
-| Evaluation | `python -m my.eval_standard conf/plan/cca-beta-03.yaml --dataset <dataset> --mode actual --device cuda` |
+| Evaluation | Historical evaluator with the now-removed cuDNN-off condition |
 | Protocol | RGB inputs; symmetric zero padding to a multiple of 128; cuDNN disabled as in the official evaluator; crop back before quality metrics; payload divided by original pixels; per-image macro average |
 
 The source-equivalence gate used the complete 24-image Kodak set. Estimated
@@ -282,6 +435,24 @@ point therefore does not claim byte-identical source bitstreams. Integer-CDF
 implied rate and final file/container bpp remain unavailable and are not
 inferred from payload bpp.
 
+### Current uniform CUDA protocol verdict
+
+The model-card-level cuDNN-off condition was removed by user decision. Under
+the current uniform CUDA/cuDNN protocol, all four prepared points fail the
+complete Kodak author-source gate and therefore do not proceed to a new
+three-dataset formal benchmark:
+
+| Point | Standard SHA-256 | Forward max abs | Likelihood max abs | Actual reconstruction max abs | Current status |
+|---|---|---:|---:|---:|---|
+| beta=0.3 | `ea906c12…a85` | 0.07743162 | 0.99999088 | 1.0 | rejected |
+| beta=0.85 | `86c2fb75…877` | 0.07540989 | 0.99903578 | 1.0 | rejected |
+| beta=1.8 | `75c7074b…6a7` | 0.09504268 | 0.99805140 | 1.0 | rejected |
+| beta=3.5 | `b22bce6a…2cfa` | 0.11165816 | 0.99723268 | 1.0 | rejected |
+
+The earlier beta=0.3 numbers remain historical evidence for the explicitly
+different backend protocol; they are not the current card's integrated
+verdict, and no point-level backend switch is restored.
+
 ## 2026-07-18 — `hpcm-base/mse-l013`
 
 ### Identity and provenance
@@ -290,7 +461,7 @@ inferred from payload bpp.
 |---|---|
 | Plan ID | `hpcm-base/mse-l013` |
 | Plan | `conf/plan/hpcm-base-mse-l013.yaml` |
-| Model config | `conf/model/hpcm-base.yaml` |
+| Model declaration | Inline in `conf/plan/hpcm-base-mse-l013.yaml` |
 | Model | `compressai.models.hpcm.HPCMBase` (`M=320`, `N=256`, MSE `lambda=0.013`) |
 | Standard checkpoint | `weights/hpcm/base-mse-l013.caext.pth` |
 | Standard checkpoint SHA-256 | `bb56da15b88fdbce0ee8dbd5d30af52335c8b5947ab426fba5c29bbdcfb4eb87` |
@@ -340,6 +511,813 @@ MIT source is isolated under `_hpcm_legacy`; the temporary official clone,
 compiled probe extensions, raw/standard weights, and oracle artifacts are not
 runtime or Git dependencies. Integer-CDF implied rate and final file/container
 bpp remain unavailable and are not inferred from payload bpp.
+
+## 2026-07-18 — `bmshj2018-hyperprior/q1`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `bmshj2018-hyperprior/q1` |
+| Plan | `conf/plan/bmshj2018-hyperprior.yaml` |
+| Model declaration | Inline in the plan; `compressai.models.google.ScaleHyperprior` (`N=128`, `M=192`) |
+| Standard checkpoint | `weights/bmshj2018-hyperprior/mse-q1.caext.pth` |
+| Standard checkpoint SHA-256 | `41b178d4ebf4801934ac024608c4cf433c73b890a07d585cbe08760ff3b67112` |
+| Raw official checkpoint SHA-256 | `7eb97409f2dcdd46afdd3cab13d288b76aa787dc74cfc4794988aa7504bb71fe` (`bmshj2018-hyperprior-1-7eb97409.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | CompressAI model zoo revision `1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`, BSD-3-Clause, using the official S3 checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/bmshj2018-hyperprior.yaml --dataset <dataset> --mode actual --device cuda` |
+| Protocol | RGB; symmetric zero padding to a multiple of 64; crop before metrics; actual payload divided by original pixels; 8-bit round before PSNR/MS-SSIM; per-image macro average |
+
+The source-equivalence gate used all 24 Kodak images with the same raw
+checkpoint, official `load_pretrained` key conversion, CUDA device, input,
+padding, crop, and CDF refresh. State-dict tensors, forward reconstruction,
+`y/z` likelihoods, and actual decoded reconstruction all had maximum absolute
+delta `0.0`. Both `y` and `z` streams and their shape fields were byte-identical
+for every image.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.13130358 | 27.57794225 | 0.91728697 | 0.13130358 | 27.57794225 | 0.91728697 | +0.00000000 | +0.00000000 | +0.00000000 |
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM |
+|---|---:|---:|---:|---:|
+| Kodak | 24 | 0.13130358 | 27.57794225 | 0.91728697 |
+| CLIC20-pro-val | 41 | 0.10714378 | 29.44113665 | 0.93604993 |
+| Tecnick | 100 | 0.12132178 | 29.40559062 | 0.94495739 |
+
+### Verdict and boundary
+
+Status: **integrated and source-equivalent** for MSE quality 1. Runtime uses
+only the strict-loaded standard artifact; the raw checkpoint and converter are
+prepare-time dependencies. Re-loading an existing standard artifact validates
+metadata and strict-loads without rerunning preparation.
+
+This single MSE card covers q1-q8. Its base model is `N=128/M=192`; q6-q8 use
+explicit per-label `multi_run.model` overrides to `N=192/M=320`. The q6 raw
+checkpoint strict-loaded into the resolved override model, confirming the
+configuration boundary, but this structural check is not a reproduction
+verdict. Only q1 is integrated; q2-q8 retain pointwise-required status.
+Integer-CDF implied rate and final file/container bpp remain unavailable and
+are not inferred from payload bpp.
+
+## 2026-07-18 — `mbt2018/q1`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `mbt2018/q1` |
+| Plan | `conf/plan/mbt2018.yaml` |
+| Model declaration | Inline in the plan; `compressai.models.google.JointAutoregressiveHierarchicalPriors` (`N=192`, `M=192`) |
+| Standard checkpoint | `weights/mbt2018/mse-q1.caext.pth` |
+| Standard checkpoint SHA-256 | `dc2098ed197f9e051996451f34486157fd773b67aea44fe0b2f0ad4f44e28ad3` |
+| Raw official checkpoint SHA-256 | `3f36cd7707f1367140dd9945797451c9b189e8c1a6a4aa04a8989e21425d08b0` (`mbt2018-1-3f36cd77.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | CompressAI model zoo revision `1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`, BSD-3-Clause, using the official S3 checkpoint |
+| Reference type | Current CUDA `official-model-zoo` source gate rejected; historical CPU source-exact retained |
+| Evaluation | Current standard benchmark: `python my/eval_v3.py conf/plan/mbt2018.yaml --labels q1 ... --mode both` on CUDA |
+| Protocol | Current: CUDA network tensors with CompressAI internal CPU entropy coding; RGB; symmetric padding to 64; crop before metrics; original-pixel payload denominator; 8-bit metric rounding; macro average |
+
+The historical source-equivalence gate used all 24 Kodak images on CPU with the same
+raw checkpoint, official `load_pretrained` key conversion, inputs, padding,
+crop, and refreshed CDFs. State-dict tensors, forward reconstructions, `y/z`
+likelihoods, and actual decoded reconstructions all had maximum absolute delta
+`0.0`; both entropy streams and shape fields were byte-identical for every
+image. All compared tensors and metrics were explicitly checked for finite
+values.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.11053467 | 28.08453983 | 0.92061484 | 0.11053467 | 28.08453983 | 0.92061484 | +0.00000000 | +0.00000000 | +0.00000000 |
+
+### Historical CPU actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM | Encode (s/image) | Decode (s/image) |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.11053467 | 28.08453983 | 0.92061484 | 2.54795460 | 8.16354569 |
+| CLIC20-pro-val | 41 | 0.08275775 | 30.04273205 | 0.93845143 | 18.90728721 | 49.19895683 |
+| Tecnick | 100 | 0.09480422 | 29.99327349 | 0.94763333 | 13.81748016 | 32.50008558 |
+
+### Verdict and boundary
+
+Status under the current protocol: **rejected; CUDA source gate non-finite**.
+The CPU source-exact result above is retained as historical evidence only.
+Runtime uses only the strict-loaded standard artifact; raw provenance and
+conversion remain under `prepare`. If that artifact exists, loading validates
+its metadata and strict-loads it without rerunning preparation.
+
+This single MSE card covers q1-q8. Its base model is `N=192/M=192`; q5-q8 use
+per-label `multi_run.model` overrides to `M=320`, so the architecture change
+does not require a second card. The current integrated set is empty; every
+point remains pointwise and inherits no verdict.
+
+The formal current CUDA `official-model-zoo` source gate again failed because
+the official raw-source model produced a non-finite actual reconstruction at
+`kodim09.png`. The finite check ran before delta aggregation, so this run has
+no accepted reconstruction, stream, or shape verdict. A dependency-closure
+diff separately confirmed the MBT implementation is code-identical to locked
+revision `1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`.
+
+A current CUDA standard-only q1 diagnostic batch is finite over all three
+datasets and passes the rate gate: Kodak
+`0.11053128 / 0.11021926 / 0.282288%`, CLIC20-pro-val
+`0.08276644 / 0.08219866 / 0.686012%`, and Tecnick
+`0.09477556 / 0.09404410 / 0.771780%` for actual bpp / estimated bpp / gap.
+These results cannot waive the failed source gate. Integer-CDF implied rate
+and final file/container bpp remain unavailable.
+
+## 2026-07-19 — `mbt2018/q2` rejected rate gate
+
+| Field | Value |
+|---|---|
+| Plan | `conf/plan/mbt2018.yaml`, label `q2`, `N=192`, `M=192` |
+| Standard checkpoint SHA-256 | `7d0508001158d685a872f1f1c5cba6162244e9e0f9cbf83e8544d97fce333174` |
+| Raw checkpoint SHA-256 | `43b70cddea10ee308fdcfae7d7c29376d866ceb97fd4ed90cff3743c2d3002b2` |
+| Reference | Source gate not promoted after the independent hard rate-gate rejection |
+
+The standard-only CUDA batch completed actual coding and likelihood estimation
+for every image in all three datasets. All records are finite and record counts
+match the dataset sizes. Kodak was independently run twice and produced the
+same aggregate values both times.
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Verdict |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Kodak | 24 | 0.18705241 | 0.19505002 | **4.275600%** | 29.64157345 | 0.94310698 | rejected |
+| CLIC20-pro-val | 41 | 0.13514923 | 0.13895793 | 2.818148% | 31.47703586 | 0.95476147 | passed |
+| Tecnick | 100 | 0.14577578 | 0.14886160 | 2.116829% | 31.53987876 | 0.96098202 | passed |
+
+Status: **rejected under the current 3% rate-consistency protocol**. No source
+result can waive the Kodak failure, and q1 or q3-q8 do not inherit this
+verdict.
+
+## 2026-07-19 — `mbt2018/q3-q8` rejected source gates
+
+Each point below was independently metadata-validated and fresh strict-loaded
+from its standard artifact, then compared on CUDA against the official
+CompressAI model-zoo source model. An independent dependency-closure diff
+confirmed that the local MBT implementation matches locked revision
+`1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`.
+
+| Label | Model override | Raw SHA-256 | Standard SHA-256 | First failing evidence | Verdict |
+|---|---|---|---|---|---|
+| q3 | `N=192, M=192` | `22901978ef5dca33908d7d65006c3dcaa8b268ebe11ce6414118d82f3755983a` | `9258237f4551bb5693e0082753cc0eff99afd2422abb4ca09f3d7f3c2987dd57` | official source actual `x_hat` non-finite at `kodim09.png` | rejected |
+| q4 | `N=192, M=192` | `456e2af96301ba33e6014d80396c3c7d621f217b958cf3e9d8c879800d94f84b` | `d333f3a5a8d96c59b6d4825ef2e4aad87a10ecef84efd93c38b3770fc7e5096b` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q5 | `N=192, M=320` | `b4a046dd6cc1c0e77ffab33aebfbc2ca1a644e905a5b9efc574a588fac92d66c` | `8d21e99205b1a89f8e3f70adbea8613796c400e9aeac05db6a7fb187136f6c0f` | standard actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q6 | `N=192, M=320` | `7052e5ea23d4bd40eb9af70cb79cfdabdb1620b99b14709071c42bd47ddcf6a0` | `02df98f10659211d5e1d52a870ba89b4fb62bb76012bfa8184e95a203f1c6fc4` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q7 | `N=192, M=320` | `8ba2bf822a6366a1f8b0ac5948849bdf261e22461741fed8cc8d7f6f146ee6fa` | `4e3dbfd1755474fbeb38086323db7efd121a566ec8b23c3e7fb0225e463094b5` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q8 | `N=192, M=320` | `dd0097aa7c259b81877e05ca8fffe3bcbd9022c62bc65ae13f5d6aa06068f5c9` | `37a7f6643715062441736e809a8c999f915cae6fa419e8aaf7fecc144e0bb333` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+
+Finite-value validation runs before equivalence acceptance, so none of these
+points has a complete 24-image source gate. They therefore do not enter the
+post-source three-dataset batch, and no point inherits another label's
+verdict. Detailed evidence is kept in the corresponding Wiki records.
+
+The MSE card is now closed under the current protocol: all eight labels have
+independent verdicts, `integrated_points` is empty, and `remaining_points` is
+empty. The separately defined MS-SSIM card is unaffected.
+
+## 2026-07-19 — `mbt2018` MS-SSIM q1-q8 source rejection
+
+The objective-specific MS-SSIM card independently metadata-validated and fresh
+strict-loaded its standard artifacts, then compared them on CUDA with the
+official model-zoo models from the same locked implementation revision.
+
+| Label | Raw SHA-256 | Standard SHA-256 | First failing evidence | Verdict |
+|---|---|---|---|---|
+| q1 | `2878436b060522d307f07676074a9deeb62bc1f5e96e6383fbd2f51788cdc13f` | `52ba0621f4111b6eaea6ca0392b84ac3a3f628ed4838257719a612ff421a7998` | standard actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q2 | `c41cb208ae44c4ba794384ecfc4efb70fc547b113d35758386a0f6ba6b6e4a99` | `490e8e34144163bd37590f2b9949cc23173b86310fd422ef409359ab694e8453` | official source actual `x_hat` non-finite at `kodim09.png` | rejected |
+| q3 | `d0dd64e876bcabf756f65f1f5b2990af107a33d94d9f072d7fc3b5a4e894fb71` | `9dc381b5c119b2747990ac3555468cfb6ea497ba3f5cc32c311513e124dfe4f5` | official source actual `x_hat` non-finite at `kodim19.png` | rejected |
+| q4 | `a120e037fccda3cdbd2c751094a65b94d62405593958db686fbeceb02c9299e1` | `578afb984c8ff4b6383213216dcb8202183f4efe3c2fddd0657a515cf6da2e80` | standard actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q5 | `9b30e3b7ef5eb1bb8f325c66e887d033b258f8f247fdc82b4bfa06796560b756` | `2d40edc8196e713605e6018f5637c74a0ed4d79db84cab17cc0ebc931aa9df58` | standard actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q6 | `f8b3626f5dfb08c3fe66aadc189fbfd2144510ee2d35da091df75b4577d720a5` | `5e967e45d548fe733ffc2e6365d5a3be69eeec2b1becff1ec22a4474124dcf0d` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q7 | `16e6ff508a5a17bfd6d9bed5eddd77ebd850ed274d359c6201be2b9e159edc58` | `1f1d42a02b292ea15b7141a139c1953c2cfbe51e6682e20a6b5dc7f8deb560f2` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+| q8 | `0cb49d438732eb8dff738433105a7a15a8b831cd3dbf526eb0fdc127f98da734` | `026cfe9e004c4c32d173d9f1ca1d2d07aac7783c02a29775a488e3913a03bb1f` | official source actual `x_hat` non-finite at `kodim04.png` | rejected |
+
+None of these points has a complete 24-image source gate or enters post-source
+three-dataset evaluation. The MSE curve contributes no verdict. The MS-SSIM
+card is closed with an empty `integrated_points` set and no remaining labels.
+
+## 2026-07-18 — `cheng2020-attn/q1`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `cheng2020-attn/q1` |
+| Plan | `conf/plan/cheng2020-attn.yaml` |
+| Model declaration | Inline in the plan; `compressai.models.waseda.Cheng2020Attention` (`N=128`) |
+| Standard checkpoint | `weights/cheng2020-attn/mse-q1.caext.pth` |
+| Standard checkpoint SHA-256 | `1cc0d4dad18f3ea988eeb078ce26b69290a892a1b231767e183cab47474b0bcb` |
+| Raw official checkpoint SHA-256 | `465f2b649c3fa5c67cf19f337306fc53efc4a91b6ac465e5506278b5fc997955` (`cheng2020_attn-mse-1-465f2b64.pth.tar`, downloaded 2026-07-18) |
+| Official implementation reference | CompressAI model zoo revision `1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`, BSD-3-Clause, using the official S3 checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `uv run python my/eval_v3.py conf/plan/cheng2020-attn.yaml --labels q1 q2 q3 q4 q5 q6 --datasets Kodak CLIC20-pro-val Tecnick --mode both` |
+| Current protocol | CUDA network execution; RGB; symmetric zero padding to a multiple of 64; crop before metrics; actual payload divided by original pixels; 8-bit round before PSNR/MS-SSIM; per-image macro average |
+
+The formal CUDA source-equivalence batch now covers all 24 Kodak images for
+each of q1-q6. Every point has exact state tensors, zero stream/shape
+mismatches, and `0.0` maximum deltas for forward reconstruction, likelihoods,
+and actual decoded reconstruction. The older CPU run is historical only and
+is not used by the current verdict.
+
+| Dataset | Images | Extend payload bpp | Extend PSNR (dB) | Extend MS-SSIM | Official-source payload bpp | Official-source PSNR | Official-source MS-SSIM | Delta bpp | Delta PSNR | Delta MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.11557685 | 28.42670202 | 0.92381739 | 0.11557685 | 28.42670202 | 0.92381739 | +0.00000000 | +0.00000000 | +0.00000000 |
+
+### CUDA actual/estimated-rate benchmark
+
+| Dataset | Images | Actual payload bpp | Estimated bpp | Relative gap | Gate |
+|---|---:|---:|---:|---:|---|
+| Kodak | 24 | 0.11563110 | 0.11416834 | 1.265023% | passed |
+| CLIC20-pro-val | 41 | 0.08740144 | 0.08608716 | 1.503737% | passed |
+| Tecnick | 100 | 0.09742467 | 0.09609217 | 1.367718% | passed |
+
+### Verdict and boundary
+
+Status: **source-equivalent; post-source three-dataset rerun in progress** for
+the q1-q6 MSE curve. The table above is the earlier complete CUDA q1 diagnostic;
+the formal batched post-source result will replace it when all six labels have
+finished. No label is integrated before its own 24/41/100 actual+estimate
+records are complete, finite, and within the 3% macro-average rate gate.
+
+One MSE card covers q1-q6. Its base constructor is `N=128` for q1-q3; q4-q6
+use per-label `multi_run.model` overrides to `N=192`. MS-SSIM remains a
+separate card. No quality point currently has an integrated verdict; no label
+inherits another label's pending or eventual verdict. The plan requires CUDA
+for network tensors while the
+entropy-coder internals may execute on CPU. Integer-CDF implied rate and final
+file/container bpp remain unavailable and are not inferred from payload bpp.
+
+## 2026-07-18 — `bmshj2018-hyperprior/q2`
+
+### Identity and provenance
+
+| Field | Value |
+|---|---|
+| Plan ID | `bmshj2018-hyperprior/q2` |
+| Plan | `conf/plan/bmshj2018-hyperprior.yaml` (`multi_run.q2`) |
+| Model declaration | Inline in the plan; `compressai.models.google.ScaleHyperprior` (`N=128`, `M=192`) |
+| Standard checkpoint | `weights/bmshj2018-hyperprior/mse-q2.caext.pth` |
+| Standard checkpoint SHA-256 | `c5848b143e59e972bc17502bebfafd93c5c0cf5e9fc5d94cce8fd5627bda5ef9` |
+| Raw official checkpoint SHA-256 | `9367723108465d5dc3b5471fd3436a39eef8eca15e9329589afa9b6d272bb98f` (`bmshj2018-hyperprior-2-93677231.pth.tar`) |
+| Official implementation reference | CompressAI model zoo revision `1c9e3eee83a8f4c8162d38b52f78f5b0c40de175`, BSD-3-Clause, official S3 checkpoint |
+| Reference type | Official-source rerun |
+| Evaluation | `python -m my.eval_standard conf/plan/bmshj2018-hyperprior.yaml --run-label q2 --dataset <dataset> --mode <actual|estimate> --device cuda` |
+| Protocol | CUDA; RGB; symmetric zero padding to a multiple of 64; crop before metrics; payload divided by original pixels; 8-bit round before PSNR/MS-SSIM; per-image macro average |
+
+The complete 24-image Kodak source gate used the same raw q2 checkpoint and
+protocol for the official-source and standard-artifact models. State tensors
+matched exactly. Both entropy streams and shape fields were byte-identical for
+all images. The maximum source/standard deltas were `2.38418579e-7` for forward
+and actual reconstructions, `9.29832458e-6` for `y` likelihood, and `0.0` for
+`z` likelihood. A same-model CUDA repeat control produced deltas up to
+`2.38418579e-7` and `6.42538071e-5`, respectively, so the observed numerical
+differences are bounded by CUDA self-repeat noise rather than a conversion or
+model mismatch. All compared tensors and per-image results were finite.
+
+### Fixed actual-coding benchmark
+
+| Dataset | Images | Actual payload bpp | PSNR (dB) | MS-SSIM | Encode (s/image) | Decode (s/image) | Peak memory (bytes) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.20888943 | 29.19162602 | 0.94198549 | 0.04402361 | 0.02990343 | 185832960 |
+| CLIC20-pro-val | 41 | 0.16154588 | 30.97384797 | 0.95339546 | 0.14897607 | 0.14929679 | 988917323 |
+| Tecnick | 100 | 0.17491533 | 31.01433448 | 0.95935646 | 0.08357954 | 0.09592003 | 637552128 |
+
+### Estimated-versus-actual rate consistency
+
+The relative gap is `abs(estimated - actual) / actual * 100%`, computed from
+the complete dataset macro averages. The acceptance tolerance is `3%`.
+
+| Dataset | Estimated likelihood bpp | Actual payload bpp | Relative gap |
+|---|---:|---:|---:|
+| Kodak | 0.20870005 | 0.20888943 | 0.09066316% |
+| CLIC20-pro-val | 0.16136895 | 0.16154588 | 0.10952348% |
+| Tecnick | 0.17471817 | 0.17491533 | 0.11271691% |
+
+### Verdict and boundary
+
+Status: **integrated and source-equivalent** for Scale Hyperprior MSE quality
+2. The standard artifact fresh strict-loads and existing artifacts bypass
+prepare after metadata validation. Source and standard streams are
+byte-identical; tensor comparisons are finite and within measured CUDA
+self-repeat noise. All three actual-coding datasets and their independent
+estimate runs pass the fixed protocol, and every dataset-average rate gap is
+well below `3%`. The tolerance does not replace actual coding or the source
+gate. Only q1 and q2 are integrated; q3-q8 inherit no verdict.
+
+## 2026-07-18 — `bmshj2018-hyperprior/q3` through `q8`
+
+### Batch identity and provenance
+
+All six remaining points were expanded from the single self-contained
+`conf/plan/bmshj2018-hyperprior.yaml` MSE card. The card-native
+`my/eval_v3.py` batch evaluator loaded only standard artifacts, kept the
+network on CUDA, used CompressAI's internal CPU entropy coder, and retained
+the original evaluator's deterministic cuDNN setting. q3-q5 resolve to
+`N=128, M=192`; q6-q8 use their per-label `model` override to
+`N=192, M=320`.
+
+| Point | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| q3 | `6d87be32fcd1b2649edf01b6112acfcbb40a9b17088ed5030d0a310de58c430c` | `5943d52bb492fce072906d6a3059f5095955f854ea60e3fd27e49c8365cf5b86` |
+| q4 | `de1b779c71f3e8ebe761ab61a5cf2365d5f85d65da9bfb2bbc1e129eb233a1a2` | `043bf1c92881d2809a4343666ab20dba624171d86149a54867ec6605babb2719` |
+| q5 | `f8b614e1147c05d4f09cf73eb21d151af5c90747f53648ef78384461d83c395b` | `6218f5399c634b5047e346fb60836c94dfc84ed85a2358ea79c9d2dec0043d04` |
+| q6 | `1ab9c41ea828a64fe41d4571e8b1c2ae2ee53aa0ba369244935208038c43a585` | `20b86365e707fff2c1f693c5af7318567fdca786baad9339ee06f06560bd2aec` |
+| q7 | `3804dcbd32610b7eecf0579e1010e75b2b2981f14fedbd01be7d8e8ab576124a` | `38c3ded1ec41c79be392f392e879f146b650766da67831981225e450ac16a845` |
+| q8 | `a583f0cf0318a34f59abf09c6b5a0ab00835abae07e9b16d69135bc5b72dcf3c` | `7ee4e962a597f01650ff3985f4ac7dcf38b4b0b12f5090c7574823bb1a8f0e1e` |
+
+The one-time source gate independently compared each raw point with its
+standard artifact over all 24 Kodak images. For every q3-q8 point, actual
+stream, coded shape, actual reconstruction, likelihood, and forward
+reconstruction mismatches were all zero; payload bpp, estimated bpp, PSNR,
+and MS-SSIM maximum absolute deltas were all `0.0`. This source-only oracle is
+not part of the standard-only model-card evaluator.
+
+### Fixed actual-coding benchmark
+
+| Point | Dataset | Images | Actual bpp | PSNR (dB) | MS-SSIM | Encode s/image | Decode s/image |
+|---|---|---:|---:|---:|---:|---:|---:|
+| q3 | Kodak | 24 | 0.31985474 | 30.96383032 | 0.96096974 | 0.04836733 | 0.03519082 |
+| q3 | CLIC20-pro-val | 41 | 0.23953227 | 32.56683155 | 0.96622786 | 0.13791378 | 0.15830646 |
+| q3 | Tecnick | 100 | 0.24829511 | 32.60647939 | 0.96994165 | 0.08796265 | 0.10520005 |
+| q4 | Kodak | 24 | 0.47835965 | 32.82694106 | 0.97479196 | 0.02842286 | 0.03362562 |
+| q4 | CLIC20-pro-val | 41 | 0.35116761 | 34.20151349 | 0.97654497 | 0.12930792 | 0.15619615 |
+| q4 | Tecnick | 100 | 0.35034889 | 34.27747616 | 0.97853777 | 0.08605342 | 0.10482216 |
+| q5 | Kodak | 24 | 0.66867744 | 34.50883693 | 0.98347911 | 0.02867160 | 0.03265416 |
+| q5 | CLIC20-pro-val | 41 | 0.49252026 | 35.62203510 | 0.98340306 | 0.13405202 | 0.16283579 |
+| q5 | Tecnick | 100 | 0.48260267 | 35.67299262 | 0.98430095 | 0.08340735 | 0.10460966 |
+| q6 | Kodak | 24 | 0.93879191 | 36.71620677 | 0.98917164 | 0.04254098 | 0.05005716 |
+| q6 | CLIC20-pro-val | 41 | 0.70626037 | 37.46292746 | 0.98824364 | 0.22421008 | 0.26336067 |
+| q6 | Tecnick | 100 | 0.66921311 | 37.37529912 | 0.98842656 | 0.12979604 | 0.16556007 |
+| q7 | Kodak | 24 | 1.25913493 | 38.54136560 | 0.99278014 | 0.04116419 | 0.04963049 |
+| q7 | CLIC20-pro-val | 41 | 0.98286077 | 38.94342911 | 0.99132249 | 0.21356493 | 0.25630413 |
+| q7 | Tecnick | 100 | 0.93039044 | 38.80414541 | 0.99111944 | 0.12783428 | 0.16612536 |
+| q8 | Kodak | 24 | 1.66020033 | 40.49317966 | 0.99541087 | 0.04030180 | 0.05020181 |
+| q8 | CLIC20-pro-val | 41 | 1.33687442 | 40.73843403 | 0.99441500 | 0.21478583 | 0.26464083 |
+| q8 | Tecnick | 100 | 1.27529956 | 40.66362189 | 0.99426106 | 0.12889729 | 0.16999323 |
+
+### Estimated-versus-actual rate consistency
+
+| Point | Kodak estimate / gap | CLIC estimate / gap | Tecnick estimate / gap |
+|---|---|---|---|
+| q3 | 0.31948420 / 0.115847% | 0.23927566 / 0.107129% | 0.24807124 / 0.090161% |
+| q4 | 0.47765188 / 0.147956% | 0.35056082 / 0.172792% | 0.34976838 / 0.165694% |
+| q5 | 0.66715456 / 0.227744% | 0.49146323 / 0.214616% | 0.48162232 / 0.203137% |
+| q6 | 0.93722846 / 0.166538% | 0.70490047 / 0.192549% | 0.66788071 / 0.199100% |
+| q7 | 1.25658015 / 0.202899% | 0.98077940 / 0.211766% | 0.92873145 / 0.178312% |
+| q8 | 1.65632773 / 0.233261% | 1.33377309 / 0.231983% | 1.27271982 / 0.202285% |
+
+### Verdict and boundary
+
+Status: **integrated and source-equivalent** independently for q3, q4, q5,
+q6, q7, and q8. Every point has its own raw and standard hashes, complete
+Kodak source gate, three-dataset actual coding, and dataset-average
+estimated/actual gap below `3%`. Together with the earlier q1 and q2 records,
+the official Scale Hyperprior MSE q1-q8 curve is fully integrated. No point's
+verdict is inherited from another point.
+
+## 2026-07-19 — Scale Hyperprior MS-SSIM q6-q8 source rejection
+
+The three `N=192/M=320` labels were independently metadata-validated and fresh
+strict-loaded before comparison with the official model-zoo source. q6 failed
+when the official source actual reconstruction became non-finite at
+`kodim09.png`; q7 failed on the standard actual reconstruction at the same
+image; q8 failed on official source actual reconstruction at `kodim19.png`.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Verdict |
+|---|---|---|---|
+| q6 | `3a6d8229567f2bcf2e0e3f60c772d3855eb0da4916d1ff2566d19659e2a86855` | `1cceedb0e4b244fd851a3518d848eb024f1e062b0104816b66c9d3cb9eb997c4` | rejected |
+| q7 | `8747d3bc40d3e5541bfa13e60af21d912d8f508fb0bc33bb5ab87319c0088ad7` | `d0fa7e8735ea1925d2617c7f821f5b7855965f0ce51914f94ef16aa4f0c95144` | rejected |
+| q8 | `cc15b5f38ce3ecb98c9a90c6940aa5a9d445d5a0b0dd23c695e83440d3cb6a95` | `9b8a1570cbd85348f868a355fc92dbfc1613c610e22986ed262c263a88adfd6c` | rejected |
+
+Finite validation precedes numerical equivalence, so the optional same-model
+CUDA repeat bound cannot waive these failures.
+
+The repeat-bound rerun separately rejected q1 and q3. q1 completed 24 finite
+images with exact state/streams/shapes, but its likelihood source delta
+`1.8203259e-4` exceeded the same-standard likelihood repeat bound `0.0`. q3's
+formal rerun produced a non-finite standard actual reconstruction at
+`kodim17.png`. q2, q4, and q5 passed source adjudication with exact structural
+and repeated-stream checks. q2 and q4 also completed their three-dataset rate
+gates; q5 remains pending.
+
+| Label | Dataset | Images | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| q2 | Kodak | 24 | 0.16694132 | 0.16662617 | 0.188779% | 25.98267336 | 0.95499641 |
+| q2 | CLIC20-pro-val | 41 | 0.13940703 | 0.13929592 | 0.079702% | 28.98314067 | 0.96259387 |
+| q2 | Tecnick | 100 | 0.14281978 | 0.14275242 | 0.047160% | 28.79789495 | 0.96648286 |
+| q4 | Kodak | 24 | 0.34956190 | 0.34859100 | 0.277750% | 28.10921805 | 0.98054524 |
+| q4 | CLIC20-pro-val | 41 | 0.28411444 | 0.28353542 | 0.203800% | 31.60496974 | 0.98112964 |
+| q4 | Tecnick | 100 | 0.27975133 | 0.27920406 | 0.195630% | 31.74441646 | 0.98297186 |
+
+q2 and q4 are **integrated and source-equivalent within their measured CUDA
+self-repeat bounds**. Their state, source streams, source shapes, repeated
+standard streams, and repeated standard shapes are exact; every rate gap is
+below 3%. The verdicts remain pointwise.
+
+q5 independently passed the same structural/repeat requirements. Its source
+and same-standard forward/likelihood/actual maxima were both
+`2.3841858e-7 / 0 / 2.3841858e-7`.
+
+| Dataset | Images | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.47353448 | 0.47254641 | 0.208658% | 28.98762655 | 0.98652156 |
+| CLIC20-pro-val | 41 | 0.39113770 | 0.39037012 | 0.196243% | 32.64859962 | 0.98613933 |
+| Tecnick | 100 | 0.38837644 | 0.38767063 | 0.181734% | 32.91220041 | 0.98789085 |
+
+q5 is also **integrated within the CUDA self-repeat boundary**. The MS-SSIM
+card is closed with q2/q4/q5 integrated and q1/q3/q6/q7/q8 rejected; no point
+inherits another point's verdict.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l0018`
+
+The September 2023 release is isolated from the corrected 2024 checkpoint and
+uses `MLICPlusPlus2023Legacy` with the author's old synthesis and latent
+residual prediction paths. The raw checkpoint SHA-256 is
+`2823b3d9abd29eab97dc9aa0c3d1e5053b26a7f59dc8773cc794653a3b53d906`;
+the metadata-validated, fresh strict-loaded standard artifact SHA-256 is
+`272ad75b7185cf3514d8554e52aba95877f320aca01b27bf589e8d979759ab3a`.
+
+The corrected v2 author-source gate completed all 24 finite Kodak images with
+forward reconstruction, likelihood, and actual decoded reconstruction maximum
+absolute deltas all `0.0`. Extend's grouped stream representation adds `113.0`
+bytes/image on average (range `104–120`) relative to the author stream layout;
+therefore numerical semantics are exact but stream byte identity is not
+claimed.
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.10926988 | 0.10647635 | 2.556545% | 29.18110689 | 0.92783743 | 0.34139717 | 0.20560612 |
+| CLIC20-pro-val | 41 | 0.08037945 | 0.07951558 | 1.074738% | 31.10331002 | 0.94481167 | 0.71757134 | 0.44171920 |
+| Tecnick | 100 | 0.08985733 | 0.08898210 | 0.974029% | 31.31317694 | 0.95462564 | 0.51001271 | 0.33343673 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All actual/estimate records are present and finite, and every dataset-average
+rate gap is within `3%`. No later MSE point, corrected-release point, or
+MS-SSIM point inherits this verdict.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l0035`
+
+The raw / standard SHA-256 pair is
+`5577dcccc7d154c07b9cc14f222606717cac12ac263f569cba11b012994e9fde` /
+`e90308a57a7ef480b199e27889ea8d58afa7bab287b8255b9644dd0e48932484`.
+The existing standard was metadata-validated and fresh strict-loaded. All 24
+finite Kodak author-source comparisons had `0.0` maximum delta for forward,
+likelihood, and actual decoded reconstruction. The grouped-stream boundary
+adds `112.5` bytes/image on average (range `100–124`).
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.17639160 | 0.17351665 | 1.629869% | 30.74467901 | 0.95123154 | 0.31520690 | 0.20691057 |
+| CLIC20-pro-val | 41 | 0.12852263 | 0.12765117 | 0.678063% | 32.55581145 | 0.96093787 | 0.67005812 | 0.44334102 |
+| Tecnick | 100 | 0.13371356 | 0.13282865 | 0.661793% | 32.77303082 | 0.96679506 | 0.50871987 | 0.33545164 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All records are present and finite and all three macro-average gaps pass 3%.
+No adjacent point inherits this verdict.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l0067`
+
+Raw / standard SHA-256 are
+`605731cbb6b153f7c64564763291b21f16866dbf65d6bd2b4a0cedbe85591ce7` /
+`ba9985845a316d3c088b6853240dbd47eae1e3d183b2dbe2aa200e8f0a8844ae`.
+The 24-image finite author-source gate was exact for forward, likelihood, and
+actual reconstruction. Extend's grouped streams add `114.5` bytes/image on
+average (range `108–124`).
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.27388509 | 0.27070926 | 1.159549% | 32.37617742 | 0.96739509 | 0.31485563 | 0.20728733 |
+| CLIC20-pro-val | 41 | 0.19590904 | 0.19492635 | 0.501604% | 33.98367966 | 0.97203827 | 0.66711136 | 0.44281281 |
+| Tecnick | 100 | 0.19350133 | 0.19257976 | 0.476260% | 34.16855066 | 0.97517229 | 0.50705089 | 0.33435148 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All records are finite and complete and all macro-average gaps pass 3%.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l013`
+
+Raw / standard SHA-256 are
+`32b9be7434545b5414e0ce3509bc0820e550c770178de6a70df8249dbaf3ac4a` /
+`eec7d19fcab23f43e94d149d8d18ed0f3ca4b969f4ddc1fa09bcde3a2fecc05f`.
+The 24-image source gate was exact for forward, likelihood, and actual
+reconstruction. Grouped streams add `114.1667` bytes/image on average (range
+`104–120`).
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.41469998 | 0.41072579 | 0.958329% | 34.23501400 | 0.97887920 | 0.31305306 | 0.20518252 |
+| CLIC20-pro-val | 41 | 0.30418090 | 0.30291304 | 0.416810% | 35.55630075 | 0.98013274 | 0.66771105 | 0.44347340 |
+| Tecnick | 100 | 0.28743400 | 0.28619545 | 0.430898% | 35.71442246 | 0.98171162 | 0.50881123 | 0.33497883 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All records are complete and finite and all gaps pass 3%.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l025`
+
+This is separate from the corrected 2024 l0.025 release. Raw / standard
+SHA-256 are
+`9c282c7b5827d66a2750b6f9c2aa54639e636c5c2b625bc2a84f37dc03e3399e` /
+`d3251b750a8b662f50b3fa4f3b6863e692a2f5372e4b32ac218459233ac66f82`.
+The 24-image source gate was finite and exact; grouped streams add `114.0`
+bytes/image on average (range `104–128`).
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.59407891 | 0.58953410 | 0.765019% | 35.91194755 | 0.98581567 | 0.30988734 | 0.20276066 |
+| CLIC20-pro-val | 41 | 0.42777874 | 0.42554518 | 0.522129% | 36.93995311 | 0.98553315 | 0.66665000 | 0.44346230 |
+| Tecnick | 100 | 0.39917178 | 0.39717933 | 0.499145% | 37.03983843 | 0.98627391 | 0.50822179 | 0.33447493 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All records are complete/finite and every macro-average gap passes 3%.
+
+## 2026-07-19 — `mlicpp-2023-old/mse-l0483`
+
+Raw / standard SHA-256 are
+`79d5b8f5101fbcccf6c4de8882fd80340f86423a3db8f64d1b55757f2903d42f` /
+`a089c7fffa69be6e27cceeba4a6d648d5f901d6e82cde717d410decdf5dc2e05`.
+The 24-image source gate was finite and exact. Grouped streams add `112.3333`
+bytes/image on average (range `104–120`).
+
+| Dataset | Images | Actual bpp | Estimated bpp | Relative gap | PSNR | MS-SSIM | Encode s/image | Decode s/image |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kodak | 24 | 0.80421278 | 0.79938842 | 0.599886% | 37.45822706 | 0.99021175 | 0.31081182 | 0.20374716 |
+| CLIC20-pro-val | 41 | 0.58837676 | 0.58653778 | 0.312550% | 38.25666466 | 0.98946215 | 0.67106448 | 0.44624125 |
+| Tecnick | 100 | 0.54733889 | 0.54546296 | 0.342736% | 38.34986373 | 0.98969131 | 0.52229795 | 0.34424046 |
+
+Status: **integrated and source-equivalent with a stream-grouping boundary**.
+All records are complete/finite and all gaps pass 3%. The September 2023 MSE
+card is now fully integrated across all six independently verified labels.
+
+## 2026-07-19 — `mlicpp-2023-old/ms-ssim`
+
+The September 2023 MS-SSIM release uses the separate
+`mlicpp-2023-old-msssim.yaml` card and does not inherit any MSE or corrected
+release verdict. Existing standard artifacts were metadata-validated and fresh
+strict-loaded; the author checkout at
+`4aa9d2a512eb9db382172058e6c278fb0d376e17` was clean. All six points completed
+24 finite Kodak author-source comparisons with forward, likelihood, and actual
+reconstruction maximum absolute deltas exactly `0.0`.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Standard-author bytes/image (mean; range) |
+|---|---|---|---:|
+| msssim-l24 | `e53694d616d3014dc7111aa89d4002320a99a7529cb55f9c3cfd563a87a5d9bc` | `2438e54dab08f72665775c7793f6a43651951bdabfbc79b6898546f34cbc8f89` | 117.1667; 108–128 |
+| msssim-l458 | `8d9321d499601d0fd2276f8289781508b110f2fe3e2dc16b7e1653276d74ace0` | `8f94237647395f9b509a22bff43a7b55b37bf03d9bcb53eb0bce075cc2466863` | 114.0000; 100–124 |
+| msssim-l873 | `90c1a6b9b24e64550ea144cc55a602f570377a82d3fa2ce784ddd3f8d61ee11a` | `704966133c3c33b551ce545810bcd88b389ba63e57ed19ce647c7271af585cd5` | 114.1667; 104–124 |
+| msssim-l1664 | `a00150d3801eb693a350d3c56e957bcd75dc3d7e6b8124231541c9045fad6994` | `04b4393be69c1b3539418b18b908172c997de71700a5dad57b928f324b96c73d` | 116.6667; 108–132 |
+| msssim-l3173 | `b45c90913fe61072524cbd631246e9ed7e4751b0ffdd366ac9f7a0f43a591329` | `c1581e16fed78f170daa24ba179f8c3b2249149b43e39ad318745be6e5428c16` | 113.5000; 104–128 |
+| msssim-l605 | `ccf24b110a01ca066e854780e2ec3b5af781a98f37d210d0fbb8763677bf2631` | `e773ae30d85a75e4538d563671a8b663dc0644434c546bc5277b445c41456852` | 114.1667; 104–124 |
+
+The positive byte deltas are the accepted native grouped-stream container
+boundary; semantic source equivalence is exact and byte identity across the
+different stream layouts is not claimed.
+
+| Label | Dataset | Images | Actual bpp | Estimated bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| l24 | Kodak | 24 | 0.09638808 | 0.09351869 | 2.976911% | 26.13033696 | 0.95143591 |
+| l24 | CLIC20-pro-val | 41 | 0.07471926 | 0.07377496 | 1.263803% | 29.60756564 | 0.95961894 |
+| l24 | Tecnick | 100 | 0.07248089 | 0.07155704 | 1.274608% | 29.37252346 | 0.96450567 |
+| l458 | Kodak | 24 | 0.14718967 | 0.14426112 | 1.989644% | 27.09141952 | 0.96694175 |
+| l458 | CLIC20-pro-val | 41 | 0.11312871 | 0.11216157 | 0.854904% | 30.77750515 | 0.97025366 |
+| l458 | Tecnick | 100 | 0.10735822 | 0.10638830 | 0.903447% | 30.63407776 | 0.97437285 |
+| l873 | Kodak | 24 | 0.21294149 | 0.20983435 | 1.459151% | 28.05278100 | 0.97734722 |
+| l873 | CLIC20-pro-val | 41 | 0.16641886 | 0.16561309 | 0.484182% | 31.81327345 | 0.97780841 |
+| l873 | Tecnick | 100 | 0.15660244 | 0.15560283 | 0.638313% | 31.86111727 | 0.98144565 |
+| l1664 | Kodak | 24 | 0.30274116 | 0.29897604 | 1.243675% | 29.37287786 | 0.98456088 |
+| l1664 | CLIC20-pro-val | 41 | 0.24591338 | 0.24410101 | 0.736993% | 32.89700436 | 0.98355459 |
+| l1664 | Tecnick | 100 | 0.23482222 | 0.23305304 | 0.753413% | 33.08872167 | 0.98700678 |
+| l3173 | Kodak | 24 | 0.43848334 | 0.43407704 | 1.004897% | 30.57119078 | 0.98946687 |
+| l3173 | CLIC20-pro-val | 41 | 0.36634596 | 0.36375753 | 0.706552% | 33.98620855 | 0.98816711 |
+| l3173 | Tecnick | 100 | 0.35477444 | 0.35217422 | 0.732924% | 34.22235808 | 0.99090637 |
+| l605 | Kodak | 24 | 0.60289849 | 0.59844553 | 0.738592% | 31.83083480 | 0.99282461 |
+| l605 | CLIC20-pro-val | 41 | 0.52112335 | 0.52006533 | 0.203028% | 35.13082039 | 0.99142794 |
+| l605 | Tecnick | 100 | 0.50580111 | 0.50403286 | 0.349594% | 35.37754805 | 0.99367309 |
+
+Status: **fully integrated and source-equivalent with a stream-grouping
+boundary**. Every point independently has complete finite 24/41/100
+actual+estimate records and all 18 dataset-level macro-average gaps pass 3%.
+The lowest-rate Kodak point is closest to the boundary at `2.976911%`.
+
+## 2026-07-19 — ELIC Chandelier third-party MSE curve
+
+This card is the public Vincent Chandelier reimplementation at revision
+`92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d`. It is not the unavailable ELIC
+paper-author implementation, and no verdict crosses that boundary. The
+checkout was source-clean apart from runtime caches. Every standard artifact
+was metadata-validated and fresh strict-loaded; all six labels completed 24
+finite Kodak author-source comparisons on CUDA.
+
+| Label | Raw SHA-256 | Standard SHA-256 | Forward max abs | Likelihood max abs | Actual max abs | Standard-author bytes/image |
+|---|---|---|---:|---:|---:|---:|
+| l0.004 | `c56d4c1a03ed24cea371e7b6abbf90ec417eec3e49625284fbb685a757dac792` | `660d4672c264986d1bbe6410d66103da9b40b37f4f12ba0a328874b1fd3aaf81` | 2.3841858e-7 | 0.0 | 0.09688097 | 0.0000 |
+| l0.008 | `4660eefab6243a7df02f1028e1f153401a594f4afeb0bbe35e74fbac895dab25` | `bb5cfa18dd9469a480ab528844157c3d8a0463d54d7fd821636820d9052731fe` | 0.16275886 | 0.92012513 | 1.0 | -0.1667 |
+| l0.016 | `22ac80a2f72ffb37924fe19ecc3fc8bfbede3138fdbcc164f820bf7c3331a322` | `4ee05e03a0be14d897b9e93217832a96249a06d2d06e38ca77d26749c107ab88` | 0.20360407 | 0.99946392 | 1.0 | -0.1667 |
+| l0.032 | `1ecd4eac804b84850fd3479c7d9a47f850a7e32bca2849406e58fbc809b31044` | `49deb19b2d221efc8fdd56fc7eeb5e139c390f5d9262c5d9eea1c14ddbd40a3e` | 0.10513759 | 0.99824828 | 0.09346923 | +0.3333 |
+| l0.15 | `4ae38a952a4505e47eed831ecf1fa7370aa66e1dc69a00861f7943feb5590871` | `93b5f7bf4cfbd51f355da52f3a41902b958fd571b2077db47d3de885d7ff21f6` | 0.06262204 | 0.98606485 | 0.07850552 | +0.1667 |
+| l0.45 | `9a1ac35d806d441d04546ec49b3e849a62bfa410718d0623487c234d21fa4be8` | `dc1aafce382c744c67155660b359cec45b8dbb0794f27e4abb7f4e4d729d5632` | 0.03949419 | 0.99972326 | 1.0 | 0.0000 |
+
+All six points are rejected under the current protocol. In particular, l0.004
+has byte-identical payload sizes and near-exact forward inference but still
+fails actual decoded reconstruction equivalence. None enters post-source
+three-dataset evaluation; `integrated_points` and `remaining_points` are empty.
+
+## 2026-07-19 — `cheng2020-anchor-checkerboard` MSE asset boundary
+
+`conf/plan/cheng2020-anchor-checkerboard.yaml` is a self-contained
+`waiting-weight` card for the MSE curve reported by the CVPR 2021 paper. It
+locks `compressai.models.sensetime.Cheng2020AnchorCheckerboard` with `N=192`
+and the standard CUDA/Kodak→CLIC20-pro-val→Tecnick protocol, but deliberately
+contains no `load`, `multi_run`, or `prepare` recipe because no compatible
+author or CompressAI model-zoo checkpoint is publicly available.
+
+The CompressAI class is a paper-derived mechanism implementation introduced at
+revision `cdac4678f6917c028402aaaf0997a5481bf2b2be`, not an official model-zoo
+release. FlashGMM's public `Cheng2020AnchorCheckerboardGMMv2` weights are not a
+substitute: that model adds a Gaussian-mixture entropy model and is not
+architecture-compatible. Status: **waiting-weight; no reproduction verdict**.
+
+The separate `conf/plan/cheng2020-anchor-checkerboard-msssim.yaml` card records
+the six MS-SSIM points published in the official supplementary material:
+lambda `1/3/16` use `N=128`, while `40/120/360` use `N=192`. These are reported
+curve identities only, not executable `multi_run` labels, because no compatible
+checkpoint is available. Its status is also **waiting-weight; no reproduction
+verdict**.
+
+Both cards use the non-executable native-card schema: checkpoint status is
+explicitly `unavailable`, source-equivalence and actual coding are
+`not-run-no-checkpoint`, and parameter count/MACs/FLOPs are retained as
+`pending` inventory fields. They intentionally declare no `load`, `multi_run`,
+or `prepare` section.
+
+## 2026-07-19 — `elic-official` MSE asset boundary
+
+`conf/plan/elic-official.yaml` is a separate self-contained `waiting-weight`
+card for the paper-author ELIC MSE curve. It locks CompressAI
+`Elic2022Official` at `N=192`, `M=320`, and groups
+`[16, 16, 32, 64, 192]`, together with the standard CUDA three-dataset
+protocol. The class is a paper-derived implementation introduced at revision
+`4c33f0e3537f1aa9a5b5ad1ac2c74661b840fead`; it is not backed by an author or
+CompressAI model-zoo checkpoint, so the card deliberately has no
+`load`/`multi_run`/`prepare` entries.
+
+Vincent Chandelier's public checkpoints belong only to the separately named
+`Elic2022Chandelier` implementation and its rejected source-gate verdict is not
+inherited in either direction. Status: **waiting-weight; no reproduction
+verdict**.
+
+The official supplementary material also reports a distinct MS-SSIM-optimized
+ELIC curve at lambda `3/12/40/120`. It is preserved in the separate
+`conf/plan/elic-official-msssim.yaml` card, with no executable labels or
+inherited Chandelier verdict. Status: **waiting-weight; no reproduction
+verdict**.
+
+Both official-architecture cards also retain `pending` parameter-count,
+MACs, and FLOPs fields without running complexity measurement in this pass.
+Their source and three-dataset result fields are explicitly
+`not-run-no-checkpoint`, not zero-valued measurements.
+
+## 2026-07-19 — MLIC / MLIC+ reported-curve asset boundary
+
+Four self-contained non-executable cards now preserve the distinct paper
+curves without pretending that published result JSON is a checkpoint:
+
+| Plan | Architecture | Objective | Reported lambdas | Status |
+|---|---|---|---|---|
+| `conf/plan/mlic.yaml` | `MLIC` (N=192, M=192, 6 slices) | MSE | 0.0018, 0.0035, 0.0067, 0.013, 0.025, 0.0483 | waiting-author-assets |
+| `conf/plan/mlic-msssim.yaml` | `MLIC` (N=192, M=192, 6 slices) | MS-SSIM | 2.4, 4.58, 8.73, 16.64, 31.73, 60.5 | waiting-author-assets |
+| `conf/plan/mlicplus.yaml` | `MLICPlus` (N=192, M=320, 10 slices) | MSE | 0.0018, 0.0035, 0.0067, 0.013, 0.025, 0.0483 | waiting-author-assets |
+| `conf/plan/mlicplus-msssim.yaml` | `MLICPlus` (N=192, M=320, 10 slices) | MS-SSIM | 2.4, 4.58, 8.73, 16.64, 31.73, 60.5 | waiting-author-assets |
+
+The implementations are the CompressAI adaptations introduced at revision
+`6aec9508c6bf5b593957f037e96430c65df1ea42`. The public author repository's
+available implementation/checkpoint history is for MLIC++, while the older
+MLIC/MLIC+ release leaves only published result data. Consequently these cards
+contain no `load`, `multi_run`, or `prepare` keys and inherit no MLIC++ verdict.
+Status: **waiting-author-assets; no reproduction verdict for any reported
+point**.
+
+All four cards now share the same non-executable inventory contract. Each
+declares the missing checkpoint, keeps parameter count/MACs/FLOPs as `pending`,
+and records source-equivalence and actual coding as `not-run-no-checkpoint`.
+None contains `load`, `multi_run`, or `prepare`, so published result JSON cannot
+accidentally become an executable checkpoint label.
+
+## 2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1
+
+The acceptance target now asks whether the converted standard artifacts can
+complete their full CUDA card batch with finite actual coding and estimation,
+with each dataset-average estimated/actual rate gap at most `3%`. Exact
+source-tensor and source-bitstream equivalence remains diagnostic. Therefore
+the older source-first rejections below remain provenance evidence but no
+longer describe standard-model usability.
+
+| Card | Points | Full datasets | Rate-gap range | Aggregate reference comparison | Operational verdict |
+|---|---:|---|---:|---|---|
+| `cca-mse.yaml` | 4 | 24 / 41 / 100 | 0.347%–0.513% | author bpp delta −0.468%–+0.567%; PSNR delta −0.0075–+0.0043 dB | fully integrated |
+| `dcae-mse.yaml` | 6 | 24 / 41 / 100 | 0.267%–1.106% | author bpp delta +0.076%–+1.507%; PSNR delta −0.0145–+0.0045 dB | fully integrated |
+| `dcae-msssim.yaml` | 6 | 24 / 41 / 100 | 0.313%–0.949% | Kodak author bpp delta +0.43%–+1.11%; MS-SSIM-dB delta −0.07–−0.20 dB | fully integrated |
+| `mbt2018.yaml` q1 | 1 | 24 / 41 / 100 | 0.282%–0.772% | actual bpp differs from the earlier same-checkpoint run by at most 0.031% | operationally integrated |
+
+The authoritative batch artifacts are
+`/tmp/cca-mse-standard-only-full-cuda.json`,
+`/tmp/dcae-mse-standard-only-full-cuda.json`, and
+`/tmp/dcae-msssim-standard-only-full-cuda.json`, each independently checked by
+`my/validate_eval_v3_result.py`. MBT q1 is retained in the existing
+`/tmp/mbt2018-q1-q8-full-cuda.json` batch. MBT q2 remains unresolved because
+its repeatable Kodak rate gap is `4.275600%`; q3–q8 await the new whole-card
+standard batch.
+
+No whole-model CPU evaluation and no point-level cuDNN override is used in
+these operational verdicts. Network execution is CUDA; entropy-coder CPU
+internals remain the normal CompressAI boundary.
+
+## 2026-07-19 — Scale Hyperprior MS-SSIM operational full curve
+
+`conf/plan/bmshj2018-hyperprior-msssim.yaml` completed one CUDA q1–q8 batch
+over Kodak, CLIC20-pro-val, and Tecnick in actual+estimate mode. The complete
+result `/tmp/bmshj2018-hyperprior-msssim-q1-q8-operational-full-cuda.json`
+passed `my/validate_eval_v3_result.py`: every label has 24/41/100 finite
+records, live artifact hashes and resolved per-label model overrides match the
+card, and all estimated/actual rate gaps pass `3%`.
+
+| Point | Kodak gap | CLIC20-pro-val gap | Tecnick gap | Verdict |
+|---|---:|---:|---:|---|
+| q1 | 0.279267% | 0.126902% | 0.076199% | integrated |
+| q2 | 0.188779% | 0.079702% | 0.047160% | integrated |
+| q3 | 0.383866% | 0.348066% | 0.299983% | integrated |
+| q4 | 0.277750% | 0.203800% | 0.195630% | integrated |
+| q5 | 0.208658% | 0.196243% | 0.181734% | integrated |
+| q6 | 0.361844% | 0.345882% | 0.344284% | integrated |
+| q7 | 0.112122% | 0.129472% | 0.113485% | integrated |
+| q8 | 0.209503% | 0.234199% | 0.170500% | integrated |
+
+The card is now **fully integrated** under the standard-only operational
+criterion. Earlier q1/q3/q6–q8 source diagnostics remain recorded and are not
+rewritten as exact source-equivalence claims. q6–q8 continue to use their
+per-label `N=192/M=320` model override in the same card.
+
+## 2026-07-19 — explicit acceptance of near-threshold rate gaps
+
+The default `3%` dataset-average estimated/actual gap remains an automatic
+review threshold, not a claim that a stable result slightly above it is
+unusable. The user explicitly accepted `mbt2018/q2` Kodak `4.275600%` and
+`elic-chandelier/l004` Kodak `3.349719%` after reviewing their complete finite
+three-dataset runs. Both values remain recorded exactly and are not rewritten
+as `<=3%`; the acceptance is point-specific and does not change unrelated
+labels.
+
+ELIC Chandelier completed all six labels over 24/41/100 images. l008–l45 pass
+the default threshold, while l004 is accepted by the explicit boundary above.
+The third-party MSE card is therefore **fully operationally integrated**; its
+older Chandelier-source mismatches remain diagnostics and no verdict is
+transferred to the unavailable paper-author ELIC cards.
+
+## 2026-07-19 — non-executable native-card inventory contract
+
+Missing weights do not prevent creation of a complete model card. The native
+inventory cards for Checkerboard MSE/MS-SSIM, official ELIC MSE/MS-SSIM,
+MLIC/MLIC+ MSE/MS-SSIM, and TCM Base all preserve architecture identity,
+objective, provenance and the common CUDA evaluation protocol. They use:
+
+- top-level `waiting-weight`, `waiting-author-assets`, or `unavailable` status;
+- `card.checkpoint.status: unavailable` with the concrete asset boundary;
+- `card.model_profile` placeholders for parameter count, MACs and FLOPs;
+- explicit `not-run-no-checkpoint` source and actual-coding states; and
+- no `load`, `multi_run`, or `prepare` section until a traceable compatible
+  checkpoint exists.
+
+These cards are complete inventory artifacts but are not integrated models.
+WeConvene is a separate manual architecture and is outside this native pass.
+
+## 2026-07-20 — MBT and Cheng2020 Attention full-curve completion
+
+Four remaining official curves completed one-card, multi-label CUDA batches in
+actual+estimate mode over Kodak / CLIC20-pro-val / Tecnick (24 / 41 / 100
+images). Every dataset record is complete and finite, every standard artifact
+fresh strict-loads, and the result metadata resolves the label-specific model
+overrides from the card.
+
+| Card | Points | Kodak gap by point (%) | CLIC gap by point (%) | Tecnick gap by point (%) | Verdict |
+|---|---:|---|---|---|---|
+| `mbt2018.yaml` | q1–q8 | 0.282, **4.276**, 0.204, 0.508, 0.735, 0.370, 0.341, 0.220 | 0.686, 2.818, 0.080, 0.616, 0.941, 0.473, 0.452, 0.238 | 0.772, 2.117, 0.174, 0.745, 0.681, 0.361, 0.293, 0.233 | fully integrated; q2 explicit acceptance |
+| `mbt2018-msssim.yaml` | q1–q8 | 0.922, 0.823, 0.406, 0.326, 0.130, 0.077, 0.098, 0.122 | 1.536, 1.057, 0.712, 0.464, 0.190, 0.017, 0.163, 0.034 | 0.864, 0.663, 0.412, 0.334, 0.058, 0.069, 0.068, 0.065 | fully integrated |
+| `cheng2020-attn.yaml` | q1–q6 | 1.265, 0.863, 0.542, 0.517, 0.340, 0.217 | 1.504, 1.114, 0.733, 0.724, 0.536, 0.320 | 1.368, 0.854, 0.515, 0.486, 0.416, 0.204 | fully integrated; source exact |
+| `cheng2020-attn-msssim.yaml` | q1–q6 | 2.000, 1.150, 0.881, 0.610, 0.317, 0.269 | 2.394, 1.540, 1.030, 0.756, 0.304, 0.553 | 2.333, 1.643, 1.052, 0.727, 0.344, 0.394 | fully integrated; source exact |
+
+The MBT q2 Kodak gap remains recorded as `4.275600%` and is accepted only by
+the explicit point-level user decision documented above. All other points in
+these four curves pass the default `3%` automatic threshold. MBT's older
+non-finite official-source diagnostics are retained as provenance diagnostics;
+they do not invalidate the complete finite standard-artifact batches. Both
+Cheng2020 curves additionally passed exact source-equivalence at every point.
+
+Authoritative batch results:
+
+- `/tmp/mbt2018-mse-q1-q8-operational-full-cuda.json`
+- `/tmp/mbt2018-msssim-q1-q8-operational-full-cuda-gpu0.json`
+- `/tmp/cheng2020-attn-mse-q1-q6-post-source-full-cuda.json`
+- `/tmp/cheng2020-attn-msssim-q1-q6-full-cuda-v2.json`
 
 ## Entry template
 
