@@ -1632,6 +1632,76 @@ Status: **integrated under the standard-artifact operational criterion**.
 Every rate point earned its own full CUDA actual+estimate verdict; no label
 inherits an adjacent-point or source-equivalence verdict.
 
+## 2026-07-20 — FlashGMM Cheng2020 GMMv2 MSE λ=0.0018–0.025
+
+`conf/plan/flashgmm-cheng2020-gmmv2-mse.yaml` integrates the five public MSE
+checkpoints from [`tokkiwa/FlashGMM` `weight-release`
+`fe307d2d994a5abbf0c358a6e20e990c6779c67f`](https://github.com/tokkiwa/FlashGMM/tree/fe307d2d994a5abbf0c358a6e20e990c6779c67f),
+whose repository license is BSD-3-Clause-Clear.  The author protocol is kept:
+RGB, symmetric zero padding to a multiple of 128, crop before metrics,
+original-pixel payload denominator, and per-image macro averages.
+
+The checkpoint model is a K=4 GMM architecture rather than a backend switch
+for the current ordinary-Gaussian `Cheng2020AnchorCheckerboard`.  The local
+compatibility model preserves the release's `latent_codec.hyper` namespace,
+one-pass checkerboard prior and `3 × K × N` entropy head, so all raw weights
+strict-load directly. `prepare` has no converter: it verifies provenance,
+updates CDF state and writes a standard artifact.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-l0018 | `81407385f544fd39be843fc8f866eff2b41e187e12b1c2d62d4d542ddf734889` | `5827aa0796407218fdc55f9e2f92b42e71ed02f310bef189a0f4035fa62a5043` |
+| mse-l0035 | `2802d7ea2dc811d8bb7b6a5f51a58039644cc4499d60a5de6891cab1ef14014a` | `cd069d239b1799cb68888793822b41357b8567f9306140e73e27f136b40e0be8` |
+| mse-l0067 | `92e5022582d7abe8c8745f8e75e17d71855bf7f1982d921f5d7c18ca99b1eac8` | `fa199e3493b6e1a4fbe629c18ae077b7e274eaab518fee547cd0b81188307be8` |
+| mse-l013 | `871fc31d00fa228fb227f09b4752a7a87a5681c9b3fb30c0927e4b6394d0343b` | `09031557989d6385bdcc46c06e1f5f300b174438eac47c863292226a9dfbd71a` |
+| mse-l025 | `9fe46cd87e023b8b6d500a4d054470f5be0fe0340dca5f403480e4eb695703e2` | `4e18120aa98bf7918e2e7e5550bffb82fbdc83e9bde82e43b58020ca3ee9146f` |
+
+Actual coding is isolated to the bundled `compressai._flashgmm` extension;
+it does not modify global `compressai.ans` or add a Python compute dependency.
+The extension uses an explicit portable scalar dynamic-GMM rANS path on the
+normal CPU entropy-coding boundary. Its CDF selector is `0=polya`,
+`1=a-and-s`, `2=logistic`, as implemented in the author C++ switch; the card
+uses scalar Pólya by default. No author process-global environment setting,
+`-march=native`, point-level SIMD option or point-level cuDNN constraint is
+inherited. CUDA performs the model forward, transforms, GMM-parameter
+prediction and reconstruction.
+
+`my/validate_eval_v3_result.py` passed for all
+`5 × 2 × (24 + 41 + 100) = 1,650` finite image-mode records. It verified the
+fresh strict-loaded artifacts and complete Kodak / CLIC20-pro-val / Tecnick
+coverage. Every dataset-average estimated/actual gap is below 3% (range
+`0.154613%`–`0.523496%`).
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | Actual PSNR | Actual MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0018 | Kodak | 24 | 0.114454481 | 0.113855316 | 0.523496% | 28.355451 | 0.919677161 |
+| mse-l0018 | CLIC20-pro-val | 41 | 0.087017979 | 0.086702653 | 0.362369% | 29.977515 | 0.935431912 |
+| mse-l0018 | Tecnick | 100 | 0.099856000 | 0.099484878 | 0.371658% | 29.952214 | 0.946433173 |
+| mse-l0035 | Kodak | 24 | 0.185468886 | 0.184820533 | 0.349575% | 29.975764 | 0.945404616 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.137602362 | 0.137389611 | 0.154613% | 31.588333 | 0.954862467 |
+| mse-l0035 | Tecnick | 100 | 0.147192000 | 0.146889252 | 0.205682% | 31.635802 | 0.961672027 |
+| mse-l0067 | Kodak | 24 | 0.287068685 | 0.286295361 | 0.269386% | 31.537068 | 0.962904503 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.213019221 | 0.212298310 | 0.338425% | 33.008168 | 0.967450308 |
+| mse-l0067 | Tecnick | 100 | 0.217698000 | 0.216681833 | 0.466778% | 33.096426 | 0.971592066 |
+| mse-l013 | Kodak | 24 | 0.435770671 | 0.434350502 | 0.325898% | 33.448389 | 0.976373235 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.315134706 | 0.314377962 | 0.240133% | 34.773507 | 0.977808035 |
+| mse-l013 | Tecnick | 100 | 0.310198222 | 0.309317015 | 0.284079% | 34.831141 | 0.979753913 |
+| mse-l025 | Kodak | 24 | 0.624742296 | 0.622894796 | 0.295722% | 35.194417 | 0.983831465 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.447267658 | 0.446128424 | 0.254710% | 36.218377 | 0.983562686 |
+| mse-l025 | Tecnick | 100 | 0.433339556 | 0.431442248 | 0.437834% | 36.251999 | 0.984727268 |
+
+Reference type: author-code protocol and paper. The release tag and README do
+not publish a numeric full R-D table for these exact five GMMv2 checkpoints,
+and the paper curve is not digitized into a false exact comparator. A q013
+Kodak CUDA probe gives actual `0.435770671` bpp / `33.448389` dB and
+`0.062201/0.069604` s actual encode/decode per image; the full batch table is
+the operational result. Source-equivalence was not run and is not claimed.
+
+Status: **integrated under the standard-artifact operational criterion**.
+Each rate point completed its own three-dataset CUDA actual+estimate verdict;
+no point inherits a verdict from ordinary Cheng checkerboard, another rate, or
+another objective.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

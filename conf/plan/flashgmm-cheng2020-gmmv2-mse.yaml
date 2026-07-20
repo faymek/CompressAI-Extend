@@ -1,0 +1,142 @@
+# One self-contained MSE R-D card for FlashGMM's public Cheng2020 GMMv2 release.
+id: flashgmm-cheng2020-gmmv2
+run_id: mse-l013
+
+card:
+  name: "FlashGMM Cheng2020 Anchor Checkerboard GMMv2"
+  family: flashgmm
+  aliases: [FlashGMM, Cheng2020AnchorCheckerboardGMMv2]
+  release: weight-release-2025-07-23
+  variant: cheng2020-anchor-checkerboard-gmmv2-k4
+  objective: mse
+  curve_metric: psnr
+  paper: VCIP 2025
+  implementation:
+    url: https://github.com/tokkiwa/FlashGMM
+    revision: fe307d2d994a5abbf0c358a6e20e990c6779c67f
+    license: BSD-3-Clause-Clear
+    provenance: author-weight-release
+  runtime:
+    uv_group: none
+    required_command: "uv run --group eval"
+    third_party_compute: none
+    native_extension: caext_flashgmm_scalar_gmm_rans
+    actual_coding: "The model-local extension uses explicit scalar dynamic-GMM rANS on the CPU entropy-coding boundary. Network transforms, parameter prediction, and reconstruction remain on CUDA."
+    approximation: "Explicit scalar CDF mode: polya (0), a-and-s (1), or logistic (2). Default polya follows the author C++ source switch; no environment variable or point-level SIMD switch is used."
+    device_boundary: "Forward, analysis, hyperprior and synthesis run on CUDA; dynamic GMM rANS receives CPU parameter rows only for entropy coding."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-code-protocol-and-paper
+    source_equivalence: not-run
+    standard_batch: complete
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025]
+    remaining_points: []
+
+model:
+  type: compressai.models.flashgmm.FlashGMMCheng2020AnchorCheckerboardGMMv2
+  N: 192
+  K: 4
+  quantizer: noise
+  approximation: polya
+
+load:
+  prepare_pretrained: true
+  skip_prepare_smoke: true
+  default: mse-l013
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0018:
+    run_id: mse-l0018
+    card: {lambda: 0.0018}
+    standard: weights/flashgmm/mse-l0018.caext.pth
+  mse-l0035:
+    run_id: mse-l0035
+    card: {lambda: 0.0035}
+    standard: weights/flashgmm/mse-l0035.caext.pth
+  mse-l0067:
+    run_id: mse-l0067
+    card: {lambda: 0.0067}
+    standard: weights/flashgmm/mse-l0067.caext.pth
+  mse-l013:
+    run_id: mse-l013
+    card: {lambda: 0.013}
+    standard: weights/flashgmm/mse-l013.caext.pth
+  mse-l025:
+    run_id: mse-l025
+    card: {lambda: 0.025}
+    standard: weights/flashgmm/mse-l025.caext.pth
+
+prepare:
+  _defaults:
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 128}
+  mse-l0018:
+    source:
+      path: weights/raw/flashgmm/0.0018Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      original_path: /data/cluster/FengDonghui/CompressAI-Extend/weights/raw/flashgmm/0.0018Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      canonical_filename: 0.0018Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      url: https://github.com/tokkiwa/FlashGMM/releases/download/weight-release/0.0018Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      sha256: 81407385f544fd39be843fc8f866eff2b41e187e12b1c2d62d4d542ddf734889
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/flashgmm/0.0035Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      original_path: /data/cluster/FengDonghui/CompressAI-Extend/weights/raw/flashgmm/0.0035Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      canonical_filename: 0.0035Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      url: https://github.com/tokkiwa/FlashGMM/releases/download/weight-release/0.0035Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      sha256: 2802d7ea2dc811d8bb7b6a5f51a58039644cc4499d60a5de6891cab1ef14014a
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/flashgmm/0.0067Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      original_path: /data/cluster/FengDonghui/CompressAI-Extend/weights/raw/flashgmm/0.0067Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      canonical_filename: 0.0067Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      url: https://github.com/tokkiwa/FlashGMM/releases/download/weight-release/0.0067Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      sha256: 92e5022582d7abe8c8745f8e75e17d71855bf7f1982d921f5d7c18ca99b1eac8
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/flashgmm/0.013Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      original_path: /data/cluster/FengDonghui/CompressAI-Extend/weights/raw/flashgmm/0.013Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      canonical_filename: 0.013Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      url: https://github.com/tokkiwa/FlashGMM/releases/download/weight-release/0.013Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      sha256: 871fc31d00fa228fb227f09b4752a7a87a5681c9b3fb30c0927e4b6394d0343b
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/flashgmm/0.025Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      original_path: /data/cluster/FengDonghui/CompressAI-Extend/weights/raw/flashgmm/0.025Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      canonical_filename: 0.025Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      url: https://github.com/tokkiwa/FlashGMM/releases/download/weight-release/0.025Cheng2020AnchorCheckerboardGMMv2_checkpoint_best.pth.tar
+      sha256: 9fe46cd87e023b8b6d500a4d054470f5be0fe0340dca5f403480e4eb695703e2
+      state_dict_key: state_dict
+      weights_only: true

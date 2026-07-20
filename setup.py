@@ -76,6 +76,7 @@ def get_extensions():
     ops_ext_dir = ext_dirs / "ops"
     flic_range_lib_dir = cwd / "third_party/range_coder"
     flic_range_ext_dir = ext_dirs / "flic_range"
+    flashgmm_ext_dir = ext_dirs / "flashgmm"
 
     def find_sources(path):
         return [str(p.relative_to(cwd)) for p in path.glob("*.cpp")]
@@ -108,6 +109,13 @@ def get_extensions():
             ],
             language="c++",
             include_dirs=[flic_range_lib_dir, flic_range_ext_dir],
+            extra_compile_args=extra_compile_args,
+        ),
+        Pybind11Extension(
+            name=f"{package_name}._flashgmm",
+            sources=[str((flashgmm_ext_dir / "gmm_rans.cpp").relative_to(cwd))],
+            language="c++",
+            include_dirs=[rans_lib_dir, flashgmm_ext_dir],
             extra_compile_args=extra_compile_args,
         ),
     ]
