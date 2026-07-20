@@ -83,6 +83,9 @@ wavelet = [
 lalic = [
   "ninja>=1.11,<2",
 ]
+glic = [
+  "PyWavelets>=1.4,<2",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -118,6 +121,9 @@ eval = [
 ]
 lic-lalic = [
   "ninja>=1.11,<2",
+]
+lic-glic = [
+  "PyWavelets>=1.4,<2",
 ]
 
 [tool.uv.sources]

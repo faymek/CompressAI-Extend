@@ -143,6 +143,7 @@ def pad_to_multiple(
     *,
     min_input_size: int = 0,
     padding: str = "trailing",
+    padding_mode: str = "constant",
 ) -> tuple[torch.Tensor, tuple[int, int], tuple[int, int]]:
     height, width = image.shape[-2:]
     if multiple <= 0:
@@ -159,9 +160,15 @@ def pad_to_multiple(
         top = (padded_height - height) // 2
     else:
         raise ValueError("eval.padding must be 'trailing' or 'symmetric'.")
+    if padding_mode not in {"constant", "replicate"}:
+        raise ValueError("eval.padding_mode must be 'constant' or 'replicate'.")
     right = padded_width - width - left
     bottom = padded_height - height - top
-    return F.pad(image, (left, right, top, bottom)), (height, width), (top, left)
+    return (
+        F.pad(image, (left, right, top, bottom), mode=padding_mode),
+        (height, width),
+        (top, left),
+    )
 
 
 def synchronize(device: torch.device) -> None:
@@ -198,6 +205,7 @@ def evaluate_image(
     multiple: int,
     min_input_size: int = 0,
     padding: str = "trailing",
+    padding_mode: str = "constant",
     metric_round_to_8bit: bool = False,
     mode: str,
     device: torch.device,
@@ -208,6 +216,7 @@ def evaluate_image(
         multiple,
         min_input_size=min_input_size,
         padding=padding,
+        padding_mode=padding_mode,
     )
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
@@ -302,6 +311,7 @@ def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict
     if min_input_size < 0:
         raise ValueError("eval.min_input_size must be non-negative.")
     padding = str(eval_cfg.get("padding", "trailing"))
+    padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
 
     records = []
@@ -315,6 +325,7 @@ def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict
             multiple=multiple,
             min_input_size=min_input_size,
             padding=padding,
+            padding_mode=padding_mode,
             metric_round_to_8bit=metric_round_to_8bit,
             mode=args.mode,
             device=device,

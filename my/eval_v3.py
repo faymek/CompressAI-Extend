@@ -175,6 +175,7 @@ def evaluate_dataset_mode(
     multiple = int(eval_cfg.get("input_multiple", 64))
     min_input_size = int(eval_cfg.get("min_input_size", 0))
     padding = str(eval_cfg.get("padding", "trailing"))
+    padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
     records = []
     to_tensor = ToTensor()
@@ -187,6 +188,7 @@ def evaluate_dataset_mode(
             multiple=multiple,
             min_input_size=min_input_size,
             padding=padding,
+            padding_mode=padding_mode,
             metric_round_to_8bit=metric_round_to_8bit,
             mode=mode,
             device=device,

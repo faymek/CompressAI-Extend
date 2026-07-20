@@ -1361,6 +1361,75 @@ integrated batch. Status: **fully integrated under the standard-artifact
 operational criterion**; fresh source equivalence remains `not-run` diagnostic
 evidence rather than an inherited verdict.
 
+## 2026-07-20 — GLIC MSE q1–q6
+
+`conf/plan/glic-mse.yaml` integrates the six-point official MSE curve from
+`UnoC-727/GLIC` revision `53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326`.
+The self-contained card uses the isolated `lic-glic` UV group for
+`PyWavelets`; it creates fixed Haar filters only, while graph construction,
+network execution and actual coding run on CUDA. The card preserves the author
+evaluator's trailing edge-replicated padding to a multiple of 128.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-l0017 | `260959c0ee47703d443b4bdef98a3bf95febc4eaf3a2641db08433c80224bf84` | `f2feb8917f5820dcffe6e32be9cca75d52d2bd8828ceb6e35eec8f9330e676bd` |
+| mse-l0035 | `2ce467fd8921b05382a7666ac5be86ae5fa4c918900f93d42e3245ea88c66f50` | `ce69460574013007b0f8b9d3ab83b1fefcaa2c99629761f7b76b666744ea1370` |
+| mse-l0067 | `9821ce85172bbe5fa3683cc1832aa64cba71bb8f50b106c13e3c46f6b7f9919f` | `7b1da4595cf5132e3293f84ea709149d21ce47fca456ebf59ccb4fe369d5d101` |
+| mse-l013 | `8f9c6bdbdd75f16e94f9ae850944b8b86a21db25ee42fa80038a5361b8a4cf88` | `a5ae181f64fa19e9ae4fcc4cc84ef256d01619e866302e35dfe6d338cfabfd4f` |
+| mse-l025 | `bd5668c330373dcbfea6ca84807f7f5f66c117153bdcd6eb3e6d9c5673733295` | `2dd7d520ec0f990d3aa20d424d561d181d83dbd016111f486a73257aa0e73693` |
+| mse-l05 | `a15f6a1d3bebd8eddc68a3e5f3d5f8ca3e28972b429e10bdfbe01b3a7d45f225` | `7b536d193873b0867cadfb6c14e3cda8b6ddc488f6bd019b89d439f620295c3c` |
+
+All six existing standard artifacts were metadata-validated and fresh
+strict-loaded before the CUDA batch. One batch
+(`/tmp/glic-mse-full.json`) completed actual+estimate coding for every label
+on Kodak / CLIC20-pro-val / Tecnick (24 / 41 / 100 images), with per-image
+macro averaging and original-pixel payload denominators.
+`my/validate_eval_v3_result.py` passed: all `1,980` image-mode records are
+complete and finite, live artifact hashes match the card, and every
+dataset-average rate gap is below 3%.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | Actual PSNR | Actual MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0017 | Kodak | 24 | 0.111467150 | 0.109770888 | 1.521759% | 29.231391 | 0.928979931 |
+| mse-l0017 | CLIC20-pro-val | 41 | 0.084551886 | 0.083888944 | 0.784066% | 31.134900 | 0.945694718 |
+| mse-l0017 | Tecnick | 100 | 0.094447111 | 0.093749733 | 0.738379% | 31.409749 | 0.955326599 |
+| mse-l0035 | Kodak | 24 | 0.186323378 | 0.184404079 | 1.030090% | 30.977665 | 0.953388741 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.138369411 | 0.137482438 | 0.641018% | 32.756108 | 0.962630547 |
+| mse-l0035 | Tecnick | 100 | 0.143905111 | 0.143022916 | 0.613039% | 33.040152 | 0.968073577 |
+| mse-l0067 | Kodak | 24 | 0.283104791 | 0.280809885 | 0.810621% | 32.660314 | 0.968859784 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.206886548 | 0.205748806 | 0.549935% | 34.241114 | 0.973250649 |
+| mse-l0067 | Tecnick | 100 | 0.204928222 | 0.203807941 | 0.546670% | 34.507206 | 0.976197972 |
+| mse-l013 | Kodak | 24 | 0.416710748 | 0.413909099 | 0.672324% | 34.422889 | 0.979368215 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.301037452 | 0.299501478 | 0.510227% | 35.744196 | 0.980620249 |
+| mse-l013 | Tecnick | 100 | 0.288882000 | 0.287452838 | 0.494722% | 35.962113 | 0.982201830 |
+| mse-l025 | Kodak | 24 | 0.587761773 | 0.584586846 | 0.540172% | 36.206634 | 0.986154435 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.427565045 | 0.425741796 | 0.426426% | 37.253586 | 0.985939805 |
+| mse-l025 | Tecnick | 100 | 0.401048444 | 0.399374178 | 0.417472% | 37.386382 | 0.986627868 |
+| mse-l05 | Kodak | 24 | 0.821465386 | 0.817565979 | 0.474689% | 38.122461 | 0.990804461 |
+| mse-l05 | CLIC20-pro-val | 41 | 0.611298449 | 0.608852514 | 0.400121% | 38.869359 | 0.990031870 |
+| mse-l05 | Tecnick | 100 | 0.566214667 | 0.564046621 | 0.382902% | 38.892205 | 0.990106354 |
+
+The author README's public R-D arrays are the reference, with an important
+protocol qualification: they do not identify whether their displayed bpp is
+the forward estimate or coded payload, although the released `test.py` reports
+both. The integrated **estimated** bpp values match those arrays most closely:
+the largest absolute delta is `0.002204079` bpp (mse-l0035 / Kodak), and the
+largest PSNR delta is `0.022300` dB (mse-l0017 / CLIC20-pro-val). Actual bpp is
+expectedly higher because of finite bitstream payloads; its largest absolute
+delta to the README bpp is `0.004123378`.
+
+For the source diagnostic, the original author model was run with only its
+release-era `HyperpriorLatentCodec` constructor replaced by the local legacy
+wrapper required by the current CompressAI ABI. On `kodim01.png` at mse-l013,
+the patched source and standard artifact had zero maximum difference for
+forward reconstruction, y/z likelihoods and actual reconstruction, and both
+emitted 36,308 payload bytes. This is diagnostic evidence, not a substituted
+full-dataset source-equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**. No
+point inherits source equivalence from another rate; source diagnostics are
+`not-run` except the explicitly documented mse-l013 one-image probe.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

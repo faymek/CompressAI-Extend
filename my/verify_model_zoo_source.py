@@ -245,6 +245,7 @@ def verify_point(
     multiple = int(eval_cfg.get("input_multiple", 64))
     min_input_size = int(eval_cfg.get("min_input_size", 0))
     padding = str(eval_cfg.get("padding", "trailing"))
+    padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     to_tensor = ToTensor()
 
     maxima = {
@@ -266,6 +267,7 @@ def verify_point(
             multiple,
             min_input_size=min_input_size,
             padding=padding,
+            padding_mode=padding_mode,
         )
         source_forward = source(padded)
         standard_forward = standard(padded)

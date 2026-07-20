@@ -284,6 +284,7 @@ def verify_point(
     multiple = int(eval_cfg.get("input_multiple", 128))
     min_input_size = int(eval_cfg.get("min_input_size", 0))
     padding = str(eval_cfg.get("padding", "symmetric"))
+    padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     to_tensor = ToTensor()
     maxima = {"forward": 0.0, "likelihood": 0.0, "actual": 0.0}
     overhead_bytes = []
@@ -297,6 +298,7 @@ def verify_point(
             multiple,
             min_input_size=min_input_size,
             padding=padding,
+            padding_mode=padding_mode,
         )
         author_forward = author(padded)
         standard_forward = standard(padded)

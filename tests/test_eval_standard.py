@@ -30,6 +30,24 @@ def test_pad_to_multiple_defaults_to_trailing_padding():
     assert torch.equal(padded[..., :3, :5], image)
 
 
+def test_pad_to_multiple_can_replicate_author_protocol_edges():
+    image = torch.arange(45, dtype=torch.float32).view(1, 3, 3, 5)
+
+    padded, _, _ = pad_to_multiple(
+        image, 4, padding="trailing", padding_mode="replicate"
+    )
+
+    assert padded.shape[-2:] == (4, 8)
+    assert torch.equal(padded[..., :3, :5], image)
+    assert torch.equal(padded[..., :3, 5:], image[..., :3, -1:].expand(-1, -1, -1, 3))
+    assert torch.equal(padded[..., 3:, :], padded[..., 2:3, :])
+
+
+def test_pad_to_multiple_rejects_unknown_padding_mode():
+    with pytest.raises(ValueError, match="padding_mode"):
+        pad_to_multiple(torch.ones(1, 3, 3, 5), 4, padding_mode="reflect")
+
+
 def test_measure_quality_can_match_official_8bit_protocol():
     image = torch.zeros(1, 3, 256, 256)
     reconstruction = torch.full_like(image, 0.001)
