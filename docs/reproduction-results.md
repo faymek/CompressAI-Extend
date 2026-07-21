@@ -1989,6 +1989,73 @@ Status: **integrated under the standard-artifact operational criterion**. The
 file-container path is a QARV card protocol, not a change to ordinary
 CompressAI payload accounting.
 
+## 2026-07-21 — MSINN-VRLIC msinn-vrlic/anchor8-mse MSE / PSNR curve
+
+`conf/plan/msinn-vrlic-anchor8-mse.yaml` integrates the official anchor8
+checkpoint as one MSE q0–q7 variable-rate curve. The raw state direct
+strict-loads into `compressai.models.msinn.MSINN` without a converter; one
+CDF-updated standard artifact is shared by all labels and `qp_index` is a
+non-state runtime setting. The model is a `CompressionModel`, uses native
+CompressAI residual blocks, Gaussian conditional, CDF table generation and
+rANS, and keeps only the source-specific invertible / checkerboard / post-net
+logic model-local.
+
+| Field | Value |
+|---|---|
+| Raw checkpoint | `weights/raw/msinn/msinn_anchor8.pth.tar`, SHA-256 `b0033cc33b4001fd696835621abf189617195ad6ca121386ff89e03ed4b3c5f4` |
+| Standard artifact | `weights/msinn/anchor8-mse.caext.pth`, SHA-256 `96da5214aa9637cef6aefe71cfa47b8bb6df44eea59286662bc427325998ca65` |
+| Result artifact | ignored `results/msinn-vrlic-anchor8-mse.json`, SHA-256 `fb06afc894bad1ae59c4dea39e2a47e74f5286c167fdb44b87513c58f752e8bd` |
+| Author code | fixed hytu99/MSINN-VRLIC `ed78e3968748f9c444df0b2790f19ffe97a3d9c2`; the fixed checkout contains no LICENSE/COPYING/NOTICE file, so provenance is retained without vendoring it |
+| Runtime | no card-local UV group or third-party compute library; CUDA network/context/reconstruction with normal CPU rANS boundary |
+| Protocol | symmetric constant padding to 64; rounded 8-bit RGB PSNR/MS-SSIM; one ordinary rANS payload stream per image, per original pixel |
+
+The validator accepted all `8 × 2 × (24 Kodak + 41 CLIC20-pro-val + 100
+Tecnick) = 2,640` records: actual and estimate file sets/order are complete,
+every metric is finite, each standard artifact fresh strict-loads, and all
+24 aggregate rate gaps are at or below 3%.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| q0 | Kodak | 24 | 0.134077284 | 0.133716047 | 0.269424301% | 28.913342687 | 0.937308457990 |
+| q0 | CLIC20-pro-val | 41 | 0.105039657 | 0.105958597 | 0.874849946% | 30.754044840 | 0.950730431371 |
+| q0 | Tecnick | 100 | 0.115628889 | 0.117309952 | 1.453843839% | 30.727331020 | 0.957950499058 |
+| q1 | Kodak | 24 | 0.200419108 | 0.199805980 | 0.305922825% | 30.460687143 | 0.955707172553 |
+| q1 | CLIC20-pro-val | 41 | 0.153166652 | 0.154103498 | 0.611651773% | 32.209719628 | 0.963753442939 |
+| q1 | Tecnick | 100 | 0.162054000 | 0.163732037 | 1.035480069% | 32.304067968 | 0.968626338840 |
+| q2 | Kodak | 24 | 0.294216580 | 0.293273405 | 0.320571519% | 32.096966016 | 0.969049843649 |
+| q2 | CLIC20-pro-val | 41 | 0.219739006 | 0.220679185 | 0.427861582% | 33.679684098 | 0.973127631153 |
+| q2 | Tecnick | 100 | 0.224159556 | 0.225737066 | 0.703744445% | 33.826835959 | 0.976216147542 |
+| q3 | Kodak | 24 | 0.428809272 | 0.427124485 | 0.392898863% | 33.877379874 | 0.978729481498 |
+| q3 | CLIC20-pro-val | 41 | 0.315221502 | 0.315621435 | 0.126873852% | 35.223006071 | 0.980126173031 |
+| q3 | Tecnick | 100 | 0.311485778 | 0.312587366 | 0.353655969% | 35.379221653 | 0.981936557889 |
+| q4 | Kodak | 24 | 0.606333415 | 0.603809378 | 0.416278727% | 35.713675579 | 0.985359405478 |
+| q4 | CLIC20-pro-val | 41 | 0.444819614 | 0.444812690 | 0.001556447% | 36.766838583 | 0.985222383243 |
+| q4 | Tecnick | 100 | 0.429643111 | 0.430258052 | 0.143128291% | 36.892356741 | 0.986127923131 |
+| q5 | Kodak | 24 | 0.835598416 | 0.831915734 | 0.440723944% | 37.568455651 | 0.989817967017 |
+| q5 | CLIC20-pro-val | 41 | 0.619558537 | 0.618724644 | 0.134594790% | 38.309959722 | 0.989001881786 |
+| q5 | Tecnick | 100 | 0.591056889 | 0.590740040 | 0.053607139% | 38.382770541 | 0.989277939200 |
+| q6 | Kodak | 24 | 1.114559597 | 1.109642857 | 0.441137493% | 39.324554093 | 0.992738254368 |
+| q6 | CLIC20-pro-val | 41 | 0.841205022 | 0.839486869 | 0.204249061% | 39.773123343 | 0.991697386998 |
+| q6 | Tecnick | 100 | 0.801460889 | 0.800071466 | 0.173361292% | 39.797812788 | 0.991629407406 |
+| q7 | Kodak | 24 | 1.448825412 | 1.442418120 | 0.442240437% | 40.933431956 | 0.994618249436 |
+| q7 | CLIC20-pro-val | 41 | 1.113872251 | 1.110969893 | 0.260564762% | 41.117120486 | 0.993578470335 |
+| q7 | Tecnick | 100 | 1.068060444 | 1.065329489 | 0.255692942% | 41.107630956 | 0.993374391198 |
+
+The author `RD_data.md` uses the same anchor8 q0–q7 order and reports rounded
+aggregate actual bpp / RGB PSNR for Kodak, CLIC Pro Valid 2020 and Tecnick.
+The largest absolute target-versus-author differences are: Kodak
+`0.000559597439` bpp / `0.005445906972` dB; nominal CLIC20 validation
+`0.000441462558` bpp / `0.004044840175` dB; Tecnick `0.000485777778` bpp /
+`0.004067967546` dB. The target `CLIC20-pro-val` name matches the author's
+CLIC Pro Valid 2020 label, but file-snapshot identity is not independently
+established, so that comparison remains protocol-qualified rather than a
+per-image equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**.
+No author-source equivalence probe was needed for the full curve; the complete
+standard artifact, actual coding and three-dataset verdict independently cover
+each q label.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

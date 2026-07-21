@@ -1,0 +1,107 @@
+# One self-contained MSE variable-rate card for the released MSINN anchor8 checkpoint.
+id: msinn-vrlic
+run_id: anchor8-mse
+
+card:
+  name: "MSINN-VRLIC: Multi-Scale Invertible Neural Network"
+  family: msinn-vrlic
+  aliases: [MSINN, MSINN-VRLIC, msinn_anchor8]
+  release: author-github-anchor8-2025-03
+  variant: multi-scale-invertible-anchor8
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2503.21284
+  implementation:
+    url: https://github.com/hytu99/MSINN-VRLIC
+    revision: ed78e3968748f9c444df0b2790f19ffe97a3d9c2
+    license: no-license-file-found-at-fixed-revision
+    provenance: official-author-code-and-google-drive-checkpoint
+  runtime:
+    uv_group: none
+    third_party_compute: none
+    native_extension: none
+    actual_coding: "One CompressAI BufferedRansEncoder stream: five low-to-high scale slices, anchor symbols followed by checkerboard non-anchor symbols."
+    device_boundary: "Network transforms, context analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-rd-data-published-values
+    reference_protocol: "The author evaluates anchor_num=8 indexes 0–7 with symmetric zero padding to 64, rounded 8-bit RGB PSNR/MS-SSIM, and ordinary one-stream payload bpp. RD_data names Kodak, CLIC Pro Valid 2020, and Tecnick; target CLIC20-pro-val identity remains an explicit comparison check."
+    source_equivalence: "Not run. A fixed author-source probe remains diagnostic only and is not needed for this complete standard-artifact verdict."
+    standard_batch: {status: passed, result: results/msinn-vrlic-anchor8-mse.json, sha256: fb06afc894bad1ae59c4dea39e2a47e74f5286c167fdb44b87513c58f752e8bd, records: 2640}
+    integrated_points: [q0, q1, q2, q3, q4, q5, q6, q7]
+    remaining_points: []
+
+model:
+  type: compressai.models.msinn.MSINN
+  N: 128
+  M: 192
+  depths: [4, 4, 4, 4]
+  flow_permutation: invconv
+  flow_coupling: affine
+  use_act_norm: true
+  post_process: true
+  lrp: true
+  sc_type: multi_ckbd
+  spatial_context_num: 5
+  anchor_num: 8
+
+load:
+  prepare_pretrained: true
+  default: q0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  metric_round_to_8bit: true
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q0: {run_id: anchor8-mse, runtime: {qp_index: 0}, card: {qp_index: 0, lambda: 0.0018}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q1: {run_id: anchor8-mse, runtime: {qp_index: 1}, card: {qp_index: 1, lambda: 0.0035}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q2: {run_id: anchor8-mse, runtime: {qp_index: 2}, card: {qp_index: 2, lambda: 0.0067}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q3: {run_id: anchor8-mse, runtime: {qp_index: 3}, card: {qp_index: 3, lambda: 0.0130}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q4: {run_id: anchor8-mse, runtime: {qp_index: 4}, card: {qp_index: 4, lambda: 0.0250}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q5: {run_id: anchor8-mse, runtime: {qp_index: 5}, card: {qp_index: 5, lambda: 0.0483}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q6: {run_id: anchor8-mse, runtime: {qp_index: 6}, card: {qp_index: 6, lambda: 0.0932}, standard: weights/msinn/anchor8-mse.caext.pth}
+  q7: {run_id: anchor8-mse, runtime: {qp_index: 7}, card: {qp_index: 7, lambda: 0.1800}, standard: weights/msinn/anchor8-mse.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/msinn/msinn_anchor8.pth.tar
+      canonical_filename: msinn_anchor8.pth.tar
+      url: https://drive.google.com/file/d/17l_RHPRlWTGirBr4iIQ29GcD3_85s94r/view
+      sha256: b0033cc33b4001fd696835621abf189617195ad6ca121386ff89e03ed4b3c5f4
+      state_dict_key: state_dict
+      weights_only: true
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  q0: {}
+  q1: {}
+  q2: {}
+  q3: {}
+  q4: {}
+  q5: {}
+  q6: {}
+  q7: {}
