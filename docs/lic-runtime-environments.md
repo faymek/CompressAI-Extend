@@ -7,6 +7,7 @@ matching UV dependency group for the card being executed.
 | Card family | UV group | Extra dependency | Native boundary |
 |---|---|---|---|
 | LALIC | `lic-lalic` | `ninja>=1.11,<2`; `einops` is already a base dependency | JIT-built BiWKV4 forward CUDA operator; inference-only |
+| TinyLIC | `lic-tinylic` | `ninja>=1.11,<2` | The author-compatible NATTEN QK/RPB and AV CUDA sources compile lazily into the UV cache; model transforms run on CUDA and native CompressAI rANS remains on its normal CPU boundary |
 | GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
 | MambaIC | `lic-mambaic` | pinned VMamba `selective-scan` core revision `5cb8c1428e658eac023513f967d9f202a6687b8e`; `ninja>=1.11,<2` | `selective_scan_cuda_core` runs VMamba v2 scans on CUDA; only its independent recurrence states are scheduled sequentially for full-resolution CLIC memory, while grouped projections, parameters, CDFs, and streams retain the source layout |
 | WeConvene | `lic-weconvene` | `PyWavelets>=1.4,<2` | PyWavelets materializes fixed Haar filters; generic grouped-convolution DWT/IDWT, network transforms, and model-local LF→HF three-stream rANS schedule run through the normal CUDA model / CPU entropy-coder boundary |
@@ -23,6 +24,21 @@ The CUDA toolkit must match the major/minor CUDA build reported by PyTorch.
 The current host's PyTorch build is CUDA 12.8, so the command selects
 `/usr/local/cuda-12.8` instead of the system-default CUDA 12.1 toolkit. The
 compiled extension is a cache artifact, not a repository or checkpoint asset.
+
+For TinyLIC, load only its isolated group before instantiating the model; its
+NATTEN import compiles the author-compatible CUDA kernels on first use:
+
+```bash
+CUDA_HOME=/usr/local/cuda-12.8 CUDA_VISIBLE_DEVICES=0 \
+uv run --group eval --group lic-tinylic python my/eval_v3.py \
+  conf/plan/tinylic-mse.yaml --mode both --result /tmp/tinylic-mse.json
+```
+
+The NATTEN kernels are not a base CompressAI dependency and must not be
+imported through `compressai.layers.__init__`; TinyLIC imports its private
+opt-in layer directly. The model carries tiny state-free DropPath/MLP helpers
+locally rather than adding `timm`; the compiled NATTEN modules remain cache
+artifacts.
 
 When a later manual model needs an additional compute backend (for example a
 scan or linear-attention package), create a separate `lic-<family>` extra and

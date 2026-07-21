@@ -1856,6 +1856,90 @@ target.
 Status: **integrated under the standard-artifact operational criterion**. No
 rate-gap exception or known-problem marker is needed for this card.
 
+## 2026-07-21 — TinyLIC MSE q1–q8
+
+`conf/plan/tinylic-mse.yaml` integrates the eight public MSE checkpoints for
+[TinyLIC](https://arxiv.org/abs/2204.11448), using author repository revision
+[`b9081f7c4d18fc704babeb50f68c610ccff8791e`](https://github.com/lumingzzz/TinyLIC/tree/b9081f7c4d18fc704babeb50f68c610ccff8791e).
+The Apache-2.0 raw `state_dict` checkpoints direct strict-load into
+`compressai.models.tinylic.TinyLIC(N=128, M=320)`: `prepare` verifies raw
+provenance, updates CDF state, and writes standard artifacts; it has no
+converter. The private `lic-tinylic` UV group contains only `ninja` for lazy
+compilation of the packaged author-compatible NATTEN CUDA sources. It does
+not add `timm` or expose NATTEN through the public `compressai.layers` API.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| mse-q1 | `733c0adb10ef26c9b090d11c18706f32946048b34ba812767e82e2d47687de56` | `81a2dc09aad5e973d540dd1cbba16dd2d6d580c8dd69412c14389ca0d850ef22` |
+| mse-q2 | `10e1d4345def5c48b34f120cfd63b91ce48987ae3051fca3be3f6c418dc0a7f5` | `ff84bb900d1fe931ddd58908d456bdad1341d5982b94e1f0d8e85b4c9e19c4f2` |
+| mse-q3 | `5a9f7ac25a80ddbf76afc9f11e843beb8d91fcbcb40585b42c5179e5c7abdde1` | `6a504670ffc52f2b944b9167a5a55f2f83562bb0b06c866c564c6922590f4e54` |
+| mse-q4 | `8a909f40c8a8cac265c20d0467cef08e43d7cc84270f6d9af8f5c2e8a0e88475` | `41c9f39f6d599be4e58240205c146a1b9135cc9538a96cedfd58bd886d600696` |
+| mse-q5 | `3999085efe034feded7cf10c592b0cbdd034b4397b43df8b83255a493dd835b4` | `ef76f4da297430fae416a45232261b826590698c6ad07fd7df458a1f94b30cb3` |
+| mse-q6 | `5d6bd8b91a7ea49d62118a93ada90f60b406b3dd43ae9b2e76c16a8f441ec9fa` | `096d3aad689301e07b073b2895ffa27633563f33721030e94930cf9136fca8e4` |
+| mse-q7 | `d81c3ee7dba64e7a90b941f85297c2d71aa89f0ffba00512489bd3547e00c5ab` | `c44a14e3ad35633fba2ae898d1a53151ceee69dac4ef43fe837d8ba5e5a7ea55` |
+| mse-q8 | `6934af6554626698953b942672f5c8053ed3cec230dcb79c2c7a2570c57e22d1` | `5d01760ff38f1e0efcf329dbf2419bb14b6fff5bcd25158996e666ae2fabdd75` |
+
+The first candidate used PyTorch `pixel_unshuffle` / `pixel_shuffle` for the
+author's checkerboard helpers. That is not a harmless substitution: TinyLIC's
+source `Space2Depth` orders channels as `(row_offset, column_offset, channel)`,
+whereas PyTorch orders them as `(channel, row_offset, column_offset)`. Since
+the following context stages split fixed channel ranges, this caused the
+previous 25–51% estimated/actual gaps. The compatibility model now retains the
+source reshape/permute order and its inverse. A q1 `kodim01.png` CUDA
+author-source diagnostic then produced the same y rANS stream SHA-256
+`f03edef1866f218cc56b804e24da625b1ebd5801ba6fa710a48f79a18041bb6f` and
+the same `(y, z)` lengths `(8008, 616)` as the author probe (payload
+`0.175455729` bpp). Source and target forward reconstruction/y-likelihood also
+match in the controlled probe. Current and historical entropy-bottleneck CDF
+tables differ, so no whole-curve or full-container byte-identity claim is made.
+
+The finished CUDA standard-artifact batch result is
+`results/tinylic-mse.json`, SHA-256
+`9c3f645580cd7929b1ab1ee616293ba2a84b2c696cb18d957ad9beff21e40dd0`.
+`my/validate_eval_v3_result.py` accepted all
+`8 × 2 × (24 + 41 + 100) = 2,640` Kodak / CLIC20-pro-val / Tecnick image-mode
+records: file coverage and ordering are complete, every value is finite, every
+artifact fresh strict-loads with its live hash, and every rate gap passes 3%.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-q1 | Kodak | 24 | 0.124230279 | 0.123706022 | 0.422004% | 29.126039 | 0.931129910 |
+| mse-q1 | CLIC20-pro-val | 41 | 0.092951572 | 0.092573511 | 0.406729% | 31.038373 | 0.946660975 |
+| mse-q1 | Tecnick | 100 | 0.103312222 | 0.102893274 | 0.405516% | 31.099090 | 0.955263475 |
+| mse-q2 | Kodak | 24 | 0.202765571 | 0.201972086 | 0.391331% | 30.702260 | 0.953185566 |
+| mse-q2 | CLIC20-pro-val | 41 | 0.149612109 | 0.149072100 | 0.360939% | 32.479397 | 0.962241355 |
+| mse-q2 | Tecnick | 100 | 0.155208667 | 0.154677020 | 0.342537% | 32.563882 | 0.967295640 |
+| mse-q3 | Kodak | 24 | 0.310255263 | 0.308895818 | 0.438170% | 32.371890 | 0.968724874 |
+| mse-q3 | CLIC20-pro-val | 41 | 0.224479408 | 0.223502910 | 0.435006% | 33.977146 | 0.973046828 |
+| mse-q3 | Tecnick | 100 | 0.220884444 | 0.219902277 | 0.444652% | 34.023500 | 0.975632591 |
+| mse-q4 | Kodak | 24 | 0.461605496 | 0.459668959 | 0.419522% | 34.131795 | 0.979264369 |
+| mse-q4 | CLIC20-pro-val | 41 | 0.332522712 | 0.331160097 | 0.409781% | 35.494391 | 0.980452285 |
+| mse-q4 | Tecnick | 100 | 0.316359556 | 0.315112332 | 0.394243% | 35.524482 | 0.981756175 |
+| mse-q5 | Kodak | 24 | 0.651153564 | 0.648442416 | 0.416361% | 35.821812 | 0.986004422 |
+| mse-q5 | CLIC20-pro-val | 41 | 0.471344952 | 0.469252548 | 0.443922% | 36.936372 | 0.985650359 |
+| mse-q5 | Tecnick | 100 | 0.440764000 | 0.438985419 | 0.403522% | 36.837202 | 0.986156937 |
+| mse-q6 | Kodak | 24 | 0.903415256 | 0.900280581 | 0.346981% | 37.703528 | 0.990612944 |
+| mse-q6 | CLIC20-pro-val | 41 | 0.671888481 | 0.669631440 | 0.335925% | 38.504769 | 0.989759617 |
+| mse-q6 | Tecnick | 100 | 0.622880222 | 0.620968477 | 0.306920% | 38.373525 | 0.989770978 |
+| mse-q7 | Kodak | 24 | 1.215474447 | 1.211248238 | 0.347700% | 39.555170 | 0.993589513 |
+| mse-q7 | CLIC20-pro-val | 41 | 0.931681147 | 0.928234503 | 0.369938% | 40.110362 | 0.992796225 |
+| mse-q7 | Tecnick | 100 | 0.875078222 | 0.872197568 | 0.329188% | 39.976665 | 0.992603709 |
+| mse-q8 | Kodak | 24 | 1.616482205 | 1.611061814 | 0.335320% | 41.295123 | 0.995624793 |
+| mse-q8 | CLIC20-pro-val | 41 | 1.289175204 | 1.284551300 | 0.358671% | 41.694922 | 0.994961432 |
+| mse-q8 | Tecnick | 100 | 1.238392889 | 1.233692978 | 0.379517% | 41.533381 | 0.994862228 |
+
+The author repository's bundled `Inference (ans)` arrays are a
+protocol-qualified R-D reference. Across the 24 displayed points, the largest
+absolute difference from the author's rounded curve is `0.000482205` actual
+bpp, `0.005078` dB PSNR, and `0.000052285` MS-SSIM. The author does not state
+the padding, dataset snapshot, or aggregation used for those arrays, so this
+is curve-level evidence rather than an exact per-image equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**. Each
+of the eight MSE labels completed its own full three-dataset actual+estimate
+verdict; the fixed q1 source diagnostic is evidence only and is not inherited
+by another rate point or by TinyLIC MS-SSIM.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

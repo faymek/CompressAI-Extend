@@ -83,6 +83,12 @@ wavelet = [
 lalic = [
   "ninja>=1.11,<2",
 ]
+tinylic = [
+  # TinyLIC compiles its author-compatible NATTEN CUDA kernels lazily. The
+  # model keeps the small Transformer utility layers local, so no timm import
+  # leaks into the base installation.
+  "ninja>=1.11,<2",
+]
 glic = [
   "PyWavelets>=1.4,<2",
   "pytorch_wavelets",
@@ -144,6 +150,9 @@ eval = [
   "pyiqa>=0.1.12,<0.2",
 ]
 lic-lalic = [
+  "ninja>=1.11,<2",
+]
+lic-tinylic = [
   "ninja>=1.11,<2",
 ]
 lic-glic = [

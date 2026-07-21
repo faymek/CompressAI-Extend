@@ -1,0 +1,150 @@
+# One self-contained MSE R-D card for the eight released TinyLIC checkpoints.
+id: tinylic
+run_id: mse-q4
+
+card:
+  name: "High-Efficiency Lossy Image Coding Through Adaptive Neighborhood Information Aggregation"
+  family: tinylic
+  aliases: [TinyLIC]
+  release: github-author-release-2022-12
+  variant: adaptive-neighborhood-information-aggregation
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2204.11448
+  implementation:
+    url: https://github.com/lumingzzz/TinyLIC
+    revision: b9081f7c4d18fc704babeb50f68c610ccff8791e
+    license: Apache-2.0
+    provenance: author-code-and-author-released-checkpoints
+  runtime:
+    uv_group: lic-tinylic
+    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --group eval --group lic-tinylic"
+    third_party_compute: "ninja>=1.11,<2 compiles the packaged author-compatible NATTEN QK/RPB and AV CUDA extensions lazily; no third-party Python attention package is imported."
+    native_extension: caext_tinylic_nattenav_cuda + caext_tinylic_nattenqkrpb_cuda
+    actual_coding: "One buffered CompressAI rANS y stream plus one entropy-bottleneck z stream per image, following the author four-stage multiscale context schedule."
+    device_boundary: "Network transforms, NATTEN attention, CDF/index analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-repository-mse-json-inference-ans
+    reference_protocol: "The author repository labels its bundled Kodak/CLIC/Tecnick JSON curves as 'Inference (ans)' but does not record this evaluator's symmetric-to-256 padding, current dataset snapshots, or macro aggregation. The final R-D levels agree within rounding; compare protocol-qualified curve levels rather than require per-image identity."
+    source_equivalence: "Diagnostic only: after restoring the author Space2Depth channel order, q1/kodim01 forward output and y rANS stream match the author-source probe; whole-curve byte identity is not claimed."
+    standard_batch:
+      status: complete
+      result: results/tinylic-mse.json
+      sha256: 9c3f645580cd7929b1ab1ee616293ba2a84b2c696cb18d957ad9beff21e40dd0
+      records: 2640
+    integrated_points: [mse-q1, mse-q2, mse-q3, mse-q4, mse-q5, mse-q6, mse-q7, mse-q8]
+    remaining_points: []
+
+model:
+  type: compressai.models.tinylic.TinyLIC
+  N: 128
+  M: 320
+
+load:
+  prepare_pretrained: true
+  default: mse-q4
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 256
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-q1: {run_id: mse-q1, standard: weights/tinylic/mse-q1.caext.pth}
+  mse-q2: {run_id: mse-q2, standard: weights/tinylic/mse-q2.caext.pth}
+  mse-q3: {run_id: mse-q3, standard: weights/tinylic/mse-q3.caext.pth}
+  mse-q4: {run_id: mse-q4, standard: weights/tinylic/mse-q4.caext.pth}
+  mse-q5: {run_id: mse-q5, standard: weights/tinylic/mse-q5.caext.pth}
+  mse-q6: {run_id: mse-q6, standard: weights/tinylic/mse-q6.caext.pth}
+  mse-q7: {run_id: mse-q7, standard: weights/tinylic/mse-q7.caext.pth}
+  mse-q8: {run_id: mse-q8, standard: weights/tinylic/mse-q8.caext.pth}
+
+prepare:
+  _defaults:
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 256}
+  mse-q1:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q1.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q1.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q1.pth.tar&dl=1"
+      sha256: 733c0adb10ef26c9b090d11c18706f32946048b34ba812767e82e2d47687de56
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q2:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q2.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q2.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q2.pth.tar&dl=1"
+      sha256: 10e1d4345def5c48b34f120cfd63b91ce48987ae3051fca3be3f6c418dc0a7f5
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q3:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q3.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q3.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q3.pth.tar&dl=1"
+      sha256: 5a9f7ac25a80ddbf76afc9f11e843beb8d91fcbcb40585b42c5179e5c7abdde1
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q4:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q4.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q4.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q4.pth.tar&dl=1"
+      sha256: 8a909f40c8a8cac265c20d0467cef08e43d7cc84270f6d9af8f5c2e8a0e88475
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q5:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q5.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q5.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q5.pth.tar&dl=1"
+      sha256: 3999085efe034feded7cf10c592b0cbdd034b4397b43df8b83255a493dd835b4
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q6:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q6.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q6.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q6.pth.tar&dl=1"
+      sha256: 5d6bd8b91a7ea49d62118a93ada90f60b406b3dd43ae9b2e76c16a8f441ec9fa
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q7:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q7.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q7.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q7.pth.tar&dl=1"
+      sha256: d81c3ee7dba64e7a90b941f85297c2d71aa89f0ffba00512489bd3547e00c5ab
+      state_dict_key: state_dict
+      weights_only: true
+  mse-q8:
+    source:
+      path: weights/raw/tinylic/mse/checkpoint_q8.pth.tar
+      canonical_filename: pretrained/mse/checkpoint_q8.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fmse%2Fcheckpoint_q8.pth.tar&dl=1"
+      sha256: 6934af6554626698953b942672f5c8053ed3cec230dcb79c2c7a2570c57e22d1
+      state_dict_key: state_dict
+      weights_only: true

@@ -508,6 +508,9 @@ glic = [
 lalic = [
     { name = "ninja" },
 ]
+tinylic = [
+    { name = "ninja" },
+]
 mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
@@ -570,6 +573,9 @@ lic-glic = [
 lic-lalic = [
     { name = "ninja" },
 ]
+lic-tinylic = [
+    { name = "ninja" },
+]
 lic-mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
@@ -605,6 +611,7 @@ requires-dist = [
     { name = "ninja", marker = "extra == 'cmic'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'lalic'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'mambaic'", specifier = ">=1.11,<2" },
+    { name = "ninja", marker = "extra == 'tinylic'", specifier = ">=1.11,<2" },
     { name = "numpy", specifier = ">=1.24.4" },
     { name = "pandas", marker = "python_full_version < '3.9'", specifier = ">=2.0.3" },
     { name = "pandas", marker = "python_full_version >= '3.9'", specifier = ">=2.3.2" },
@@ -638,7 +645,7 @@ requires-dist = [
     { name = "typing-extensions", specifier = ">=4.0.0" },
     { name = "wheel", specifier = ">=0.32.0" },
 ]
-provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "glic", "cmic", "mambaic", "weconvene", "flic"]
+provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -675,6 +682,7 @@ lic-glic = [
     { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
 lic-lalic = [{ name = "ninja", specifier = ">=1.11,<2" }]
+lic-tinylic = [{ name = "ninja", specifier = ">=1.11,<2" }]
 lic-mambaic = [
     { name = "ninja", specifier = ">=1.11,<2" },
     { name = "selective-scan", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
