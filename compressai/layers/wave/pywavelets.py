@@ -46,7 +46,8 @@ def _require_pywavelets() -> None:
         return
     raise ModuleNotFoundError(
         "PyWavelets-backed wavelet layers require the optional dependency "
-        "`PyWavelets`. Install it via `pip install compressai[glic]`."
+        "`PyWavelets`. Install the card-specific `lic-*` UV group that "
+        "declares it."
     ) from _PYWAVELETS_IMPORT_ERROR
 
 

@@ -9,6 +9,7 @@ matching UV dependency group for the card being executed.
 | LALIC | `lic-lalic` | `ninja>=1.11,<2`; `einops` is already a base dependency | JIT-built BiWKV4 forward CUDA operator; inference-only |
 | GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
 | MambaIC | `lic-mambaic` | pinned VMamba `selective-scan` core revision `5cb8c1428e658eac023513f967d9f202a6687b8e`; `ninja>=1.11,<2` | `selective_scan_cuda_core` runs VMamba v2 scans on CUDA; only its independent recurrence states are scheduled sequentially for full-resolution CLIC memory, while grouped projections, parameters, CDFs, and streams retain the source layout |
+| WeConvene | `lic-weconvene` | `PyWavelets>=1.4,<2` | PyWavelets materializes fixed Haar filters; generic grouped-convolution DWT/IDWT, network transforms, and model-local LF→HF three-stream rANS schedule run through the normal CUDA model / CPU entropy-coder boundary |
 
 For LALIC, sync/run with the evaluator and model group together:
 
@@ -51,6 +52,15 @@ uv run --group eval --group lic-mambaic python my/eval_v3.py \
 loaded; normal MambaIC imports do this before their lazy extension import.
 The allocator setting is a process-wide memory policy for the full-resolution
 CLIC protocol, not a card/quality-specific cuDNN switch or a CPU fallback.
+
+For WeConvene, only its own group is required; the author source's unused
+``timm`` / ``einops`` imports are not target runtime dependencies:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 uv run --group eval --group lic-weconvene \
+  python my/eval_v3.py conf/plan/weconvene-mse.yaml --mode both \
+  --result /tmp/weconvene-mse.json
+```
 
 The GLIC card uses the author evaluator's trailing, edge-replicated padding
 protocol. `eval.padding_mode: replicate` is a card-level protocol choice; it

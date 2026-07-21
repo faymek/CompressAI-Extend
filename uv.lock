@@ -512,6 +512,9 @@ mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
 ]
+weconvene = [
+    { name = "pywavelets" },
+]
 pointcloud = [
     { name = "pyntcloud-yoda" },
 ]
@@ -571,6 +574,9 @@ lic-mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
 ]
+lic-weconvene = [
+    { name = "pywavelets" },
+]
 test = [
     { name = "plotly" },
     { name = "pytest" },
@@ -615,6 +621,7 @@ requires-dist = [
     { name = "pytorch-wavelets", marker = "extra == 'wavelet'" },
     { name = "pywavelets", marker = "extra == 'cmic'", specifier = ">=1.4,<2" },
     { name = "pywavelets", marker = "extra == 'glic'", specifier = ">=1.4,<2" },
+    { name = "pywavelets", marker = "extra == 'weconvene'", specifier = ">=1.4,<2" },
     { name = "range-coder", marker = "extra == 'flic'", specifier = "==1.1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.8.6" },
     { name = "scipy" },
@@ -631,7 +638,7 @@ requires-dist = [
     { name = "typing-extensions", specifier = ">=4.0.0" },
     { name = "wheel", specifier = ">=0.32.0" },
 ]
-provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "glic", "cmic", "mambaic", "flic"]
+provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "glic", "cmic", "mambaic", "weconvene", "flic"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -671,6 +678,9 @@ lic-lalic = [{ name = "ninja", specifier = ">=1.11,<2" }]
 lic-mambaic = [
     { name = "ninja", specifier = ">=1.11,<2" },
     { name = "selective-scan", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
+]
+lic-weconvene = [
+    { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
 test = [
     { name = "plotly" },

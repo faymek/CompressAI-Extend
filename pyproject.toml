@@ -99,6 +99,11 @@ mambaic = [
   "selective-scan",
   "ninja>=1.11,<2",
 ]
+weconvene = [
+  # PyWavelets only materializes the released Haar filters; grouped-conv DWT
+  # and all model execution remain in PyTorch on the selected CUDA device.
+  "PyWavelets>=1.4,<2",
+]
 flic = [
   # The author implementation writes its channel-autoregressive y stream with
   # this file-backed range coder. Keep it opt-in: importing the model itself
@@ -154,6 +159,9 @@ lic-cmic = [
 lic-mambaic = [
   "selective-scan",
   "ninja>=1.11,<2",
+]
+lic-weconvene = [
+  "PyWavelets>=1.4,<2",
 ]
 lic-flic = [
   "range-coder==1.1",

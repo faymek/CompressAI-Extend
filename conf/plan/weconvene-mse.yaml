@@ -1,0 +1,150 @@
+# Self-contained MSE curve card for the six released WeConvene checkpoints.
+id: weconvene
+run_id: mse-l013
+
+card:
+  name: "WeConvene: Learned Image Compression with Wavelet-Domain Convolution and Entropy Model"
+  family: weconvene
+  release: eccv-2024-author-release
+  variant: weconv-wecharm-haar-three-stream
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2407.09983
+  implementation:
+    url: https://github.com/fengyurenpingsheng/WeConvene
+    revision: 7fae6c47e6841e17e4a92e7debc84ed350c0093c
+    license: unspecified-no-license-file-at-audited-revision
+    provenance: author-code-and-user-provided-author-checkpoints
+  runtime:
+    uv_group: lic-weconvene
+    required_command: "uv run --group eval --group lic-weconvene"
+    third_party_compute: "PyWavelets materializes fixed Haar filters; all DWT/IDWT execution uses PyTorch grouped convolutions."
+    device_boundary: "Network transforms and grouped-convolution Haar execution run on CUDA; CompressAI entropy coding and rANS list handling remain on their normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-readme-rd-arrays-and-source-rerun-l013
+    source_equivalence: l013-kodim01-exact-payload-diagnostic
+    standard_batch: complete
+    integrated_points: [mse-l0025, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
+    remaining_points: []
+    boundary: "One six-point author MSE curve; model-local LF→HF three-stream rANS is required for source-equivalence."
+
+model:
+  type: compressai.models.weconvene.WeConvene
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 128
+  M: 320
+  num_slices: 5
+  max_support_slices: 5
+  wavelet: haar
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0025:
+    run_id: mse-l0025
+    card: {lambda: 0.0025}
+    standard: weights/weconvene/mse-l0025.caext.pth
+  mse-l0035:
+    run_id: mse-l0035
+    card: {lambda: 0.0035}
+    standard: weights/weconvene/mse-l0035.caext.pth
+  mse-l0067:
+    run_id: mse-l0067
+    card: {lambda: 0.0067}
+    standard: weights/weconvene/mse-l0067.caext.pth
+  mse-l013:
+    run_id: mse-l013
+    card: {lambda: 0.013}
+    standard: weights/weconvene/mse-l013.caext.pth
+  mse-l025:
+    run_id: mse-l025
+    card: {lambda: 0.025}
+    standard: weights/weconvene/mse-l025.caext.pth
+  mse-l05:
+    run_id: mse-l05
+    card: {lambda: 0.05}
+    standard: weights/weconvene/mse-l05.caext.pth
+
+prepare:
+  _defaults:
+    load:
+      strict: true
+    update: {force: true}
+    smoke: {size: 256}
+  mse-l0025:
+    source:
+      path: weights/raw/weconvene/0.0025175_checkpoint.pth.tar
+      canonical_filename: 0.0025/0.0025175_checkpoint.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: d3c2de247aa937d307c090cbfba8e3080d2c97a37875d1b31d5da2dd334cd13c
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/weconvene/0.0035175_checkpoint.pth.tar
+      canonical_filename: 0.0035/0.0035175_checkpoint.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: aa8ee3e55b266c8c57faeb3cf26e979e44787df674974d442d54e199a11ae4bb
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/weconvene/0.0067175_checkpoint.pth.tar
+      canonical_filename: 0.0067/0.0067175_checkpoint.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: f412b8d69971369d9cc420c48a98f597b32f7d3402f7792fbf6b28456d8be5e6
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/weconvene/0.013checkpoint_best.pth.tar
+      canonical_filename: 0.013/0.013checkpoint_best.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: 87e142cbe56f20af341d1364a598803faddde416c1c33760f50a96612eb1b0ed
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/weconvene/0.025175_checkpoint.pth.tar
+      canonical_filename: 0.025/0.025175_checkpoint.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: ea4b597e740615817f04dbe9160a820c7e266596594e5d0a3d2a638173e177d2
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l05:
+    source:
+      path: weights/raw/weconvene/0.05175_checkpoint.pth.tar
+      canonical_filename: 0.05/0.05175_checkpoint.pth.tar
+      url: https://pan.baidu.com/s/1VaD4yzY0mwbcWp1XKERnqw?pwd=0ih5
+      sha256: 361fb28a48e4e9b8d1b4a98cdcddef2286e83c94d7184b189587c02ca06f149c
+      state_dict_key: state_dict
+      weights_only: true

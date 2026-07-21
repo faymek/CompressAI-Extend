@@ -1751,6 +1751,67 @@ execution, converter, or global entropy-coder change was introduced.
 Status: **integrated with a user-accepted, documented problem**. The decision
 applies only to `mambaic/mse-l025`, not to another MambaIC point or objective.
 
+## 2026-07-21 — WeConvene MSE λ=0.0025–0.05
+
+`conf/plan/weconvene-mse.yaml` integrates the six released MSE checkpoints
+from [`fengyurenpingsheng/WeConvene` revision
+`7fae6c47e6841e17e4a92e7debc84ed350c0093c`](https://github.com/fengyurenpingsheng/WeConvene/tree/7fae6c47e6841e17e4a92e7debc84ed350c0093c).
+The audited source has no LICENSE/COPYING/NOTICE file, so its provenance is
+recorded but source code is not vendored. The target is a minimal compatibility
+implementation, not an author-runtime dependency.
+
+| Field | Value |
+|---|---|
+| Plan | `conf/plan/weconvene-mse.yaml` |
+| Model | `compressai.models.weconvene.WeConvene` (`N=128`, `M=320`, Haar, five LF and five HF slices) |
+| Raw checkpoints | six author files under `weights/raw/weconvene/`; all direct strict-load from `state_dict`, no converter |
+| Standard artifacts | `weights/weconvene/mse-l0025.caext.pth` `c0f127a12e70a25767f6594b5da53fa53e9b73b8f77336213d4de299111cf5dd`; `mse-l0035` `fcefadc82225266c2796595ce00143254f23c5f5c18a59332d38dd7672b8d91b`; `mse-l0067` `4cb85068a68da0cc490af99932304505ba350a055de82761e22038db14162c60`; `mse-l013` `08a2dc194dfa3d94785eef654c002619c511de6d70ef002946ffcf299c75e6e7`; `mse-l025` `e87d5c31b54132cc3575b5b270a19d78cf6749b17973ff20464992e647505249`; `mse-l05` `eb6a99527bab8d8249d8111da78f1cc0941520c691125c8c07610435b60975b6` |
+| Runtime | isolated `lic-weconvene` group with `PyWavelets>=1.4,<2`; it materializes fixed Haar filters while grouped-convolution DWT/IDWT and network execution remain on CUDA, with CompressAI's normal CPU entropy-coder boundary |
+| Protocol | RGB; symmetric constant padding to a multiple of 128; crop before metrics; original-pixel payload denominator; per-image macro average |
+| Reference | author README's six-point bpp/PSNR arrays (protocol-qualified) and a fixed `mse-l013` author-source CUDA diagnostic |
+
+All six raw states direct strict-load, update their CDFs, and produce fresh
+standard artifacts through `prepare`; no checkpoint converter or source code
+vendoring is involved. On fixed `Kodak/kodim01.png`, the l013 source and target
+match forward reconstruction, all three likelihood tensors, real means/scales,
+actual decoded reconstruction, three stream groups, and the 38,880-byte
+payload exactly. This is a diagnostic only; every label below earned its own
+standard-artifact verdict.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0025 | Kodak | 24 | 0.162695991 | 0.162081942 | 0.377421% | 30.073765 | 0.944445305 |
+| mse-l0025 | CLIC20-pro-val | 41 | 0.122209631 | 0.122041719 | 0.137397% | 31.847026 | 0.955581194 |
+| mse-l0025 | Tecnick | 100 | 0.130495333 | 0.130385750 | 0.083975% | 32.000009 | 0.962208219 |
+| mse-l0035 | Kodak | 24 | 0.203131782 | 0.202583621 | 0.269855% | 30.883438 | 0.954357805 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.149776996 | 0.149615667 | 0.107713% | 32.578671 | 0.962776651 |
+| mse-l0035 | Tecnick | 100 | 0.155692222 | 0.155602724 | 0.057484% | 32.716114 | 0.967757800 |
+| mse-l0067 | Kodak | 24 | 0.309492323 | 0.308548858 | 0.304843% | 32.529913 | 0.969067725 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.226528636 | 0.226184885 | 0.151747% | 34.042283 | 0.973136144 |
+| mse-l0067 | Tecnick | 100 | 0.223867556 | 0.223617300 | 0.111788% | 34.181660 | 0.975822340 |
+| mse-l013 | Kodak | 24 | 0.451887343 | 0.450547859 | 0.296420% | 34.286870 | 0.979372591 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.325001547 | 0.324114489 | 0.272940% | 35.556430 | 0.980536535 |
+| mse-l013 | Tecnick | 100 | 0.311340000 | 0.310670965 | 0.214889% | 35.652287 | 0.981999170 |
+| mse-l025 | Kodak | 24 | 0.636854384 | 0.635177042 | 0.263379% | 36.034844 | 0.986045929 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.461833307 | 0.460843262 | 0.214373% | 37.049955 | 0.985855534 |
+| mse-l025 | Tecnick | 100 | 0.435069556 | 0.434438148 | 0.145128% | 37.077282 | 0.986523983 |
+| mse-l05 | Kodak | 24 | 0.897060818 | 0.894389848 | 0.297747% | 37.956562 | 0.990746657 |
+| mse-l05 | CLIC20-pro-val | 41 | 0.667248508 | 0.665588031 | 0.248854% | 38.684677 | 0.990062139 |
+| mse-l05 | Tecnick | 100 | 0.622115111 | 0.620914409 | 0.193003% | 38.638573 | 0.990156877 |
+
+The validator accepted all `6 × 3 × 2 × (24 + 41 + 100) = 1,980` CUDA
+actual/estimate records: file sets are complete and ordered identically, every
+record and aggregate is finite, and every live standard-artifact hash matches
+the card. All 18 estimated/actual gaps are ordinary passes, ranging from
+`0.057484%` to `0.377421%`. Against the author README's matching dataset and
+rate arrays, the maximum absolute difference is `0.000528636` actual bpp and
+`0.006113523` dB PSNR; the README does not distinguish actual from estimated
+bpp, so it remains a protocol-qualified reference rather than a bit-exact
+target.
+
+Status: **integrated under the standard-artifact operational criterion**. No
+rate-gap exception or known-problem marker is needed for this card.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
