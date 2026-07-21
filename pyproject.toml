@@ -93,6 +93,12 @@ cmic = [
   "mamba-ssm",
   "ninja>=1.11,<2",
 ]
+mambaic = [
+  # VMamba's CUDA scan is an opt-in runtime dependency. The MambaIC module
+  # imports it lazily, so base CompressAI remains free of this extension.
+  "selective-scan",
+  "ninja>=1.11,<2",
+]
 flic = [
   # The author implementation writes its channel-autoregressive y stream with
   # this file-backed range coder. Keep it opt-in: importing the model itself
@@ -145,6 +151,10 @@ lic-cmic = [
   "mamba-ssm",
   "ninja>=1.11,<2",
 ]
+lic-mambaic = [
+  "selective-scan",
+  "ninja>=1.11,<2",
+]
 lic-flic = [
   "range-coder==1.1",
 ]
@@ -153,11 +163,17 @@ lic-flic = [
 torch = { index = "pytorch-cu128" }
 torchvision = { index = "pytorch-cu128" }
 triton = { index = "pytorch-cu128" }
+# MambaIC's source uses the VMamba v2 ``core`` ABI. Pin the source revision
+# rather than silently accepting an incompatible Mamba/VMamba implementation.
+selective-scan = { git = "https://github.com/MzeroMiko/VMamba.git", rev = "5cb8c1428e658eac023513f967d9f202a6687b8e", subdirectory = "kernels/selective_scan" }
 
 [tool.uv.extra-build-dependencies]
 # mamba-ssm imports Torch while generating its CUDA extension but does not
 # declare it in its isolated build requirements.
 mamba-ssm = ["torch"]
+# VMamba's legacy setup imports both Torch and ``wheel.bdist_wheel`` while
+# compiling its CUDA extension. Python 3.12 requires a modern wheel release.
+selective-scan = ["torch", "wheel>=0.45"]
 
 [tool.uv.extra-build-variables]
 # Upstream otherwise downloads a prebuilt extension requiring GLIBC_2.32;

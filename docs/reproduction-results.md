@@ -1702,6 +1702,55 @@ Each rate point completed its own three-dataset CUDA actual+estimate verdict;
 no point inherits a verdict from ordinary Cheng checkerboard, another rate, or
 another objective.
 
+## 2026-07-21 — `mambaic/mse-l025` (integrated; accepted known rate-consistency problem)
+
+| Field | Value |
+|---|---|
+| Plan | `conf/plan/mambaic-mse.yaml` |
+| Model | `compressai.models.mambaic.MambaIC` (`N=128`, `M=320`, depths `[2, 2, 9, 2]`, five slices) |
+| Raw checkpoint | `weights/raw/mambaic/checkpoint-l025.pth.tar`, SHA-256 `52157b4f97c437675f44a23e37a4db0047c838009ea06f708b7aa1c7ca124f59` |
+| Standard checkpoint | `weights/mambaic/mse-l025.caext.pth`, SHA-256 `2cd19088745a1c3606b6f002017a53b1a9ee3857c11e8a40f900cf0feff2a726` |
+| Reference | `AuroraZengfh/MambaIC` revision `160c43f51cfd22f91b9782cee55b545fa8939324`: author-maintained **reimplementation**, not the original paper-training code |
+| Runtime | isolated `lic-mambaic` VMamba v2 `selective_scan_cuda_core` group; CUDA network path and normal CPU entropy-coder boundary |
+| Protocol | RGB; symmetric zero padding to a multiple of 128 and at least 256 px; crop before metrics; original-pixel payload denominator; per-image macro average |
+
+The raw state has 2,216 tensors and direct strict-loads without a converter.
+`prepare` refreshed CDF state, wrote the standard artifact, and its CUDA
+256px actual-coding smoke completed. The final card batch used the fresh
+standard artifact, CUDA, and a process-wide expandable CUDA allocator for the
+full-resolution CLIC images. It contains all `2 × (24 + 41 + 100) = 330`
+actual/estimate records, with matching actual/estimate file sets and finite
+per-image and aggregate values.
+
+| Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM | Current result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Kodak | 24 | 0.613579644 | 0.609884017 | 0.602306% | 36.054108 | 0.986172254 | pass |
+| CLIC20-pro-val | 41 | 0.890362261 | 0.970053690 | 8.950450% | 36.657746 | 0.983332776 | user accepted — known problem |
+| Tecnick | 100 | 0.554437333 | 0.577623102 | 4.181856% | 37.105758 | 0.986075473 | user accepted — known problem |
+
+The default validator retains the normal `3%` automatic gate. This card has
+two label-local, exact-value acceptance records for the CLIC and Tecnick gaps;
+they allow this card to be integrated while retaining `passed: false` in the
+raw rate-consistency output and reporting `user-accepted-problem`. They do
+not loosen the gate for another MambaIC point, objective, or card. This is not
+an unexplained Extend payload-counting error: an author-source rerun of the
+high-gap `Tecnick/RGB_OR_1200x1200_058.png` produces the same estimated
+`2.938744059` and recursive actual `2.516377778` bpp as Extend. Its source
+forward and actual reconstruction also differ by max abs `0.027794912`, which
+is evidence of the author reimplementation's float-likelihood versus actual
+coding boundary. A fixed `kodim01.png` author-source diagnostic remains exact
+for forward reconstruction, y/z likelihoods, actual decoded reconstruction,
+and total payload bytes; the two stream containers are not byte-identical.
+
+The target schedules only the independent VMamba recurrence states one at a
+time so a `2048 × 1365` CLIC image padded to `2048 × 1408` fits a 24 GiB GPU.
+It preserves the source grouped-projection path; the fixed source diagnostic
+above stayed exact after this change. No per-point cuDNN setting, CPU model
+execution, converter, or global entropy-coder change was introduced.
+
+Status: **integrated with a user-accepted, documented problem**. The decision
+applies only to `mambaic/mse-l025`, not to another MambaIC point or objective.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

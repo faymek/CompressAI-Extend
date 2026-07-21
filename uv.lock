@@ -508,6 +508,10 @@ glic = [
 lalic = [
     { name = "ninja" },
 ]
+mambaic = [
+    { name = "ninja" },
+    { name = "selective-scan" },
+]
 pointcloud = [
     { name = "pyntcloud-yoda" },
 ]
@@ -563,6 +567,10 @@ lic-glic = [
 lic-lalic = [
     { name = "ninja" },
 ]
+lic-mambaic = [
+    { name = "ninja" },
+    { name = "selective-scan" },
+]
 test = [
     { name = "plotly" },
     { name = "pytest" },
@@ -590,6 +598,7 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "ninja", marker = "extra == 'cmic'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'lalic'", specifier = ">=1.11,<2" },
+    { name = "ninja", marker = "extra == 'mambaic'", specifier = ">=1.11,<2" },
     { name = "numpy", specifier = ">=1.24.4" },
     { name = "pandas", marker = "python_full_version < '3.9'", specifier = ">=2.0.3" },
     { name = "pandas", marker = "python_full_version >= '3.9'", specifier = ">=2.3.2" },
@@ -609,6 +618,7 @@ requires-dist = [
     { name = "range-coder", marker = "extra == 'flic'", specifier = "==1.1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.8.6" },
     { name = "scipy" },
+    { name = "selective-scan", marker = "extra == 'mambaic'", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
     { name = "setuptools", specifier = ">=68" },
     { name = "sphinx", marker = "extra == 'doc'", specifier = "==4.3.0" },
     { name = "sphinx-book-theme", marker = "extra == 'doc'", specifier = "==1.0.1" },
@@ -621,7 +631,7 @@ requires-dist = [
     { name = "typing-extensions", specifier = ">=4.0.0" },
     { name = "wheel", specifier = ">=0.32.0" },
 ]
-provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "glic", "cmic", "flic"]
+provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "glic", "cmic", "mambaic", "flic"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -658,6 +668,10 @@ lic-glic = [
     { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
 lic-lalic = [{ name = "ninja", specifier = ">=1.11,<2" }]
+lic-mambaic = [
+    { name = "ninja", specifier = ">=1.11,<2" },
+    { name = "selective-scan", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
+]
 test = [
     { name = "plotly" },
     { name = "pytest" },
@@ -3103,6 +3117,17 @@ wheels = [
     { url = "https://mirror.sjtu.edu.cn/pypi-packages/88/ab/6ecdc526d509d33814835447bbbeedbebdec7cca46ef495a61b00a35b4bf/scipy-1.13.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:de3ade0e53bc1f21358aa74ff4830235d716211d7d077e340c7349bc3542e884" },
     { url = "https://mirror.sjtu.edu.cn/pypi-packages/0b/00/9f54554f0f8318100a71515122d8f4f503b1a2c4b4cfab3b4b68c0eb08fa/scipy-1.13.1-cp312-cp312-musllinux_1_1_x86_64.whl", hash = "sha256:2ac65fb503dad64218c228e2dc2d0a0193f7904747db43014645ae139c8fad16" },
     { url = "https://mirror.sjtu.edu.cn/pypi-packages/3e/df/963384e90733e08eac978cd103c34df181d1fec424de383cdc443f418dd4/scipy-1.13.1-cp312-cp312-win_amd64.whl", hash = "sha256:cdd7dacfb95fea358916410ec61bbc20440f7860333aee6d882bb8046264e949" },
+]
+
+[[package]]
+name = "selective-scan"
+version = "0.0.2"
+source = { git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e#5cb8c1428e658eac023513f967d9f202a6687b8e" }
+dependencies = [
+    { name = "einops" },
+    { name = "ninja" },
+    { name = "packaging" },
+    { name = "torch" },
 ]
 
 [[package]]
