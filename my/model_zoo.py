@@ -53,7 +53,9 @@ def resolve_project_path(value: str | Path) -> Path:
     return path if path.is_absolute() else PROJECT_ROOT / path
 
 
-def _merge_config(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> dict[str, Any]:
+def _merge_config(
+    base: Mapping[str, Any], overlay: Mapping[str, Any]
+) -> dict[str, Any]:
     """Deep-merge two YAML mappings without mutating either input."""
     merged = deepcopy(dict(base))
     for key, value in overlay.items():
@@ -73,7 +75,9 @@ def _default_config_path(default: Mapping[str, Any], current_path: Path) -> Path
         )
     group, name = next(iter(default.items()))
     if not isinstance(group, str) or not isinstance(name, str) or not name:
-        raise TypeError("A config-group default must map a string group to a string name.")
+        raise TypeError(
+            "A config-group default must map a string group to a string name."
+        )
 
     group_path = Path(group.lstrip("/"))
     base_dir = PROJECT_ROOT / "conf" if group.startswith("/") else current_path.parent
@@ -114,7 +118,9 @@ def _load_config_file(config_path: Path, stack: tuple[Path, ...]) -> dict[str, A
                 "'_self_' or a config-group mapping."
             )
         selected_path = _default_config_path(entry, config_path)
-        result = _merge_config(result, _load_config_file(selected_path, (*stack, config_path)))
+        result = _merge_config(
+            result, _load_config_file(selected_path, (*stack, config_path))
+        )
 
     # Match Hydra's usual defaults behavior when _self_ is omitted.
     if not loaded_self:
@@ -238,7 +244,9 @@ def _materialize_pretrained_point(
     if model_override is not None:
         base_model = config.get("model")
         if not isinstance(base_model, Mapping):
-            raise KeyError("A multi-run model override requires a top-level model mapping.")
+            raise KeyError(
+                "A multi-run model override requires a top-level model mapping."
+            )
         if not isinstance(model_override, Mapping):
             raise TypeError(f"multi_run[{label!r}].model must be a mapping.")
         result["model"] = _merge_config(base_model, model_override)
@@ -317,7 +325,9 @@ def select_multi_run(config: Mapping[str, Any], label: str) -> dict[str, Any]:
     """Resolve one named point from a plan's optional ``multi_run`` mapping."""
     expanded = dict(expand_multi_run(config))
     if not expanded:
-        raise KeyError("--run-label requires a plan with a non-empty multi_run mapping.")
+        raise KeyError(
+            "--run-label requires a plan with a non-empty multi_run mapping."
+        )
     try:
         return expanded[label]
     except KeyError as error:
@@ -390,7 +400,11 @@ def extract_state_dict(
     state_dict_key: str | None = "state_dict",
 ) -> dict[str, torch.Tensor]:
     candidate = checkpoint
-    if state_dict_key and isinstance(checkpoint, Mapping) and state_dict_key in checkpoint:
+    if (
+        state_dict_key
+        and isinstance(checkpoint, Mapping)
+        and state_dict_key in checkpoint
+    ):
         candidate = checkpoint[state_dict_key]
     if not isinstance(candidate, Mapping):
         raise TypeError(
@@ -432,6 +446,37 @@ def load_model_state_dict(
             "Checkpoint is incompatible with the YAML-defined model: "
             f"missing={disallowed_missing}, unexpected={sorted(unexpected)}."
         )
+
+
+def configure_model_runtime(
+    model: torch.nn.Module,
+    config: Mapping[str, Any],
+) -> None:
+    """Apply a card point's non-state runtime controls after strict loading.
+
+    A variable-rate model can share one architecture-and-weights artifact
+    across multiple curve labels when the labels differ only by a runtime
+    control (for example, QARV's embedded lambda).  Such controls must not
+    silently enter the model-definition metadata, because they do not alter
+    the state-dict contract.
+    """
+    point = config.get("point")
+    if point is None:
+        return
+    if not isinstance(point, Mapping):
+        raise TypeError("A materialized model-card point must be a mapping.")
+    runtime = point.get("runtime")
+    if runtime is None:
+        return
+    if not isinstance(runtime, Mapping):
+        raise TypeError("point.runtime must be a mapping.")
+    configure = getattr(model, "configure_runtime", None)
+    if not callable(configure):
+        raise TypeError(
+            "This model card declares point.runtime, but its model does not "
+            "provide configure_runtime(runtime)."
+        )
+    configure(dict(runtime))
 
 
 def validate_standard_checkpoint(
@@ -479,7 +524,9 @@ def load_standard_model(
         raise KeyError("Model YAML requires top-level 'model' and 'load' mappings.")
 
     checkpoint_path = resolve_project_path(str(load_cfg["path"]))
-    if not checkpoint_path.is_file() and bool(load_cfg.get("prepare_pretrained", False)):
+    if not checkpoint_path.is_file() and bool(
+        load_cfg.get("prepare_pretrained", False)
+    ):
         if not isinstance(config.get("prepare"), Mapping):
             raise FileNotFoundError(
                 "Standard checkpoint is missing and this multi-run label has no "
@@ -512,6 +559,7 @@ def load_standard_model(
         state_dict,
         strict=bool(load_cfg.get("strict", True)),
     )
+    configure_model_runtime(model, config)
     return model.eval()
 
 

@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from my.eval_standard import (
+    evaluate_image,
     measure_quality,
     pad_to_multiple,
     resolve_eval_device,
@@ -63,3 +64,29 @@ def test_required_eval_device_overrides_auto_and_rejects_conflict():
 
     with pytest.raises(RuntimeError, match="requires --device cpu"):
         resolve_eval_device("cuda", {"required_device": "cpu"})
+
+
+def test_file_container_actual_coding_counts_the_complete_container():
+    class FileContainerModel(torch.nn.Module):
+        def compress_file_container(self, image, original_size):
+            self.reconstruction = image[..., : original_size[0], : original_size[1]]
+            return b"full-container"
+
+        def decompress_file_container(self, payload):
+            assert payload == b"full-container"
+            return self.reconstruction
+
+    image = torch.rand(3, 161, 163)
+    result = evaluate_image(
+        FileContainerModel(),
+        image,
+        multiple=4,
+        padding="trailing",
+        padding_mode="replicate",
+        actual_coding_protocol="file-container",
+        mode="actual",
+        device=torch.device("cpu"),
+    )
+
+    assert result["payload_bpp"] == len(b"full-container") * 8.0 / (161 * 163)
+    assert result["psnr"] == 100.0

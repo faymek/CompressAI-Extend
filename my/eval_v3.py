@@ -79,7 +79,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def card_points(config: Mapping[str, Any], labels: list[str] | None) -> list[tuple[str, dict]]:
+def card_points(
+    config: Mapping[str, Any], labels: list[str] | None
+) -> list[tuple[str, dict]]:
     require_executable_plan(config)
     expanded = expand_multi_run(config)
     if not expanded:
@@ -89,9 +91,7 @@ def card_points(config: Mapping[str, Any], labels: list[str] | None) -> list[tup
     selected = list(available) if labels is None else labels
     unknown = [label for label in selected if label not in available]
     if unknown:
-        raise KeyError(
-            f"Unknown labels {unknown}; available labels: {list(available)}"
-        )
+        raise KeyError(f"Unknown labels {unknown}; available labels: {list(available)}")
     if len(selected) != len(set(selected)):
         raise ValueError("--labels must not contain duplicates.")
     return [(label, available[label]) for label in selected]
@@ -107,9 +107,7 @@ def card_datasets(config: Mapping[str, Any], requested: list[str] | None) -> lis
     selected = list(datasets) if requested is None else requested
     unknown = [dataset for dataset in selected if dataset not in datasets]
     if unknown:
-        raise KeyError(
-            f"Unknown datasets {unknown}; card datasets: {list(datasets)}"
-        )
+        raise KeyError(f"Unknown datasets {unknown}; card datasets: {list(datasets)}")
     if len(selected) != len(set(selected)):
         raise ValueError("--datasets must not contain duplicates.")
     return selected
@@ -177,6 +175,7 @@ def evaluate_dataset_mode(
     padding = str(eval_cfg.get("padding", "trailing"))
     padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
+    actual_coding_protocol = str(eval_cfg.get("actual_coding_protocol", "standard"))
     records = []
     to_tensor = ToTensor()
     for index, path in enumerate(images, start=1):
@@ -190,6 +189,7 @@ def evaluate_dataset_mode(
             padding=padding,
             padding_mode=padding_mode,
             metric_round_to_8bit=metric_round_to_8bit,
+            actual_coding_protocol=actual_coding_protocol,
             mode=mode,
             device=device,
         )
@@ -266,9 +266,7 @@ def evaluate_point(
         }
         if {"actual", "estimate"}.issubset(successful_modes):
             actual_bpp = float(mode_results["actual"]["metrics"]["payload_bpp"])
-            estimated_bpp = float(
-                mode_results["estimate"]["metrics"]["payload_bpp"]
-            )
+            estimated_bpp = float(mode_results["estimate"]["metrics"]["payload_bpp"])
             tolerance = float(
                 eval_cfg.get("estimated_actual_rate_gap_tolerance_percent", 3.0)
             )
@@ -372,7 +370,11 @@ def main(argv: list[str] | None = None) -> None:
             write_result(args.result, output)
         print(
             json.dumps(
-                {label: compact_summary({"points": {label: output["points"][label]}})[label]},
+                {
+                    label: compact_summary(
+                        {"points": {label: output["points"][label]}}
+                    )[label]
+                },
                 indent=2,
                 ensure_ascii=False,
             ),

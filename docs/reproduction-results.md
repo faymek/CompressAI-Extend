@@ -8,8 +8,10 @@ whether a later integration reproduces its intended implementation.
 ## Recording rules
 
 - The work-point key is `<id>/<run_id>` from its `conf/plan/*.yaml` file.
-- `payload bpp` means entropy-coded payload bytes from `compress()`, divided by
-  the unpadded input pixel count.  It is not estimated likelihood bpp.
+- `payload bpp` normally means entropy-coded payload bytes from `compress()`,
+  divided by the unpadded input pixel count.  A card that explicitly declares
+  `eval.actual_coding_protocol: file-container` instead counts every byte of
+  that documented author container.  It is not estimated likelihood bpp.
 - `delta = Extend - reference`.  A positive rate delta means Extend emits more
   bits; positive PSNR or MS-SSIM deltas mean higher reconstructed quality.
 - Complete-dataset estimated/actual rate consistency uses
@@ -1939,6 +1941,53 @@ Status: **integrated under the standard-artifact operational criterion**. Each
 of the eight MSE labels completed its own full three-dataset actual+estimate
 verdict; the fixed q1 source diagnostic is evidence only and is not inherited
 by another rate point or by TinyLIC MS-SSIM.
+
+## 2026-07-21 — QARV qarv/qarv-base MSE / PSNR variable-rate curve
+
+conf/plan/qarv-base-mse.yaml integrates the single released
+qarv_base-2022-dec-12.pt QARV MSE checkpoint as one 16-lambda curve. The
+card direct strict-loads payload["model"] and writes one CDF-updated standard
+artifact; there is no checkpoint converter. Each label selects only its
+non-state lambda embedding at runtime, so the raw release and artifact identity
+remain shared without merging a different objective or architecture variant.
+
+| Field | Value |
+|---|---|
+| Raw checkpoint | weights/raw/qarv/qarv_base-2022-dec-12.pt, SHA-256 534f9be95148231075d91e6f9f62f0c33ac1f5911bd369af246fa596610c0817 |
+| Standard artifact | weights/qarv/qarv-base.caext.pth, SHA-256 3c3be18f44875ece333d52e592e7de2860b9a72f6cfafd74dae6791499fa1507 |
+| Result artifact | ignored results/qarv-base-mse.json, SHA-256 4245a98766537e118f5d8a63d5d04e22bf0fe9e2c1b092fe1ab32326c6b7c5ad |
+| Author reference | fixed viper-purdue/qarv-release dc058e5ff6beeede0e68a718185406aa5be4f8b5; its bundled Kodak / tecnick-rgb-1200 file-bpp + float-RGB-PSNR JSON arrays |
+| Runtime | base eval group for target inference; isolated lic-qarv / timm only for the one-time author-source diagnostic |
+| Protocol | CUDA network path; trailing edge-replication to 64; float RGB metrics; author file-container bytes, including original-size outer header, per original pixel; normal CompressAI rANS CPU boundary |
+
+The finished standard-artifact batch contains all
+16 × 2 × (24 Kodak + 41 CLIC20-pro-val + 100 Tecnick) = 5,280 records.
+The validator verified matching actual/estimate file sets, fresh artifact hash,
+and finite per-image plus aggregate values for every label/dataset.
+
+| Dataset | Labels | Images / label | Actual bpp range | Estimate bpp range | Gap range | PSNR range |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 16 | 24 | 0.208211263–2.210354275 | 0.206442068–2.205532351 | 0.210375%–0.849712% | 30.323611–44.370282 |
+| CLIC20-pro-val | 16 | 41 | 0.148233647–1.851681436 | 0.147919734–1.848904919 | 0.117189%–0.211769% | 31.909625–44.428560 |
+| Tecnick | 16 | 100 | 0.155250000–1.776913556 | 0.154931099–1.774878918 | 0.087847%–0.205411% | 32.107276–44.212754 |
+
+All 48 data-set aggregate rate gaps pass the ordinary 3% gate; no acceptance
+override is involved. Against the author curves with matching dataset names,
+the maximum absolute differences are 0.000128851997 actual bpp and
+0.001678580127 dB on Kodak, and 0.000048222222 actual bpp and
+0.000852043626 dB on Tecnick. The target uses CLIC20-pro-val whereas the
+author JSON uses CLIC 2022 test, so those CLIC numbers are intentionally not
+claimed as a like-for-like curve comparison.
+
+For the diagnostic only, fixed CUDA Kodak/kodim04.png at lambda 16 matches
+the author source in forward reconstruction, all likelihood tensors, complete
+5,579-byte file container, and decoded reconstruction exactly. It supports the
+implementation fidelity of that point but is not inherited as the full-curve
+verdict.
+
+Status: **integrated under the standard-artifact operational criterion**. The
+file-container path is a QARV card protocol, not a change to ordinary
+CompressAI payload accounting.
 
 ## Entry template
 

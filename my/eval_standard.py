@@ -83,9 +83,7 @@ def parse_args() -> argparse.Namespace:
         "--output",
         type=Path,
         default=None,
-        help=(
-            "Single-run JSON path, or a result directory when --multi-run is set."
-        ),
+        help=("Single-run JSON path, or a result directory when --multi-run is set."),
     )
     return parser.parse_args()
 
@@ -207,6 +205,7 @@ def evaluate_image(
     padding: str = "trailing",
     padding_mode: str = "constant",
     metric_round_to_8bit: bool = False,
+    actual_coding_protocol: str = "standard",
     mode: str,
     device: torch.device,
 ) -> dict[str, float | int | list[int]]:
@@ -224,20 +223,44 @@ def evaluate_image(
     if mode == "actual":
         synchronize(device)
         start = time.perf_counter()
-        encoded = model.compress(padded)
+        if actual_coding_protocol == "standard":
+            encoded = model.compress(padded)
+        elif actual_coding_protocol == "file-container":
+            encode_container = getattr(model, "compress_file_container", None)
+            if not callable(encode_container):
+                raise TypeError(
+                    "file-container actual coding requires "
+                    "model.compress_file_container(image, original_size)."
+                )
+            encoded = encode_container(padded, original_size)
+            if not isinstance(encoded, bytes):
+                raise TypeError("file-container actual coding must return bytes.")
+        else:
+            raise ValueError(
+                "eval.actual_coding_protocol must be 'standard' or " "'file-container'."
+            )
         synchronize(device)
         enc_seconds = time.perf_counter() - start
 
         synchronize(device)
         start = time.perf_counter()
-        reconstructed = model.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+        if actual_coding_protocol == "standard":
+            reconstructed = model.decompress(encoded["strings"], encoded["shape"])[
+                "x_hat"
+            ]
+            payload_bytes = count_payload_bytes(encoded["strings"])
+        else:
+            decode_container = getattr(model, "decompress_file_container", None)
+            if not callable(decode_container):
+                raise TypeError(
+                    "file-container actual coding requires "
+                    "model.decompress_file_container(payload)."
+                )
+            reconstructed = decode_container(encoded)
+            payload_bytes = len(encoded)
         synchronize(device)
         dec_seconds = time.perf_counter() - start
-        payload_bpp = (
-            count_payload_bytes(encoded["strings"])
-            * 8.0
-            / (original_size[0] * original_size[1])
-        )
+        payload_bpp = payload_bytes * 8.0 / (original_size[0] * original_size[1])
     else:
         synchronize(device)
         start = time.perf_counter()
@@ -292,7 +315,9 @@ def average_records(records: list[Mapping[str, Any]]) -> dict[str, float]:
     }
 
 
-def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+def evaluate_config(
+    config: Mapping[str, Any], args: argparse.Namespace
+) -> dict[str, Any]:
     dataset_name, dataset_root = resolve_dataset(config, args.dataset)
     images = list_images(dataset_root)
     if args.max_images is not None:
@@ -313,6 +338,7 @@ def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict
     padding = str(eval_cfg.get("padding", "trailing"))
     padding_mode = str(eval_cfg.get("padding_mode", "constant"))
     metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
+    actual_coding_protocol = str(eval_cfg.get("actual_coding_protocol", "standard"))
 
     records = []
     to_tensor = ToTensor()
@@ -327,6 +353,7 @@ def evaluate_config(config: Mapping[str, Any], args: argparse.Namespace) -> dict
             padding=padding,
             padding_mode=padding_mode,
             metric_round_to_8bit=metric_round_to_8bit,
+            actual_coding_protocol=actual_coding_protocol,
             mode=args.mode,
             device=device,
         )
@@ -359,11 +386,7 @@ def summarize_multi_run(
     results: list[tuple[str, Mapping[str, Any]]],
 ) -> dict[str, Any]:
     metric_keys = sorted(
-        {
-            key
-            for _, result in results
-            for key in result.get("metrics", {})
-        }
+        {key for _, result in results for key in result.get("metrics", {})}
     )
     return {
         "dataset": dataset,

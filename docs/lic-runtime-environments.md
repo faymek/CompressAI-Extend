@@ -8,6 +8,7 @@ matching UV dependency group for the card being executed.
 |---|---|---|---|
 | LALIC | `lic-lalic` | `ninja>=1.11,<2`; `einops` is already a base dependency | JIT-built BiWKV4 forward CUDA operator; inference-only |
 | TinyLIC | `lic-tinylic` | `ninja>=1.11,<2` | The author-compatible NATTEN QK/RPB and AV CUDA sources compile lazily into the UV cache; model transforms run on CUDA and native CompressAI rANS remains on its normal CPU boundary |
+| QARV | `lic-qarv` | `timm` for fixed author-source diagnostics only | The integrated QARV inference graph contains a local parameter-compatible two-linear-layer MLP and has no runtime third-party compute dependency; CUDA runs the model and standard CompressAI rANS retains its normal CPU boundary |
 | GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
 | MambaIC | `lic-mambaic` | pinned VMamba `selective-scan` core revision `5cb8c1428e658eac023513f967d9f202a6687b8e`; `ninja>=1.11,<2` | `selective_scan_cuda_core` runs VMamba v2 scans on CUDA; only its independent recurrence states are scheduled sequentially for full-resolution CLIC memory, while grouped projections, parameters, CDFs, and streams retain the source layout |
 | WeConvene | `lic-weconvene` | `PyWavelets>=1.4,<2` | PyWavelets materializes fixed Haar filters; generic grouped-convolution DWT/IDWT, network transforms, and model-local LF→HF three-stream rANS schedule run through the normal CUDA model / CPU entropy-coder boundary |
@@ -39,6 +40,18 @@ imported through `compressai.layers.__init__`; TinyLIC imports its private
 opt-in layer directly. The model carries tiny state-free DropPath/MLP helpers
 locally rather than adding `timm`; the compiled NATTEN modules remain cache
 artifacts.
+
+QARV's integrated model uses only the base evaluation environment. The
+separate group exists solely when the fixed author release is invoked for a
+diagnostic, so `timm` does not become a transitive model-import dependency:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 uv run --group eval python my/eval_v3.py \
+  conf/plan/qarv-base-mse.yaml --mode both --result /tmp/qarv-base-mse.json
+```
+
+For the optional author-source diagnostic, add only `lic-qarv` to that
+isolated invocation. It must not be required by `compressai.models.qarv`.
 
 When a later manual model needs an additional compute backend (for example a
 scan or linear-attention package), create a separate `lic-<family>` extra and

@@ -508,15 +508,9 @@ glic = [
 lalic = [
     { name = "ninja" },
 ]
-tinylic = [
-    { name = "ninja" },
-]
 mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
-]
-weconvene = [
-    { name = "pywavelets" },
 ]
 pointcloud = [
     { name = "pyntcloud-yoda" },
@@ -526,12 +520,18 @@ test = [
     { name = "pytest" },
     { name = "pytest-cov" },
 ]
+tinylic = [
+    { name = "ninja" },
+]
 tutorials = [
     { name = "ipywidgets" },
     { name = "jupyter" },
 ]
 wavelet = [
     { name = "pytorch-wavelets" },
+]
+weconvene = [
+    { name = "pywavelets" },
 ]
 
 [package.dev-dependencies]
@@ -573,12 +573,15 @@ lic-glic = [
 lic-lalic = [
     { name = "ninja" },
 ]
-lic-tinylic = [
-    { name = "ninja" },
-]
 lic-mambaic = [
     { name = "ninja" },
     { name = "selective-scan" },
+]
+lic-qarv = [
+    { name = "timm" },
+]
+lic-tinylic = [
+    { name = "ninja" },
 ]
 lic-weconvene = [
     { name = "pywavelets" },
@@ -682,14 +685,13 @@ lic-glic = [
     { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
 lic-lalic = [{ name = "ninja", specifier = ">=1.11,<2" }]
-lic-tinylic = [{ name = "ninja", specifier = ">=1.11,<2" }]
 lic-mambaic = [
     { name = "ninja", specifier = ">=1.11,<2" },
     { name = "selective-scan", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
 ]
-lic-weconvene = [
-    { name = "pywavelets", specifier = ">=1.4,<2" },
-]
+lic-qarv = [{ name = "timm" }]
+lic-tinylic = [{ name = "ninja", specifier = ">=1.11,<2" }]
+lic-weconvene = [{ name = "pywavelets", specifier = ">=1.4,<2" }]
 test = [
     { name = "plotly" },
     { name = "pytest" },

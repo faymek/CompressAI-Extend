@@ -26,6 +26,7 @@ from my.eval_standard import list_images, pad_to_multiple, resolve_dataset
 from my.eval_v3 import card_points, write_result
 from my.model_zoo import (
     extract_state_dict,
+    configure_model_runtime,
     instantiate_model,
     load_config,
     load_file_symbol,
@@ -57,7 +58,9 @@ def verify_reference_code_identity(config: Mapping[str, Any]) -> dict[str, Any]:
     model = config.get("model")
     model_type = model.get("type") if isinstance(model, Mapping) else None
     paths = list(_COMMON_REFERENCE_PATHS)
-    if isinstance(model_type, str) and model_type.startswith("compressai.models.waseda."):
+    if isinstance(model_type, str) and model_type.startswith(
+        "compressai.models.waseda."
+    ):
         paths.append("compressai/models/waseda.py")
     elif not (
         isinstance(model_type, str)
@@ -144,6 +147,7 @@ def load_raw_model(config: Mapping[str, Any]) -> tuple[torch.nn.Module, dict[str
     if not isinstance(update_cfg, Mapping):
         raise TypeError("prepare.update must be a mapping.")
     model.update(force=bool(update_cfg.get("force", True)))
+    configure_model_runtime(model, config)
     return model, {"path": str(source_path), "sha256": source_sha256}
 
 
@@ -282,7 +286,10 @@ def verify_point(
             f"{path.name}.forward.x_hat",
         )
         likelihood_delta = 0.0
-        if source_forward["likelihoods"].keys() != standard_forward["likelihoods"].keys():
+        if (
+            source_forward["likelihoods"].keys()
+            != standard_forward["likelihoods"].keys()
+        ):
             raise RuntimeError(f"Likelihood keys differ for {path.name}.")
         for key in source_forward["likelihoods"]:
             likelihood_delta = max(

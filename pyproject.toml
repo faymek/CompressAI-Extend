@@ -175,6 +175,11 @@ lic-weconvene = [
 lic-flic = [
   "range-coder==1.1",
 ]
+lic-qarv = [
+  # Only the fixed author-source verification uses timm's Mlp helper.  The
+  # integrated QARV model keeps the equivalent small module local.
+  "timm",
+]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }

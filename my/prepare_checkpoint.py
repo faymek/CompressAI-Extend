@@ -55,11 +55,31 @@ def actual_coding_smoke(
     *,
     device: torch.device,
     size: int,
+    actual_coding_protocol: str = "standard",
 ) -> dict[str, float | int]:
     model = model.to(device).eval()
     image = torch.rand(1, 3, size, size, device=device)
-    encoded = model.compress(image)
-    decoded = model.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+    if actual_coding_protocol == "standard":
+        encoded = model.compress(image)
+        decoded = model.decompress(encoded["strings"], encoded["shape"])["x_hat"]
+        payload_bytes = count_payload_bytes(encoded["strings"])
+    elif actual_coding_protocol == "file-container":
+        encode_container = getattr(model, "compress_file_container", None)
+        decode_container = getattr(model, "decompress_file_container", None)
+        if not callable(encode_container) or not callable(decode_container):
+            raise TypeError(
+                "file-container smoke requires model.compress_file_container "
+                "and model.decompress_file_container."
+            )
+        encoded = encode_container(image, (size, size))
+        if not isinstance(encoded, bytes):
+            raise TypeError("file-container smoke must produce bytes.")
+        decoded = decode_container(encoded)
+        payload_bytes = len(encoded)
+    else:
+        raise ValueError(
+            "eval.actual_coding_protocol must be 'standard' or 'file-container'."
+        )
 
     if decoded.shape != image.shape:
         raise RuntimeError(
@@ -67,9 +87,10 @@ def actual_coding_smoke(
             f"input={tuple(image.shape)}"
         )
     if not torch.isfinite(decoded).all():
-        raise RuntimeError("Actual-coding smoke test produced non-finite reconstruction.")
+        raise RuntimeError(
+            "Actual-coding smoke test produced non-finite reconstruction."
+        )
 
-    payload_bytes = count_payload_bytes(encoded["strings"])
     return {
         "input_size": size,
         "payload_bytes": payload_bytes,
@@ -79,7 +100,9 @@ def actual_coding_smoke(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("config", type=Path, help="Model YAML path, relative to repo root.")
+    parser.add_argument(
+        "config", type=Path, help="Model YAML path, relative to repo root."
+    )
     parser.add_argument(
         "--device",
         choices=("auto", "cpu", "cuda"),
@@ -151,7 +174,9 @@ def prepare_config(
 
     source_sha256 = sha256_file(source_path)
     expected_source_sha256 = source_cfg.get("sha256")
-    if expected_source_sha256 is not None and source_sha256 != str(expected_source_sha256):
+    if expected_source_sha256 is not None and source_sha256 != str(
+        expected_source_sha256
+    ):
         raise RuntimeError(
             "Raw checkpoint checksum does not match the YAML provenance: "
             f"expected={expected_source_sha256}, received={source_sha256}."
@@ -192,7 +217,9 @@ def prepare_config(
     if not isinstance(allowed_missing_suffixes, list) or not all(
         isinstance(value, str) for value in allowed_missing_suffixes
     ):
-        raise TypeError("prepare.load.allowed_missing_suffixes must be a list of strings.")
+        raise TypeError(
+            "prepare.load.allowed_missing_suffixes must be a list of strings."
+        )
 
     model = instantiate_model(config).cpu().eval()
     load_model_state_dict(
@@ -248,10 +275,18 @@ def prepare_config(
     if not args.skip_smoke:
         smoke_cfg = prepare_cfg.get("smoke", {})
         size = int(smoke_cfg.get("size", 64))
+        eval_cfg = config.get("eval", {})
+        if not isinstance(eval_cfg, dict):
+            raise TypeError(
+                "eval must be a mapping when preparation runs a smoke test."
+            )
         result["actual_coding_smoke"] = actual_coding_smoke(
             reloaded,
             device=select_device(args.device),
             size=size,
+            actual_coding_protocol=str(
+                eval_cfg.get("actual_coding_protocol", "standard")
+            ),
         )
 
     return result
@@ -279,7 +314,11 @@ def main() -> None:
     if args.run_label is not None:
         config = select_multi_run(config, args.run_label)
         existing = None if args.force else existing_standard_result(config)
-        print(json.dumps(existing or prepare_config(config, args), indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                existing or prepare_config(config, args), indent=2, ensure_ascii=False
+            )
+        )
         return
     expanded = expand_multi_run(config) if args.multi_run else []
     if expanded:

@@ -1,0 +1,120 @@
+# One self-contained variable-rate MSE card for the released QARV base checkpoint.
+id: qarv
+run_id: qarv-base
+
+card:
+  name: "QARV: Quantization-Aware ResNet VAE for Lossy Image Compression"
+  family: qarv
+  aliases: [QARV, qarv_base]
+  release: author-gitlab-release-2024-04
+  variant: hierarchical-variable-rate-resnet-vae
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2302.08899
+  implementation:
+    url: https://gitlab.com/viper-purdue/qarv-release
+    revision: dc058e5ff6beeede0e68a718185406aa5be4f8b5
+    license: author-release-non-commercial-use
+    provenance: author-code-and-hugging-face-released-checkpoint
+  runtime:
+    uv_group: lic-qarv
+    required_command: "uv run --group eval"
+    source_diagnostic_command: "uv run --group lic-qarv"
+    third_party_compute: "timm is isolated to author-source diagnostics; the integrated inference graph has a local parameter-compatible MLP and imports no third-party compute package."
+    native_extension: none
+    actual_coding: "Author file container: uint16 original H/W outer header, float32 lambda plus uint16 batch/latent H/W body header, then a uint8 latent count, nine uint32 stream lengths, and nine CompressAI Gaussian streams."
+    device_boundary: "Network transforms, CDF/index analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-repository-file-bpp-rgb-psnr-json
+    reference_protocol: "The author averages per-image saved-file bpp and float RGB PSNR on Kodak, Tecnick TESTIMAGES RGB 1200, and CLIC 2022 test. This card preserves saved-file bpp (including the 4-byte original-size outer header), trailing edge-replication padding to 64, and float RGB PSNR; its CLIC20-pro-val snapshot is a different dataset from the author CLIC 2022 test."
+    source_equivalence: "Diagnostic only: after a /tmp-only optional-import guard for two omitted unrelated author packages, fixed revision dc058e5 q16/Kodim04 source and standard artifact match forward, all likelihoods, complete .bits container, and decoded reconstruction exactly. This evidence applies only to l16 and is not the full-curve verdict."
+    standard_batch:
+      status: passed
+      result: results/qarv-base-mse.json
+      sha256: 4245a98766537e118f5d8a63d5d04e22bf0fe9e2c1b092fe1ab32326c6b7c5ad
+      records: 5280
+    integrated_points: [l16, l22, l31, l42, l58, l81, l111, l154, l213, l294, l406, l562, l776, l1072, l1482, l2048]
+    remaining_points: []
+
+model:
+  type: compressai.models.qarv.QARV
+  lmb_range: [16.0, 2048.0]
+
+load:
+  prepare_pretrained: true
+  default: l16
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  padding_mode: replicate
+  min_input_size: 0
+  metric_round_to_8bit: false
+  actual_coding_protocol: file-container
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels-including-author-file-container-header
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  l16: {run_id: qarv-base, runtime: {lmb: 16.0}, card: {lambda: 16.0}, standard: weights/qarv/qarv-base.caext.pth}
+  l22: {run_id: qarv-base, runtime: {lmb: 22.110607147216797}, card: {lambda: 22.110607147216797}, standard: weights/qarv/qarv-base.caext.pth}
+  l31: {run_id: qarv-base, runtime: {lmb: 30.554931640625}, card: {lambda: 30.554931640625}, standard: weights/qarv/qarv-base.caext.pth}
+  l42: {run_id: qarv-base, runtime: {lmb: 42.2242546081543}, card: {lambda: 42.2242546081543}, standard: weights/qarv/qarv-base.caext.pth}
+  l58: {run_id: qarv-base, runtime: {lmb: 58.35023880004883}, card: {lambda: 58.35023880004883}, standard: weights/qarv/qarv-base.caext.pth}
+  l81: {run_id: qarv-base, runtime: {lmb: 80.63494873046875}, card: {lambda: 80.63494873046875}, standard: weights/qarv/qarv-base.caext.pth}
+  l111: {run_id: qarv-base, runtime: {lmb: 111.43047332763672}, card: {lambda: 111.43047332763672}, standard: weights/qarv/qarv-base.caext.pth}
+  l154: {run_id: qarv-base, runtime: {lmb: 153.98721313476562}, card: {lambda: 153.98721313476562}, standard: weights/qarv/qarv-base.caext.pth}
+  l213: {run_id: qarv-base, runtime: {lmb: 212.79690551757812}, card: {lambda: 212.79690551757812}, standard: weights/qarv/qarv-base.caext.pth}
+  l294: {run_id: qarv-base, runtime: {lmb: 294.0667724609375}, card: {lambda: 294.0667724609375}, standard: weights/qarv/qarv-base.caext.pth}
+  l406: {run_id: qarv-base, runtime: {lmb: 406.3746643066406}, card: {lambda: 406.3746643066406}, standard: weights/qarv/qarv-base.caext.pth}
+  l562: {run_id: qarv-base, runtime: {lmb: 561.5744018554688}, card: {lambda: 561.5744018554688}, standard: weights/qarv/qarv-base.caext.pth}
+  l776: {run_id: qarv-base, runtime: {lmb: 776.046875}, card: {lambda: 776.046875}, standard: weights/qarv/qarv-base.caext.pth}
+  l1072: {run_id: qarv-base, runtime: {lmb: 1072.42919921875}, card: {lambda: 1072.42919921875}, standard: weights/qarv/qarv-base.caext.pth}
+  l1482: {run_id: qarv-base, runtime: {lmb: 1482.0037841796875}, card: {lambda: 1482.0037841796875}, standard: weights/qarv/qarv-base.caext.pth}
+  l2048: {run_id: qarv-base, runtime: {lmb: 2048.0}, card: {lambda: 2048.0}, standard: weights/qarv/qarv-base.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/qarv/qarv_base-2022-dec-12.pt
+      canonical_filename: qarv_base-2022-dec-12.pt
+      url: https://huggingface.co/duanzh0/my-model-weights/resolve/main/qarv_base-2022-dec-12.pt
+      sha256: 534f9be95148231075d91e6f9f62f0c33ac1f5911bd369af246fa596610c0817
+      state_dict_key: model
+      weights_only: false
+      pickle_audit: "Static globals: numpy.dtype, numpy.core.multiarray.scalar, collections.defaultdict, builtins.list. Metadata extraction and author-source execution are explicitly authorized for this checked SHA."
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  l16: {}
+  l22: {}
+  l31: {}
+  l42: {}
+  l58: {}
+  l81: {}
+  l111: {}
+  l154: {}
+  l213: {}
+  l294: {}
+  l406: {}
+  l562: {}
+  l776: {}
+  l1072: {}
+  l1482: {}
+  l2048: {}
