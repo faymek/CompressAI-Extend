@@ -1,0 +1,155 @@
+# One self-contained MSE curve card for the official retrained TCM-small+AuxT
+# checkpoints. The card intentionally retains the converter in `prepare`:
+# target TCM has a refactored latent-codec/AuxT wrapper namespace, while the
+# learned tensors remain the official author release.
+id: auxt-tcm-small
+run_id: mse-l025
+
+card:
+  name: "AuxT: On Disentangled Training for Nonlinear Transform"
+  family: auxt
+  aliases: [AuxT, TCM-small+AuxT]
+  release: author-github-reorganized-retrained-2025
+  variant: tcm-small-auxt
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2501.13751
+  implementation:
+    url: https://github.com/qingshi9974/AuxT
+    revision: 11f9c9e2fb8d30840c8927fc36ac29efc2911f2d
+    license: MIT
+    provenance: official-author-code-and-google-drive-retrained-mse-release
+  runtime:
+    uv_group: lic-auxt
+    required_command: "uv run --group eval --group lic-auxt"
+    third_party_compute: "pytorch_wavelets materializes target Haar filters; PyWavelets and timm are isolated source-diagnostic dependencies."
+    native_extension: none
+    actual_coding: "Target uses current CompressAI's standard TCM channel-group rANS streams plus entropy-bottleneck z; author source packs its sequential y symbols into one stream, so stream grouping is an explicit protocol boundary."
+    device_boundary: "Network transforms, target Haar layers, context analysis, and reconstruction run on CUDA; CompressAI entropy coding retains its normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-reorganized-retrained-release-protocol-and-published-paper
+    reference_protocol: "The official eval.py uses symmetric constant padding to 256, float RGB PSNR/MS-SSIM, original-pixel bpp, and a two-stream y/z actual payload. The target keeps the same image/metric boundary but uses current TCM channel-group rANS packaging; the README says the release was reorganized/retrained, and its linked logs are training logs rather than matching held-out Kodak/CLIC/Tecnick curves."
+    source_equivalence: "Not a completion gate for this retrained release. The converter maps the refactored TCM/AuxT namespace and re-materializes static Haar buffers; the complete standard-artifact CUDA actual+estimate batch is the operational verdict."
+    standard_batch:
+      status: passed
+      result: results/auxt-tcm-small-mse.json
+      sha256: 69c3dac0dde9019b4a0b63fc1f1e3e0c3e2aa6585e3b9803ef52905ed727e2d7
+      records: 1980
+      validator: my.validate_eval_v3_result
+      rate_gap_percent_range: [0.16663324084537412, 1.0611182805717092]
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    remaining_points: []
+
+model:
+  type: compressai.models.tcm.TCMLegacy
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  drop_path_rate: 0.0
+  N: 64
+  M: 320
+  num_slices: 5
+  max_support_slices: 5
+  use_auxt: true
+
+load:
+  prepare_pretrained: true
+  default: mse-l025
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 256
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0018: {run_id: mse-l0018, card: {lambda: 0.0018}, standard: weights/auxt/tcm-small-mse-l0018.caext.pth}
+  mse-l0035: {run_id: mse-l0035, card: {lambda: 0.0035}, standard: weights/auxt/tcm-small-mse-l0035.caext.pth}
+  mse-l0067: {run_id: mse-l0067, card: {lambda: 0.0067}, standard: weights/auxt/tcm-small-mse-l0067.caext.pth}
+  mse-l013: {run_id: mse-l013, card: {lambda: 0.0130}, standard: weights/auxt/tcm-small-mse-l013.caext.pth}
+  mse-l025: {run_id: mse-l025, card: {lambda: 0.0250}, standard: weights/auxt/tcm-small-mse-l025.caext.pth}
+  mse-l0483: {run_id: mse-l0483, card: {lambda: 0.0483}, standard: weights/auxt/tcm-small-mse-l0483.caext.pth}
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_tcm_checkpoint.py
+      function: convert_upstream_tcm_state_dict
+    load:
+      strict: true
+      # Only constructor-regenerated attention indexes and fixed Haar filters
+      # are absent from the author state dict. Standard artifacts fresh-load
+      # with an empty allowance.
+      allowed_missing_suffixes: [relative_position_index, h0_col, h1_col, h0_row, h1_row, g0_col, g1_col, g0_row, g1_row]
+    # The author releases empty legacy CDF buffers, so normal target update is
+    # required before every standard artifact is saved.
+    update: {force: true}
+    smoke: {size: 256}
+  mse-l0018:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l0018.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l0018.pth.tar
+      url: https://drive.google.com/file/d/1no_pFVxlMgeR_tD9y75Bqrj5aU4xofGt/view
+      sha256: 99fc94e307275311be9f0d82ca638f25fdee6ececdcf4d9a60c6b4fe0f472b68
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l0035.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l0035.pth.tar
+      url: https://drive.google.com/file/d/1xGKdLylhvVilFGvMe7vMdIZFpBCt7Cnu/view
+      sha256: d31796128e4e5ada98f0663ae6df884cd393b6c7bd9b235588fdf9409f4dcbc1
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l0067.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l0067.pth.tar
+      url: https://drive.google.com/file/d/1eVI4nSr1zxStYVfZudJmW8IRIUS--Yfg/view
+      sha256: 9ac7d32c09738db0e9ae5206659df25adc78c859b8b06ce6b340dee880d0f6fb
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l013.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l013.pth.tar
+      url: https://drive.google.com/file/d/1uSnTnNzeAS31istZIdmnCUaJcckf-F7S/view
+      sha256: 3538b44253e9c702f46e050733224540f5ecf01954ce9d20d11728d4635a2aef
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l025.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l025.pth.tar
+      url: https://drive.google.com/file/d/1yTYIwUhgoYIywv1gnbuqQj5Oi0XZP61Y/view
+      sha256: 5b1a60567769e93ef0bebcf7739f6a3e8e73c24aa8b417ee22d348e0860f13b5
+      state_dict_key: state_dict
+      weights_only: true
+  mse-l0483:
+    source:
+      path: weights/raw/auxt/tcm-small-auxt-mse-l0483.pth.tar
+      canonical_filename: tcm-small-auxt-mse-l0483.pth.tar
+      url: https://drive.google.com/file/d/1zMK4edRlQ4MsgVGxkfOoIzWRoivi0Qyg/view
+      sha256: 6e3faebf96cfd1f55928cbf16b16cd15e424aef1220da0c59d19d7d193aba21b
+      state_dict_key: state_dict
+      weights_only: true

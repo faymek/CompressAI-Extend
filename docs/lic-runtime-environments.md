@@ -10,6 +10,7 @@ matching UV dependency group for the card being executed.
 | TinyLIC | `lic-tinylic` | `ninja>=1.11,<2` | The author-compatible NATTEN QK/RPB and AV CUDA sources compile lazily into the UV cache; model transforms run on CUDA and native CompressAI rANS remains on its normal CPU boundary |
 | QARV | `lic-qarv` | `timm` for fixed author-source diagnostics only | The integrated QARV inference graph contains a local parameter-compatible two-linear-layer MLP and has no runtime third-party compute dependency; CUDA runs the model and standard CompressAI rANS retains its normal CPU boundary |
 | GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
+| AuxT | `lic-auxt` | `pytorch_wavelets` for target WLS/iWLS; `PyWavelets` and `timm` only for fixed author-source diagnostics | No native extension; TCM-small+AuxT transforms, Haar layers, context analysis, and reconstruction run on CUDA, while standard CompressAI entropy coding retains its normal CPU boundary |
 | MambaIC | `lic-mambaic` | pinned VMamba `selective-scan` core revision `5cb8c1428e658eac023513f967d9f202a6687b8e`; `ninja>=1.11,<2` | `selective_scan_cuda_core` runs VMamba v2 scans on CUDA; only its independent recurrence states are scheduled sequentially for full-resolution CLIC memory, while grouped projections, parameters, CDFs, and streams retain the source layout |
 | WeConvene | `lic-weconvene` | `PyWavelets>=1.4,<2` | PyWavelets materializes fixed Haar filters; generic grouped-convolution DWT/IDWT, network transforms, and model-local LF→HF three-stream rANS schedule run through the normal CUDA model / CPU entropy-coder boundary |
 
@@ -63,6 +64,16 @@ For GLIC, use the corresponding isolated group:
 ```bash
 uv run --group eval --group lic-glic python my/eval_v3.py \
   conf/plan/glic-mse.yaml --mode both --result /tmp/glic-mse.json
+```
+
+For AuxT, use its separate group even though the target reuses the shared TCM
+and AuxT helpers. This keeps the wavelet runtime and author-source-only
+diagnostics out of the default environment:
+
+```bash
+CUDA_VISIBLE_DEVICES=0 uv run --group eval --group lic-auxt \
+  python my/eval_v3.py conf/plan/auxt-tcm-small-mse.yaml --mode both \
+  --result /tmp/auxt-tcm-small-mse.json
 ```
 
 For MambaIC, build the pinned core against the current PyTorch CUDA toolkit,

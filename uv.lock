@@ -557,6 +557,11 @@ eval = [
     { name = "pyiqa" },
     { name = "pyyaml" },
 ]
+lic-auxt = [
+    { name = "pytorch-wavelets" },
+    { name = "pywavelets" },
+    { name = "timm" },
+]
 lic-cmic = [
     { name = "causal-conv1d" },
     { name = "mamba-ssm" },
@@ -672,6 +677,11 @@ eval = [
     { name = "bd-metric", specifier = ">=0.9.0,<1" },
     { name = "pyiqa", specifier = ">=0.1.12,<0.2" },
     { name = "pyyaml", specifier = ">=6,<7" },
+]
+lic-auxt = [
+    { name = "pytorch-wavelets" },
+    { name = "pywavelets", specifier = ">=1.4,<2" },
+    { name = "timm" },
 ]
 lic-cmic = [
     { name = "causal-conv1d" },

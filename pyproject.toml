@@ -159,6 +159,13 @@ lic-glic = [
   "PyWavelets>=1.4,<2",
   "pytorch_wavelets",
 ]
+lic-auxt = [
+  # Target WLS/iWLS uses pytorch_wavelets; PyWavelets and timm are retained
+  # only for fixed author-source diagnostics, never imported by the base env.
+  "PyWavelets>=1.4,<2",
+  "pytorch_wavelets",
+  "timm",
+]
 lic-cmic = [
   "PyWavelets>=1.4,<2",
   "causal-conv1d",

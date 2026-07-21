@@ -2056,6 +2056,67 @@ No author-source equivalence probe was needed for the full curve; the complete
 standard artifact, actual coding and three-dataset verdict independently cover
 each q label.
 
+## 2026-07-21 — AuxT TCM-small MSE λ=0.0018–0.0483
+
+`conf/plan/auxt-tcm-small-mse.yaml` integrates the six official retrained
+TCM-small+AuxT MSE checkpoints as one self-contained curve. The target reuses
+the existing `TCMLegacy(use_auxt=True)` graph and shared AuxT WLS/iWLS helpers;
+the dedicated converter only maps the author release's refactored namespace
+and lets target `update(force=True)` regenerate its empty legacy CDF state and
+static Haar buffers. The target network, wavelet layers, context analysis, and
+reconstruction run on CUDA. Its `lic-auxt` UV group keeps `pytorch_wavelets`
+and source-only `PyWavelets` / `timm` out of the base runtime; normal
+CompressAI entropy coding retains its CPU boundary.
+
+| Field | Value |
+|---|---|
+| Author code | qingshi9974/AuxT `11f9c9e2fb8d30840c8927fc36ac29efc2911f2d` (MIT) |
+| Raw checkpoints | Six official Google Drive MSE releases, frozen in `weights/raw/auxt/`; each source SHA-256 is recorded in the self-contained plan |
+| Standard artifacts | Six CDF-updated `weights/auxt/tcm-small-mse-*.caext.pth` artifacts, fresh strict-loaded by the batch |
+| Result artifact | Ignored `results/auxt-tcm-small-mse.json`, SHA-256 `69c3dac0dde9019b4a0b63fc1f1e3e0c3e2aa6585e3b9803ef52905ed727e2d7` |
+| Reference type | Official reorganized/retrained release protocol plus published-paper aggregate evidence; not a pointwise author-source rerun |
+| Protocol boundary | Both paths use symmetric constant padding to 256, float RGB metrics, original-pixel bpp, and `z` plus sequential `y` coding. Target uses current TCM channel-group rANS stream packaging; the author README warns this retrained release may differ from the paper. |
+
+`my.validate_eval_v3_result.py` accepted all
+`6 × 3 × 2 × (24 + 41 + 100) = 1,980` CUDA actual/estimate records: all
+image sets are complete and identically ordered across modes, every per-image
+and aggregate value is finite, and every live standard-artifact SHA-256
+matches the card. The 18 independently computed estimated/actual gaps range
+from `0.166633%` to `1.061118%`, so each passes the ordinary 3% gate without a
+user override.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0018 | Kodak | 24 | 0.125267877 | 0.123938636 | 1.061118% | 29.239602 | 0.931511867 |
+| mse-l0018 | CLIC20-pro-val | 41 | 0.095748958 | 0.095163629 | 0.611316% | 31.122471 | 0.947468938 |
+| mse-l0018 | Tecnick | 100 | 0.105536444 | 0.104961479 | 0.544803% | 31.288911 | 0.955860547 |
+| mse-l0035 | Kodak | 24 | 0.198137071 | 0.196816281 | 0.666604% | 30.841703 | 0.953738237 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.147016703 | 0.146405253 | 0.415905% | 32.574194 | 0.962593528 |
+| mse-l0035 | Tecnick | 100 | 0.153020444 | 0.152468211 | 0.360889% | 32.731568 | 0.967640423 |
+| mse-l0067 | Kodak | 24 | 0.301157633 | 0.299590294 | 0.520438% | 32.494587 | 0.968751209 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.218602602 | 0.217845566 | 0.346307% | 34.037403 | 0.973098218 |
+| mse-l0067 | Tecnick | 100 | 0.218210889 | 0.217548542 | 0.303535% | 34.209574 | 0.975947024 |
+| mse-l013 | Kodak | 24 | 0.445444743 | 0.443620495 | 0.409534% | 34.246190 | 0.979023322 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.320479817 | 0.319490386 | 0.308734% | 35.534623 | 0.980327577 |
+| mse-l013 | Tecnick | 100 | 0.309468667 | 0.308641618 | 0.267248% | 35.652959 | 0.981867669 |
+| mse-l025 | Kodak | 24 | 0.629876031 | 0.627518526 | 0.374281% | 36.044985 | 0.985898552 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.454914949 | 0.453489312 | 0.313385% | 37.042261 | 0.985605789 |
+| mse-l025 | Tecnick | 100 | 0.430632667 | 0.429527181 | 0.256712% | 37.118203 | 0.986404468 |
+| mse-l0483 | Kodak | 24 | 0.881445991 | 0.878529896 | 0.330831% | 37.870483 | 0.990447735 |
+| mse-l0483 | CLIC20-pro-val | 41 | 0.648574093 | 0.646948911 | 0.250578% | 38.585143 | 0.989670681 |
+| mse-l0483 | Tecnick | 100 | 0.608479333 | 0.607465405 | 0.166633% | 38.574746 | 0.989843452 |
+
+The public README explicitly labels the checkpoints as reorganized/retrained
+and links training logs, not a matching held-out Kodak / CLIC / Tecnick table.
+The [ICLR 2025 paper](https://openreview.net/forum?id=U67J0QNtzo) provides
+aggregate BD-rate evidence rather than a pointwise curve for these exact raw
+files. Accordingly, this result is an operational standard-artifact verdict,
+not a bit-exact author-source equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**. Each
+label earned its own full three-dataset actual+estimate verdict; no verdict is
+inherited by a different objective, release, or card.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
