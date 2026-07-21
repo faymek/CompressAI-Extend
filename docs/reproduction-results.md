@@ -460,15 +460,15 @@ verdict, and no point-level backend switch is restored.
 | Field | Value |
 |---|---|
 | Plan ID | `hpcm-base/mse-l013` |
-| Plan | `conf/plan/hpcm-base-mse-l013.yaml` |
-| Model declaration | Inline in `conf/plan/hpcm-base-mse-l013.yaml` |
+| Plan | `conf/plan/hpcm-base-mse.yaml` (the self-contained six-point MSE card; this historical result is its `mse-l013` point) |
+| Model declaration | Inline in `conf/plan/hpcm-base-mse.yaml` |
 | Model | `compressai.models.hpcm.HPCMBase` (`M=320`, `N=256`, MSE `lambda=0.013`) |
 | Standard checkpoint | `weights/hpcm/base-mse-l013.caext.pth` |
 | Standard checkpoint SHA-256 | `bb56da15b88fdbce0ee8dbd5d30af52335c8b5947ab426fba5c29bbdcfb4eb87` |
 | Raw official checkpoint SHA-256 | `e5482944f70d7ed75109f291ac0af782670c513733acda97f813ffef7fca247d` (`weights/raw/hpcm/base-mse-l013.pth.tar`, downloaded 2026-07-18) |
 | Official implementation reference | [lyq133/LIC-HPCM release-era commit `d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36`](https://github.com/lyq133/LIC-HPCM/tree/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36), MIT, with the author-linked Base `lambda=0.013` checkpoint |
 | Reference type | Official-source rerun |
-| Evaluation | `python -m my.eval_standard conf/plan/hpcm-base-mse-l013.yaml --dataset <dataset> --mode actual --device cuda` |
+| Evaluation | `uv run --group eval python -m my.eval_standard conf/plan/hpcm-base-mse.yaml --dataset <dataset> --mode actual --device cuda` |
 | Protocol | RGB inputs; symmetric zero padding to a multiple of 256; crop back before quality metrics; payload divided by original pixels; per-image macro average; cuDNN enabled |
 
 The source-equivalence gate used all 24 Kodak images with the same raw
@@ -511,6 +511,50 @@ MIT source is isolated under `_hpcm_legacy`; the temporary official clone,
 compiled probe extensions, raw/standard weights, and oracle artifacts are not
 runtime or Git dependencies. Integer-CDF implied rate and final file/container
 bpp remain unavailable and are not inferred from payload bpp.
+
+### 2026-07-21 — complete HPCM Base MSE curve
+
+The old mixed-objective plan was replaced by the self-contained
+`conf/plan/hpcm-base-mse.yaml`. It contains only the six Base MSE labels
+(`lambda=0.0018, 0.0035, 0.0067, 0.013, 0.025, 0.0483`); the released
+MS-SSIM curve is deliberately not represented or implied by this card.
+
+Every label uses an author-released raw checkpoint, the same minimal converter
+for the ten deterministic unregistered fusion tensors, a fresh strict load of
+the resulting standard artifact, and the uniform CUDA protocol. The complete
+batch result is `results/hpcm-base-mse.json` (SHA-256
+`a39e0d234b996cd8f4613e60c8168e238a334e95b800edd7005586ac54f3dae2`).
+`my/validate_eval_v3_result.py` verified all
+`6 × 3 × 2 × (24 + 41 + 100) = 1,980` actual/estimate records, file coverage,
+finite values, live artifact hashes, and every estimated/actual rate gap.
+
+| Label | Dataset | Images | Actual payload bpp | Estimated bpp | Gap | PSNR (dB) | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| mse-l0018 | Kodak | 24 | 0.12125312 | 0.12064014 | 0.505538% | 29.4044 | 0.930710 |
+| mse-l0018 | CLIC20-pro-val | 41 | 0.09157773 | 0.09126189 | 0.344888% | 31.2240 | 0.946217 |
+| mse-l0018 | Tecnick | 100 | 0.09926067 | 0.09892944 | 0.333694% | 31.3791 | 0.954813 |
+| mse-l0035 | Kodak | 24 | 0.17588976 | 0.17521021 | 0.386349% | 30.7629 | 0.951066 |
+| mse-l0035 | CLIC20-pro-val | 41 | 0.13090501 | 0.13051084 | 0.301108% | 32.5234 | 0.960658 |
+| mse-l0035 | Tecnick | 100 | 0.13593956 | 0.13554021 | 0.293770% | 32.7161 | 0.966284 |
+| mse-l0067 | Kodak | 24 | 0.27289836 | 0.27195749 | 0.344769% | 32.4073 | 0.966632 |
+| mse-l0067 | CLIC20-pro-val | 41 | 0.19837930 | 0.19786112 | 0.261206% | 33.9914 | 0.971491 |
+| mse-l0067 | Tecnick | 100 | 0.19550178 | 0.19498540 | 0.264129% | 34.1584 | 0.974793 |
+| mse-l013 | Kodak | 24 | 0.41259087 | 0.41147714 | 0.269936% | 34.2222 | 0.978150 |
+| mse-l013 | CLIC20-pro-val | 41 | 0.29624866 | 0.29555768 | 0.233242% | 35.5279 | 0.979594 |
+| mse-l013 | Tecnick | 100 | 0.28125622 | 0.28060913 | 0.230074% | 35.6461 | 0.981087 |
+| mse-l025 | Kodak | 24 | 0.58999634 | 0.58848481 | 0.256192% | 36.0362 | 0.985489 |
+| mse-l025 | CLIC20-pro-val | 41 | 0.42358189 | 0.42264816 | 0.220437% | 37.0324 | 0.985021 |
+| mse-l025 | Tecnick | 100 | 0.39426489 | 0.39346154 | 0.203758% | 37.0835 | 0.985830 |
+| mse-l0483 | Kodak | 24 | 0.82090251 | 0.81886966 | 0.247635% | 37.7871 | 0.990199 |
+| mse-l0483 | CLIC20-pro-val | 41 | 0.60297636 | 0.60169548 | 0.212427% | 38.4992 | 0.989371 |
+| mse-l0483 | Tecnick | 100 | 0.56069022 | 0.55950201 | 0.211920% | 38.4695 | 0.989505 |
+
+All 18 dataset-level gaps are below the card-local 3% tolerance
+(`0.203758%`–`0.505538%`). The author-source rerun remains an exact
+payload/stream diagnostic for `mse-l013` only; its historical actual bpp is
+reproduced above. The other five labels are accepted on the standard-artifact
+operational protocol, without claiming inherited source equivalence or a
+published same-protocol tensor comparison.
 
 ## 2026-07-18 — `bmshj2018-hyperprior/q1`
 

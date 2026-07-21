@@ -1,0 +1,149 @@
+# Self-contained MSE curve card for the six released HPCM Base checkpoints.
+id: hpcm-base
+run_id: mse-l013
+
+card:
+  name: "Learned Image Compression with Hierarchical Progressive Context Modeling"
+  family: hpcm
+  release: iccv-2025-author-release
+  variant: base-progressive-context
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2507.19125
+  implementation:
+    url: https://github.com/lyq133/LIC-HPCM
+    revision: d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36
+    license: MIT
+    provenance: author-code-and-author-released-checkpoints
+  runtime:
+    required_command: "uv run --group eval"
+    third_party_compute: "None at runtime. The integration uses CompressAI's native rANS binding; the author entropy extension is retained only as a source-equivalence diagnostic."
+    device_boundary: "Network analysis, context modeling, synthesis, and reconstruction run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: official-source-rerun-l013-plus-standard-artifact-batch
+    source_equivalence: mse-l013-kodak-exact-payload-diagnostic-only
+    standard_batch:
+      status: complete
+      result: results/hpcm-base-mse.json
+      sha256: a39e0d234b996cd8f4613e60c8168e238a334e95b800edd7005586ac54f3dae2
+      records: 1980
+    integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
+    remaining_points: []
+    boundary: "One six-point author MSE curve. Only mse-l013 has the historical Kodak source-equivalence diagnostic; every other label is independently strict-loaded and passed the complete standard-artifact batch. The separately released MS-SSIM curve is an independent card/work point and is intentionally not included here."
+
+model:
+  type: compressai.models.hpcm.HPCMBase
+  M: 320
+  N: 256
+
+load:
+  prepare_pretrained: true
+  default: mse-l013
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 256
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  mse-l0018:
+    run_id: mse-l0018
+    card: {lambda: 0.0018}
+    standard: weights/hpcm/base-mse-l0018.caext.pth
+  mse-l0035:
+    run_id: mse-l0035
+    card: {lambda: 0.0035}
+    standard: weights/hpcm/base-mse-l0035.caext.pth
+  mse-l0067:
+    run_id: mse-l0067
+    card: {lambda: 0.0067}
+    standard: weights/hpcm/base-mse-l0067.caext.pth
+  mse-l013:
+    run_id: mse-l013
+    card: {lambda: 0.013}
+    standard: weights/hpcm/base-mse-l013.caext.pth
+  mse-l025:
+    run_id: mse-l025
+    card: {lambda: 0.025}
+    standard: weights/hpcm/base-mse-l025.caext.pth
+  mse-l0483:
+    run_id: mse-l0483
+    card: {lambda: 0.0483}
+    standard: weights/hpcm/base-mse-l0483.caext.pth
+
+prepare:
+  _defaults:
+    converter:
+      file: examples/convert_hpcm_checkpoint.py
+      function: convert_upstream_hpcm_base_state_dict
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 256}
+  mse-l0018:
+    source:
+      path: weights/raw/hpcm/full-release/base/mse/0.0018.pth.tar
+      canonical_filename: base/mse/0.0018.pth.tar
+      url: https://drive.google.com/file/d/1nIoANbXzBNE0S_VoLo9ZDHU50lPMmeBP/view
+      sha256: dc7a6c0f4b93f2294df1ce5fc49a21ab5d8107b91c14e0ee819a9f8dbbb30964
+      state_dict_key: null
+      weights_only: true
+  mse-l0035:
+    source:
+      path: weights/raw/hpcm/full-release/base/mse/0.0035.pth.tar
+      canonical_filename: base/mse/0.0035.pth.tar
+      url: https://drive.google.com/file/d/15J_nl33_5R_qyTIzLAaT60ICn9BMGHlB/view
+      sha256: d291cbc2cfd1ad87e804d086d85f26f5be2abb02626b10113e42e68e72051229
+      state_dict_key: null
+      weights_only: true
+  mse-l0067:
+    source:
+      path: weights/raw/hpcm/full-release/base/mse/0.0067.pth.tar
+      canonical_filename: base/mse/0.0067.pth.tar
+      url: https://drive.google.com/file/d/1HIzsEqAPztaMh0Frqec4TtRwoc7uxO97/view
+      sha256: 72ebae1ad25bc895d48f958847d867d5a6779a6738989bb69dc2a6d32d83e379
+      state_dict_key: null
+      weights_only: true
+  mse-l013:
+    source:
+      path: weights/raw/hpcm/base-mse-l013.pth.tar
+      canonical_filename: base/mse/0.013.pth.tar
+      url: https://drive.google.com/file/d/1Snq7vkWQdApzCe-gK_V-WuRyMHQRL443/view
+      sha256: e5482944f70d7ed75109f291ac0af782670c513733acda97f813ffef7fca247d
+      state_dict_key: null
+      weights_only: true
+  mse-l025:
+    source:
+      path: weights/raw/hpcm/full-release/base/mse/0.025.pth.tar
+      canonical_filename: base/mse/0.025.pth.tar
+      url: https://drive.google.com/file/d/1NFZD87BkfU28YnDqpzfphG0xDZDZpUA5/view
+      sha256: d62a420317da309f0807b4826bdc6e74e54a6f186f01b5c43c5641ac4b13d3f7
+      state_dict_key: null
+      weights_only: true
+  mse-l0483:
+    source:
+      path: weights/raw/hpcm/full-release/base/mse/0.0483.pth.tar
+      canonical_filename: base/mse/0.0483.pth.tar
+      url: https://drive.google.com/file/d/1G5wm4KENBY2qSAQBxNw3Rz4JcMxH8HXu/view
+      sha256: d0ade22a2f24be655d441b9b52c8f4c7ce0a2a8e862bfb6f9b486f6a787686fe
+      state_dict_key: null
+      weights_only: true
