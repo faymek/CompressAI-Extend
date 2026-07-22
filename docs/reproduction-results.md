@@ -2207,6 +2207,53 @@ Status: **integrated under the standard-artifact operational criterion**. Each
 label completed its own three-dataset actual+estimate verdict; this MSE curve
 does not establish an MS-SSIM curve or any other release.
 
+## 2026-07-22 — DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (benchmark complete; known rate-estimation bug)
+
+`conf/plan/dpict-mse-progressive.yaml` keeps one self-contained MSE card for
+the 163 q05-to-q00 trit-plane prefixes common to all images. It preserves the
+source's dynamic 163/164-depth coding state: source-only q06 remains in the
+cumulative payload and decoder state when present, but no fabricated q06 record
+is emitted for the eight images that do not have it.
+
+| Field | Value |
+|---|---|
+| Author code | `jaehanlee-mcl/DPICT` `8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7` |
+| Raw checkpoints | official main / post2 / post3; SHA-256 and minimal namespace-only converter are recorded in the work-point record |
+| Standard artifact | `weights/dpict/dpict-mse-progressive.caext.pth`, SHA-256 `b666032eb238e45d6e29410636b6d68f99d1e5b72fa2412ac30c31a0f5f85b01` |
+| Result artifact | ignored `results/dpict-mse-progressive.json`, SHA-256 `862a50d3950d84207b7808280ab4538e37bcc9976454ef35510b1b012a59ee51` |
+| Runtime/protocol | CUDA analysis/dynamic CDF/reconstruction; normal CPU rANS boundary; symmetric constant padding to 64; original-pixel denominator; actual payload is the 8-byte z-shape header + z stream + cumulative trit-plane fragments |
+| Reference boundary | Target y streams are byte-identical to the author `codec_DPICT.py` for the same CUDA latent/parameters. This is a coder diagnostic, not a whole-card source-equivalence claim. |
+
+The full result contains exactly `163 × 2 × (24 + 41 + 100) = 53,790`
+actual/estimate image records. The resolved label order, datasets, full file
+coverage, finite values, per-image macro averages, standard-artifact SHA, and
+dynamic source-prefix provenance all pass audit. Source-depth actual records
+are 21/3 max_L=7/max_L=6 Kodak images, 37/4 CLIC20-pro-val images, and 99/1
+Tecnick images, replicated consistently across every common label.
+
+| Dataset | Labels | Images / label | Gap range | Above 3% | Worst label |
+|---|---:|---:|---:|---:|---|
+| Kodak | 163 | 24 | 1.369100181097%–13.022088924987% | 73 | q03_001, 13.022088924987% |
+| CLIC20-pro-val | 163 | 41 | 0.463499953247%–3.870710125457% | 7 | q03_001, 3.870710125457% |
+| Tecnick | 163 | 100 | 0.447977978649%–3.000336430832% | 1 | q03_001, 3.000336430832% |
+
+The 81 above-default gaps retain `rate_consistency.passed=false`; no
+acceptance has been applied. They are all actual-rate excesses. The initial
+target estimate reports ideal float-PMF code length while actual coding also
+contains quantized-CDF and independently flushed rANS-fragment cost; this is a
+known rate-estimation bug under the standard operational criterion. On Kodak, the
+mean actual-minus-ideal-estimate overhead grows from 22.444342 bytes/image at
+the one-fragment q05_001 prefix to 998.446869 bytes/image at q00_048's 163
+cumulative fragments (140.134939 bytes at q04_016 / 19 fragments and
+147.540268 at q03_001 / 20). This is consistent with the source protocol's
+many independently flushed rANS fragments and integer-CDF overhead, rather
+than a missing payload or decoder error. It does not satisfy the card's normal
+3% automatic gate.
+
+Status: **not integrated; benchmark-complete / known rate-estimation bug**.
+The result is preserved as the pre-fix baseline. It does not relax the default
+threshold or establish a verdict for any other model/objective.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

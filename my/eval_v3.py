@@ -13,6 +13,7 @@ import argparse
 import gc
 import json
 import math
+import time
 
 from collections.abc import Mapping
 from datetime import datetime, timezone
@@ -28,8 +29,11 @@ from torchvision.transforms import ToTensor
 from my.eval_standard import (
     evaluate_image,
     list_images,
+    measure_quality,
+    pad_to_multiple,
     resolve_dataset,
     resolve_eval_device,
+    synchronize,
 )
 from my.model_zoo import (
     expand_multi_run,
@@ -290,6 +294,353 @@ def evaluate_point(
     }
 
 
+def progressive_batch_enabled(config: Mapping[str, Any]) -> bool:
+    eval_cfg = config.get("eval", {})
+    return (
+        isinstance(eval_cfg, Mapping)
+        and eval_cfg.get("progressive_batch") == "dpict-tritplanes"
+    )
+
+
+def progressive_runtime(
+    points: list[tuple[str, Mapping[str, Any]]],
+) -> dict[int, tuple[str, str]]:
+    """Return the card's complete prefix-index to label/postprocess mapping."""
+
+    mapping: dict[int, tuple[str, str]] = {}
+    for label, config in points:
+        point = config.get("point", {})
+        if not isinstance(point, Mapping):
+            raise TypeError(f"DPICT point metadata must be a mapping: {label}")
+        runtime = point.get("runtime", {})
+        if not isinstance(runtime, Mapping):
+            raise TypeError(f"DPICT runtime metadata must be a mapping: {label}")
+        prefix_index = runtime.get("prefix_index")
+        if not isinstance(prefix_index, int) or prefix_index < 0:
+            raise ValueError(f"DPICT {label} must declare a non-negative prefix_index.")
+        postprocess = runtime.get("postprocess", "main")
+        if postprocess not in {"main", "post2", "post3"}:
+            raise ValueError(f"DPICT {label} has invalid postprocess {postprocess!r}.")
+        if prefix_index in mapping:
+            raise ValueError(
+                f"DPICT prefix_index {prefix_index} is assigned to both "
+                f"{mapping[prefix_index][0]} and {label}."
+            )
+        mapping[prefix_index] = (label, str(postprocess))
+    expected = set(range(len(mapping)))
+    if set(mapping) != expected:
+        raise ValueError(
+            "DPICT card prefix indexes must be contiguous from zero; "
+            f"received {sorted(mapping)}."
+        )
+    return mapping
+
+
+def progressive_common_prefix_offset(
+    *,
+    prefix_count: int,
+    common_prefix_count: int,
+    source_prefix_counts: set[int],
+) -> int:
+    """Align a source-defined variable prefix sequence to a complete card.
+
+    DPICT normally produces one extra base layer when its dynamic CDF reaches
+    seven levels.  The common curve begins at the first prefix shared by every
+    image, so that source-only layer must still be decoded but is not emitted as
+    a card record.
+    """
+
+    if common_prefix_count < 1:
+        raise ValueError("DPICT common prefix count must be positive.")
+    if prefix_count not in source_prefix_counts:
+        raise RuntimeError(
+            "DPICT emitted an unsupported source prefix count: "
+            f"encoded={prefix_count}, supported={sorted(source_prefix_counts)}."
+        )
+    offset = prefix_count - common_prefix_count
+    if offset < 0:
+        raise RuntimeError(
+            "DPICT emitted fewer prefixes than the complete card requires: "
+            f"encoded={prefix_count}, common={common_prefix_count}."
+        )
+    return offset
+
+
+def _progressive_result(
+    *,
+    dataset_name: str,
+    dataset_root: Path,
+    mode: str,
+    device: torch.device,
+    records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    metrics = average_records(records)
+    assert_finite_tree(metrics, f"{dataset_name}.{mode}.metrics")
+    return {
+        "dataset": dataset_name,
+        "dataset_path": str(dataset_root),
+        "mode": mode,
+        "device": str(device),
+        "num_images": len(records),
+        "metrics": metrics,
+        "records": records,
+    }
+
+
+@torch.inference_mode()
+def evaluate_progressive_card(
+    points: list[tuple[str, Mapping[str, Any]]],
+    datasets: list[str],
+    modes: tuple[str, ...],
+    args: argparse.Namespace,
+) -> dict[str, dict[str, Any]]:
+    """Evaluate every DPICT prefix from one actual encode/decode pass per image.
+
+    The model exposes an explicit progressive API because its dynamic-CDF
+    bitstream is a single nested sequence, not 164 independently encoded
+    checkpoints.  Both result modes share that one coding pass: the estimate is
+    the conditional probability of the actual emitted ternary symbols.
+    """
+
+    _first_label, first_config = points[0]
+    eval_cfg = first_config.get("eval", {})
+    if not isinstance(eval_cfg, Mapping):
+        raise TypeError("eval must be a mapping.")
+    if not all(progressive_batch_enabled(config) for _, config in points):
+        raise ValueError(
+            "Every selected point must use the DPICT progressive batch path."
+        )
+
+    runtime_by_prefix = progressive_runtime(points)
+    common_prefix_count = int(
+        eval_cfg.get("progressive_common_prefix_count", len(runtime_by_prefix))
+    )
+    if common_prefix_count != len(runtime_by_prefix):
+        raise ValueError(
+            "DPICT card common prefix count must match its complete runtime map: "
+            f"common={common_prefix_count}, card={len(runtime_by_prefix)}."
+        )
+    source_counts_value = eval_cfg.get(
+        "progressive_source_prefix_counts", [common_prefix_count]
+    )
+    if not isinstance(source_counts_value, list) or not all(
+        isinstance(value, int) for value in source_counts_value
+    ):
+        raise TypeError("DPICT source prefix counts must be a list of integers.")
+    source_prefix_counts = set(source_counts_value)
+    if not source_prefix_counts:
+        raise ValueError("DPICT source prefix counts must not be empty.")
+    device = resolve_eval_device(args.device, eval_cfg)
+    torch.backends.cudnn.enabled = True
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    model = load_standard_model(first_config).to(device).eval()
+    for method in (
+        "encode_progressive",
+        "decode_progressive",
+        "progressive_prefix_count",
+        "progressive_payload_bytes",
+        "progressive_estimated_bits",
+        "reconstruct_progressive",
+    ):
+        if not callable(getattr(model, method, None)):
+            raise TypeError(f"DPICT progressive model is missing {method}().")
+
+    load_cfg = first_config.get("load", {})
+    if not isinstance(load_cfg, Mapping):
+        raise TypeError("load must be a mapping.")
+    artifact_path = resolve_project_path(str(load_cfg["path"]))
+    artifact = {"path": str(artifact_path), "sha256": sha256_file(artifact_path)}
+
+    results: dict[str, dict[str, Any]] = {
+        label: {
+            "label": label,
+            "run_id": config.get("run_id"),
+            "model": config.get("model"),
+            "artifact": artifact,
+            "device": str(device),
+            "datasets": {},
+        }
+        for label, config in points
+    }
+
+    multiple = int(eval_cfg.get("input_multiple", 64))
+    min_input_size = int(eval_cfg.get("min_input_size", 0))
+    padding = str(eval_cfg.get("padding", "trailing"))
+    padding_mode = str(eval_cfg.get("padding_mode", "constant"))
+    metric_round_to_8bit = bool(eval_cfg.get("metric_round_to_8bit", False))
+    to_tensor = ToTensor()
+
+    for dataset_value in datasets:
+        dataset_name, dataset_root = resolve_dataset(first_config, dataset_value)
+        images = list_images(dataset_root)
+        if args.max_images is not None:
+            images = images[: args.max_images]
+        records = {label: {mode: [] for mode in modes} for label, _ in points}
+        try:
+            for image_index, path in enumerate(images, start=1):
+                with Image.open(path) as source:
+                    image = to_tensor(source.convert("RGB"))
+                image = image.unsqueeze(0).to(device)
+                padded, original_size, crop_origin = pad_to_multiple(
+                    image,
+                    multiple,
+                    min_input_size=min_input_size,
+                    padding=padding,
+                    padding_mode=padding_mode,
+                )
+                torch.cuda.reset_peak_memory_stats(device)
+                synchronize(device)
+                encode_start = time.perf_counter()
+                encoded = model.encode_progressive(padded)
+                synchronize(device)
+                encode_seconds = time.perf_counter() - encode_start
+                prefix_count = int(model.progressive_prefix_count(encoded))
+                source_prefix_offset = progressive_common_prefix_offset(
+                    prefix_count=prefix_count,
+                    common_prefix_count=common_prefix_count,
+                    source_prefix_counts=source_prefix_counts,
+                )
+
+                synchronize(device)
+                decode_start = time.perf_counter()
+                emitted = 0
+                decoded = 0
+                for source_prefix_index, y_hat in enumerate(
+                    model.decode_progressive(encoded)
+                ):
+                    decoded += 1
+                    prefix_index = source_prefix_index - source_prefix_offset
+                    if prefix_index < 0:
+                        continue
+                    try:
+                        label, postprocess = runtime_by_prefix[prefix_index]
+                    except KeyError as error:
+                        raise RuntimeError(
+                            "DPICT decoder emitted an unknown common prefix: "
+                            f"source={source_prefix_index}, common={prefix_index}."
+                        ) from error
+                    reconstructed = model.reconstruct_progressive(y_hat, postprocess)
+                    synchronize(device)
+                    decode_seconds = time.perf_counter() - decode_start
+                    top, left = crop_origin
+                    reconstruction = reconstructed[
+                        ...,
+                        top : top + original_size[0],
+                        left : left + original_size[1],
+                    ].clamp(0, 1)
+                    quality = measure_quality(
+                        reconstruction,
+                        image,
+                        round_to_8bit=metric_round_to_8bit,
+                    )
+                    pixels = original_size[0] * original_size[1]
+                    peak_memory = torch.cuda.max_memory_allocated(device)
+                    common: dict[str, Any] = {
+                        "enc_seconds": encode_seconds,
+                        "dec_seconds": decode_seconds,
+                        "original_size": list(original_size),
+                        "padded_size": list(padded.shape[-2:]),
+                        "crop_origin": list(crop_origin),
+                        "peak_memory_bytes": peak_memory,
+                        "source_prefix_index": source_prefix_index,
+                        "source_prefix_count": prefix_count,
+                        "common_prefix_index": prefix_index,
+                        **quality,
+                    }
+                    if "actual" in modes:
+                        actual = {
+                            "payload_bpp": model.progressive_payload_bytes(
+                                encoded, prefix_index
+                            )
+                            * 8.0
+                            / pixels,
+                            **common,
+                        }
+                        assert_finite_tree(
+                            actual, f"{dataset_name}.actual.{path.name}.{label}"
+                        )
+                        records[label]["actual"].append(
+                            {"file": str(path.relative_to(dataset_root)), **actual}
+                        )
+                    if "estimate" in modes:
+                        estimate = {
+                            "payload_bpp": model.progressive_estimated_bits(
+                                encoded, prefix_index
+                            )
+                            / pixels,
+                            **common,
+                        }
+                        assert_finite_tree(
+                            estimate, f"{dataset_name}.estimate.{path.name}.{label}"
+                        )
+                        records[label]["estimate"].append(
+                            {"file": str(path.relative_to(dataset_root)), **estimate}
+                        )
+                    emitted += 1
+                if decoded != prefix_count:
+                    raise RuntimeError(
+                        f"DPICT decoded {decoded} prefixes after encoding {prefix_count}."
+                    )
+                if emitted != common_prefix_count:
+                    raise RuntimeError(
+                        "DPICT emitted an incomplete common curve: "
+                        f"emitted={emitted}, common={common_prefix_count}, "
+                        f"source={prefix_count}."
+                    )
+                if args.verbose:
+                    print(
+                        f"DPICT {dataset_name} {image_index}/{len(images)} {path.name} "
+                        f"({prefix_count} source prefixes, {emitted} common prefixes)",
+                        flush=True,
+                    )
+                del encoded
+                torch.cuda.empty_cache()
+
+            for label, _ in points:
+                mode_results: dict[str, Any] = {}
+                for mode in modes:
+                    mode_results[mode] = _progressive_result(
+                        dataset_name=dataset_name,
+                        dataset_root=dataset_root,
+                        mode=mode,
+                        device=device,
+                        records=records[label][mode],
+                    )
+                if {"actual", "estimate"}.issubset(mode_results):
+                    actual_bpp = float(mode_results["actual"]["metrics"]["payload_bpp"])
+                    estimated_bpp = float(
+                        mode_results["estimate"]["metrics"]["payload_bpp"]
+                    )
+                    tolerance = float(
+                        eval_cfg.get("estimated_actual_rate_gap_tolerance_percent", 3.0)
+                    )
+                    gap = relative_rate_gap_percent(estimated_bpp, actual_bpp)
+                    mode_results["rate_consistency"] = {
+                        "estimated_bpp": estimated_bpp,
+                        "actual_payload_bpp": actual_bpp,
+                        "relative_gap_percent": gap,
+                        "tolerance_percent": tolerance,
+                        "passed": gap <= tolerance,
+                    }
+                results[label]["datasets"][dataset_value] = mode_results
+        except Exception as error:
+            for label, _ in points:
+                results[label]["datasets"][dataset_value] = {
+                    mode: {
+                        "status": "failed",
+                        "error_type": type(error).__name__,
+                        "error": str(error),
+                    }
+                    for mode in modes
+                }
+        finally:
+            torch.cuda.empty_cache()
+            gc.collect()
+
+    return results
+
+
 def compact_summary(result: Mapping[str, Any]) -> dict[str, Any]:
     summary = {}
     for label, point in result["points"].items():
@@ -353,37 +704,81 @@ def main(argv: list[str] | None = None) -> None:
         "max_images": args.max_images,
         "points": {},
     }
-    for label, point_config in points:
+    is_progressive_batch = bool(points) and all(
+        progressive_batch_enabled(point) for _, point in points
+    )
+    if is_progressive_batch:
         try:
-            output["points"][label] = evaluate_point(
-                label, point_config, datasets, modes, args
+            output["points"].update(
+                evaluate_progressive_card(points, datasets, modes, args)
             )
-        except Exception as error:  # A broken point must not hide later labels.
-            output["points"][label] = {
-                "label": label,
-                "run_id": point_config.get("run_id"),
-                "status": "failed",
-                "error_type": type(error).__name__,
-                "error": str(error),
-            }
+        except Exception as error:  # Keep all labels observable if setup fails.
+            for label, point_config in points:
+                output["points"][label] = {
+                    "label": label,
+                    "run_id": point_config.get("run_id"),
+                    "status": "failed",
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                }
+    else:
+        for label, point_config in points:
+            try:
+                output["points"][label] = evaluate_point(
+                    label, point_config, datasets, modes, args
+                )
+            except Exception as error:  # A broken point must not hide later labels.
+                output["points"][label] = {
+                    "label": label,
+                    "run_id": point_config.get("run_id"),
+                    "status": "failed",
+                    "error_type": type(error).__name__,
+                    "error": str(error),
+                }
+    if is_progressive_batch:
         if args.result is not None:
             write_result(args.result, output)
+    else:
+        for label, _ in points:
+            if args.result is not None:
+                write_result(args.result, output)
+            print(
+                json.dumps(
+                    {
+                        label: compact_summary(
+                            {"points": {label: output["points"][label]}}
+                        )[label]
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+            torch.cuda.empty_cache()
+            gc.collect()
+
+    if is_progressive_batch:
+        completed = sum(
+            1
+            for point in output["points"].values()
+            if isinstance(point, Mapping) and "datasets" in point
+        )
         print(
             json.dumps(
                 {
-                    label: compact_summary(
-                        {"points": {label: output["points"][label]}}
-                    )[label]
+                    "model_id": output["model_id"],
+                    "progressive_batch": True,
+                    "labels": len(points),
+                    "datasets": datasets,
+                    "completed_points": completed,
+                    "result": str(args.result) if args.result is not None else None,
                 },
                 indent=2,
                 ensure_ascii=False,
-            ),
-            flush=True,
+            )
         )
-        torch.cuda.empty_cache()
-        gc.collect()
-
-    print(json.dumps(compact_summary(output), indent=2, ensure_ascii=False))
+    else:
+        print(json.dumps(compact_summary(output), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

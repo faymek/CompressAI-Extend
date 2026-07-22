@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 
 from my.model_zoo import (
@@ -30,9 +31,17 @@ from my.model_zoo import (
     sha256_file,
 )
 
-
 _SAFE_WEIGHTS_ONLY_GLOBALS = {
     "argparse.Namespace": argparse.Namespace,
+    # Some older public training snapshots store NumPy arrays in optimizer or
+    # scheduler metadata alongside their tensor-only state dict.  These are a
+    # closed allowlist of data containers, not arbitrary import paths.
+    "numpy.ndarray": np.ndarray,
+    "numpy.core.multiarray._reconstruct": np.core.multiarray._reconstruct,
+    "numpy.dtype": np.dtype,
+    "numpy.dtypes.Float32DType": type(np.dtype("float32")),
+    "numpy.dtypes.Float64DType": type(np.dtype("float64")),
+    "numpy.dtypes.Int32DType": type(np.dtype("int32")),
 }
 
 
@@ -66,6 +75,33 @@ def load_raw_checkpoint(source_path: Path, source_cfg: dict[str, Any]) -> Any:
     safe_types = [_SAFE_WEIGHTS_ONLY_GLOBALS[name] for name in requested_globals]
     with torch.serialization.safe_globals(safe_types):
         return torch.load(source_path, map_location="cpu", weights_only=True)
+
+
+def load_source_state(
+    source_cfg: dict[str, Any],
+) -> tuple[Path, str, dict[str, torch.Tensor]]:
+    """Validate and safely extract one declared raw source state dict."""
+
+    source_path = resolve_project_path(str(source_cfg["path"]))
+    if not source_path.is_file():
+        raise FileNotFoundError(f"Raw checkpoint does not exist: {source_path}")
+
+    source_sha256 = sha256_file(source_path)
+    expected_source_sha256 = source_cfg.get("sha256")
+    if expected_source_sha256 is not None and source_sha256 != str(
+        expected_source_sha256
+    ):
+        raise RuntimeError(
+            "Raw checkpoint checksum does not match the YAML provenance: "
+            f"expected={expected_source_sha256}, received={source_sha256}."
+        )
+
+    raw_checkpoint = load_raw_checkpoint(source_path, source_cfg)
+    raw_state_dict = extract_state_dict(
+        raw_checkpoint,
+        source_cfg.get("state_dict_key", "state_dict"),
+    )
+    return source_path, source_sha256, raw_state_dict
 
 
 def count_payload_bytes(value: Any) -> int:
@@ -199,32 +235,16 @@ def prepare_config(
     if converter_cfg is not None and not isinstance(converter_cfg, dict):
         raise TypeError("prepare.converter must be a mapping when provided.")
 
-    source_path = resolve_project_path(str(source_cfg["path"]))
     destination_path = resolve_project_path(str(load_cfg["path"]))
-    if not source_path.is_file():
-        raise FileNotFoundError(f"Raw checkpoint does not exist: {source_path}")
     if destination_path.exists() and not args.force:
         raise FileExistsError(
             f"Refusing to overwrite existing standard checkpoint: {destination_path}. "
             "Pass --force only after inspecting its provenance."
         )
 
-    source_sha256 = sha256_file(source_path)
-    expected_source_sha256 = source_cfg.get("sha256")
-    if expected_source_sha256 is not None and source_sha256 != str(
-        expected_source_sha256
-    ):
-        raise RuntimeError(
-            "Raw checkpoint checksum does not match the YAML provenance: "
-            f"expected={expected_source_sha256}, received={source_sha256}."
-        )
+    source_path, source_sha256, raw_state_dict = load_source_state(source_cfg)
 
-    raw_checkpoint = load_raw_checkpoint(source_path, source_cfg)
-    raw_state_dict = extract_state_dict(
-        raw_checkpoint,
-        source_cfg.get("state_dict_key", "state_dict"),
-    )
-
+    additional_source_metadata: dict[str, dict[str, Any]] = {}
     if converter_cfg is None:
         # A raw artifact that already satisfies the current model's strict
         # loading contract needs no synthetic identity converter. Keeping this
@@ -237,11 +257,38 @@ def prepare_config(
             str(converter_cfg["file"]),
             str(converter_cfg["function"]),
         )
-        converted_state_dict = converter(raw_state_dict)
+        raw_additional_sources = converter_cfg.get("additional_sources", {})
+        if not isinstance(raw_additional_sources, dict):
+            raise TypeError("prepare.converter.additional_sources must be a mapping.")
+        additional_state_dicts: dict[str, dict[str, torch.Tensor]] = {}
+        for name, additional_cfg in raw_additional_sources.items():
+            if not isinstance(name, str) or not name:
+                raise TypeError(
+                    "prepare.converter.additional_sources keys must be non-empty strings."
+                )
+            if not isinstance(additional_cfg, dict):
+                raise TypeError(
+                    "prepare.converter.additional_sources values must be mappings."
+                )
+            additional_path, additional_sha256, additional_state = load_source_state(
+                additional_cfg
+            )
+            additional_state_dicts[name] = additional_state
+            additional_source_metadata[name] = {
+                "path": display_project_path(additional_path),
+                "url": additional_cfg.get("url"),
+                "sha256": additional_sha256,
+            }
+        if additional_state_dicts:
+            converted_state_dict = converter(raw_state_dict, additional_state_dicts)
+        else:
+            converted_state_dict = converter(raw_state_dict)
         converter_metadata = {
             "file": str(converter_cfg["file"]),
             "function": str(converter_cfg["function"]),
         }
+        if additional_source_metadata:
+            converter_metadata["additional_sources"] = additional_source_metadata
 
     prepare_load_cfg = prepare_cfg.get("load", {})
     if not isinstance(prepare_load_cfg, dict):
@@ -266,19 +313,23 @@ def prepare_config(
     force_update = bool(update_cfg.get("force", True))
     was_updated = bool(model.update(force=force_update))
 
+    source_metadata: dict[str, Any] = {
+        # Cards normally reference the repository's ``weights`` symlink, but
+        # preparation also supports an explicitly external raw source.
+        "path": display_project_path(source_path),
+        "url": source_cfg.get("url"),
+        "sha256": source_sha256,
+    }
+    if additional_source_metadata:
+        source_metadata["additional_sources"] = additional_source_metadata
+
     metadata = {
         "format": STANDARD_CHECKPOINT_FORMAT,
         "model_id": config.get("id"),
         "run_id": config.get("run_id"),
         "model": model_definition(config),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source": {
-            # Cards normally reference the repository's ``weights`` symlink,
-            # but preparation also supports an explicitly external raw source.
-            "path": display_project_path(source_path),
-            "url": source_cfg.get("url"),
-            "sha256": source_sha256,
-        },
+        "source": source_metadata,
         "converter": converter_metadata,
         "post_load_update": {
             "force": force_update,

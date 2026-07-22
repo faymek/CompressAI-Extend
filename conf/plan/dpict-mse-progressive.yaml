@@ -1,0 +1,441 @@
+# One self-contained 163-prefix MSE card for the official CVPR 2022 DPICT release.
+id: dpict-mse-progressive
+run_id: cvpr2022-mse-progressive
+
+card:
+  name: "DPICT: Deep Progressive Image Compression Using Trit-Planes"
+  family: dpict
+  aliases: [DPICT, "Deep Progressive Image Compression Using Trit-Planes"]
+  release: cvpr-2022-author-github
+  variant: main-codec-with-fixed-q2-q3-post-schedule-common-prefix-protocol
+  objective: mse
+  curve_metric: psnr
+  paper: https://openaccess.thecvf.com/content/CVPR2022/papers/Lee_DPICT_Deep_Progressive_Image_Compression_Using_Trit-Planes_CVPR_2022_paper.pdf
+  implementation:
+    url: https://github.com/jaehanlee-mcl/DPICT
+    revision: 8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7
+    license: "No root LICENSE was present at the audited author revision; imported historical CompressAI-derived source files carry Apache-2.0 headers."
+    provenance: official-author-github-and-google-drive-checkpoints
+  runtime:
+    uv_group: none
+    third_party_compute: "None in the integrated graph. The source-only SciPy normal quantile is a frozen mathematical constant; the target uses PyTorch plus the existing CompressAI rANS coder."
+    native_extension: existing-compressai-rans
+    actual_coding: "One DPICT payload contains an 8-byte z-shape header, the entropy-bottleneck z ANS stream, and cumulative dynamic-CDF ternary y streams. The evaluator encodes every stream once per image, preserves each source prefix's cumulative payload, and reports the 163 q05-to-q00 prefixes common to every image."
+    device_boundary: "Network analysis, dynamic CDF construction, prefix reconstruction, and post-processing run on CUDA; existing CompressAI rANS calls retain their normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: benchmark-complete-known-rate-estimation-bug
+    reference_type: official-paper-plus-author-code-sample-records
+    reference_protocol: "The author evaluator symmetrically zero-pads to 64, counts an 8-byte z shape header plus cumulative y files, crops to the original image, and reports float RGB PSNR/MS-SSIM. Dynamic CDF depth makes q06 available only when max_L=7; its checked-in sample records have 164 prefixes, while eight Kodak/CLIC20-pro-val/Tecnick images naturally have 163. This card reports the 163 source labels q05-to-q00 that exist for every image rather than zero-filling or inventing q06 records."
+    source_equivalence: "Diagnostic only. Raw main/post state dicts strict-load into their compatible target submodules; a source bit-exact claim is not asserted."
+    postprocess_schedule: "The author code exports three curves rather than an oracle selection. This card fixes main for q00/q01, the q2-trained post network for q02, and the q3-trained post network for q03–q05, matching the training targets rather than choosing a network per image."
+    standard_batch:
+      status: known-rate-estimation-bug
+      result: results/dpict-mse-progressive.json
+      sha256: 862a50d3950d84207b7808280ab4538e37bcc9976454ef35510b1b012a59ee51
+      records: 53790
+      ordinary_rate_gap_issues: 81
+    integrated_points: []
+    remaining_points: [all-163-common-trit-plane-prefixes]
+
+model:
+  type: compressai.models.dpict.DPICT
+  N: 192
+
+load:
+  prepare_pretrained: true
+  default: q00_048
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  min_input_size: 0
+  padding: symmetric
+  padding_mode: constant
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  progressive_batch: dpict-tritplanes
+  progressive_common_prefix_count: 163
+  progressive_source_prefix_counts: [163, 164]
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q00_048: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 162, postprocess: main}, card: {common_prefix: 163}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_047: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 161, postprocess: main}, card: {common_prefix: 162}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_046: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 160, postprocess: main}, card: {common_prefix: 161}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_045: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 159, postprocess: main}, card: {common_prefix: 160}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_044: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 158, postprocess: main}, card: {common_prefix: 159}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_043: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 157, postprocess: main}, card: {common_prefix: 158}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_042: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 156, postprocess: main}, card: {common_prefix: 157}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_041: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 155, postprocess: main}, card: {common_prefix: 156}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_040: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 154, postprocess: main}, card: {common_prefix: 155}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_039: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 153, postprocess: main}, card: {common_prefix: 154}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_038: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 152, postprocess: main}, card: {common_prefix: 153}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_037: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 151, postprocess: main}, card: {common_prefix: 152}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_036: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 150, postprocess: main}, card: {common_prefix: 151}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_035: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 149, postprocess: main}, card: {common_prefix: 150}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_034: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 148, postprocess: main}, card: {common_prefix: 149}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_033: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 147, postprocess: main}, card: {common_prefix: 148}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_032: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 146, postprocess: main}, card: {common_prefix: 147}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_031: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 145, postprocess: main}, card: {common_prefix: 146}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_030: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 144, postprocess: main}, card: {common_prefix: 145}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_029: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 143, postprocess: main}, card: {common_prefix: 144}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_028: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 142, postprocess: main}, card: {common_prefix: 143}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_027: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 141, postprocess: main}, card: {common_prefix: 142}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_026: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 140, postprocess: main}, card: {common_prefix: 141}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_025: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 139, postprocess: main}, card: {common_prefix: 140}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_024: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 138, postprocess: main}, card: {common_prefix: 139}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_023: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 137, postprocess: main}, card: {common_prefix: 138}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_022: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 136, postprocess: main}, card: {common_prefix: 137}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_021: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 135, postprocess: main}, card: {common_prefix: 136}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_020: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 134, postprocess: main}, card: {common_prefix: 135}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_019: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 133, postprocess: main}, card: {common_prefix: 134}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_018: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 132, postprocess: main}, card: {common_prefix: 133}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_017: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 131, postprocess: main}, card: {common_prefix: 132}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_016: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 130, postprocess: main}, card: {common_prefix: 131}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_015: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 129, postprocess: main}, card: {common_prefix: 130}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_014: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 128, postprocess: main}, card: {common_prefix: 129}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_013: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 127, postprocess: main}, card: {common_prefix: 128}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_012: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 126, postprocess: main}, card: {common_prefix: 127}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_011: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 125, postprocess: main}, card: {common_prefix: 126}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_010: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 124, postprocess: main}, card: {common_prefix: 125}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_009: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 123, postprocess: main}, card: {common_prefix: 124}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_008: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 122, postprocess: main}, card: {common_prefix: 123}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_007: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 121, postprocess: main}, card: {common_prefix: 122}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_006: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 120, postprocess: main}, card: {common_prefix: 121}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_005: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 119, postprocess: main}, card: {common_prefix: 120}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_004: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 118, postprocess: main}, card: {common_prefix: 119}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 117, postprocess: main}, card: {common_prefix: 118}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 116, postprocess: main}, card: {common_prefix: 117}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q00_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 115, postprocess: main}, card: {common_prefix: 116}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_048: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 114, postprocess: main}, card: {common_prefix: 115}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_047: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 113, postprocess: main}, card: {common_prefix: 114}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_046: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 112, postprocess: main}, card: {common_prefix: 113}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_045: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 111, postprocess: main}, card: {common_prefix: 112}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_044: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 110, postprocess: main}, card: {common_prefix: 111}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_043: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 109, postprocess: main}, card: {common_prefix: 110}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_042: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 108, postprocess: main}, card: {common_prefix: 109}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_041: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 107, postprocess: main}, card: {common_prefix: 108}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_040: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 106, postprocess: main}, card: {common_prefix: 107}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_039: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 105, postprocess: main}, card: {common_prefix: 106}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_038: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 104, postprocess: main}, card: {common_prefix: 105}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_037: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 103, postprocess: main}, card: {common_prefix: 104}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_036: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 102, postprocess: main}, card: {common_prefix: 103}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_035: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 101, postprocess: main}, card: {common_prefix: 102}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_034: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 100, postprocess: main}, card: {common_prefix: 101}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_033: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 99, postprocess: main}, card: {common_prefix: 100}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_032: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 98, postprocess: main}, card: {common_prefix: 99}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_031: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 97, postprocess: main}, card: {common_prefix: 98}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_030: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 96, postprocess: main}, card: {common_prefix: 97}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_029: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 95, postprocess: main}, card: {common_prefix: 96}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_028: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 94, postprocess: main}, card: {common_prefix: 95}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_027: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 93, postprocess: main}, card: {common_prefix: 94}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_026: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 92, postprocess: main}, card: {common_prefix: 93}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_025: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 91, postprocess: main}, card: {common_prefix: 92}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_024: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 90, postprocess: main}, card: {common_prefix: 91}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_023: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 89, postprocess: main}, card: {common_prefix: 90}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_022: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 88, postprocess: main}, card: {common_prefix: 89}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_021: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 87, postprocess: main}, card: {common_prefix: 88}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_020: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 86, postprocess: main}, card: {common_prefix: 87}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_019: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 85, postprocess: main}, card: {common_prefix: 86}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_018: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 84, postprocess: main}, card: {common_prefix: 85}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_017: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 83, postprocess: main}, card: {common_prefix: 84}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_016: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 82, postprocess: main}, card: {common_prefix: 83}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_015: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 81, postprocess: main}, card: {common_prefix: 82}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_014: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 80, postprocess: main}, card: {common_prefix: 81}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_013: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 79, postprocess: main}, card: {common_prefix: 80}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_012: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 78, postprocess: main}, card: {common_prefix: 79}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_011: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 77, postprocess: main}, card: {common_prefix: 78}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_010: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 76, postprocess: main}, card: {common_prefix: 77}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_009: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 75, postprocess: main}, card: {common_prefix: 76}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_008: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 74, postprocess: main}, card: {common_prefix: 75}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_007: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 73, postprocess: main}, card: {common_prefix: 74}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_006: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 72, postprocess: main}, card: {common_prefix: 73}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_005: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 71, postprocess: main}, card: {common_prefix: 72}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_004: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 70, postprocess: main}, card: {common_prefix: 71}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 69, postprocess: main}, card: {common_prefix: 70}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 68, postprocess: main}, card: {common_prefix: 69}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q01_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 67, postprocess: main}, card: {common_prefix: 68}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_032: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 66, postprocess: post2}, card: {common_prefix: 67}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_031: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 65, postprocess: post2}, card: {common_prefix: 66}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_030: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 64, postprocess: post2}, card: {common_prefix: 65}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_029: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 63, postprocess: post2}, card: {common_prefix: 64}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_028: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 62, postprocess: post2}, card: {common_prefix: 63}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_027: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 61, postprocess: post2}, card: {common_prefix: 62}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_026: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 60, postprocess: post2}, card: {common_prefix: 61}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_025: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 59, postprocess: post2}, card: {common_prefix: 60}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_024: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 58, postprocess: post2}, card: {common_prefix: 59}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_023: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 57, postprocess: post2}, card: {common_prefix: 58}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_022: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 56, postprocess: post2}, card: {common_prefix: 57}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_021: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 55, postprocess: post2}, card: {common_prefix: 56}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_020: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 54, postprocess: post2}, card: {common_prefix: 55}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_019: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 53, postprocess: post2}, card: {common_prefix: 54}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_018: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 52, postprocess: post2}, card: {common_prefix: 53}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_017: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 51, postprocess: post2}, card: {common_prefix: 52}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_016: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 50, postprocess: post2}, card: {common_prefix: 51}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_015: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 49, postprocess: post2}, card: {common_prefix: 50}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_014: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 48, postprocess: post2}, card: {common_prefix: 49}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_013: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 47, postprocess: post2}, card: {common_prefix: 48}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_012: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 46, postprocess: post2}, card: {common_prefix: 47}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_011: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 45, postprocess: post2}, card: {common_prefix: 46}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_010: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 44, postprocess: post2}, card: {common_prefix: 45}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_009: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 43, postprocess: post2}, card: {common_prefix: 44}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_008: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 42, postprocess: post2}, card: {common_prefix: 43}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_007: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 41, postprocess: post2}, card: {common_prefix: 42}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_006: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 40, postprocess: post2}, card: {common_prefix: 41}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_005: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 39, postprocess: post2}, card: {common_prefix: 40}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_004: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 38, postprocess: post2}, card: {common_prefix: 39}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 37, postprocess: post2}, card: {common_prefix: 38}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 36, postprocess: post2}, card: {common_prefix: 37}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q02_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 35, postprocess: post2}, card: {common_prefix: 36}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_016: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 34, postprocess: post3}, card: {common_prefix: 35}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_015: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 33, postprocess: post3}, card: {common_prefix: 34}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_014: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 32, postprocess: post3}, card: {common_prefix: 33}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_013: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 31, postprocess: post3}, card: {common_prefix: 32}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_012: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 30, postprocess: post3}, card: {common_prefix: 31}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_011: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 29, postprocess: post3}, card: {common_prefix: 30}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_010: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 28, postprocess: post3}, card: {common_prefix: 29}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_009: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 27, postprocess: post3}, card: {common_prefix: 28}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_008: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 26, postprocess: post3}, card: {common_prefix: 27}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_007: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 25, postprocess: post3}, card: {common_prefix: 26}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_006: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 24, postprocess: post3}, card: {common_prefix: 25}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_005: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 23, postprocess: post3}, card: {common_prefix: 24}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_004: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 22, postprocess: post3}, card: {common_prefix: 23}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 21, postprocess: post3}, card: {common_prefix: 22}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 20, postprocess: post3}, card: {common_prefix: 21}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q03_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 19, postprocess: post3}, card: {common_prefix: 20}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_016: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 18, postprocess: post3}, card: {common_prefix: 19}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_015: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 17, postprocess: post3}, card: {common_prefix: 18}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_014: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 16, postprocess: post3}, card: {common_prefix: 17}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_013: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 15, postprocess: post3}, card: {common_prefix: 16}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_012: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 14, postprocess: post3}, card: {common_prefix: 15}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_011: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 13, postprocess: post3}, card: {common_prefix: 14}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_010: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 12, postprocess: post3}, card: {common_prefix: 13}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_009: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 11, postprocess: post3}, card: {common_prefix: 12}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_008: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 10, postprocess: post3}, card: {common_prefix: 11}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_007: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 9, postprocess: post3}, card: {common_prefix: 10}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_006: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 8, postprocess: post3}, card: {common_prefix: 9}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_005: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 7, postprocess: post3}, card: {common_prefix: 8}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_004: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 6, postprocess: post3}, card: {common_prefix: 7}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 5, postprocess: post3}, card: {common_prefix: 6}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 4, postprocess: post3}, card: {common_prefix: 5}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q04_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 3, postprocess: post3}, card: {common_prefix: 4}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q05_003: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 2, postprocess: post3}, card: {common_prefix: 3}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q05_002: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 1, postprocess: post3}, card: {common_prefix: 2}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+  q05_001: {run_id: cvpr2022-mse-progressive, runtime: {prefix_index: 0, postprocess: post3}, card: {common_prefix: 1}, standard: weights/dpict/dpict-mse-progressive.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/dpict/cvpr2022/000.pth.tar
+      canonical_filename: 000.pth.tar
+      url: https://drive.usercontent.google.com/download?id=1UALEBfnbURR_lGzGFCwiXK5_L5wuVO7h&export=download&confirm=t
+      sha256: 21eea4112e84803c0f6bdd9dbb9e6892a96a1c898c17c8b4cde4f7beeaeb1084
+      state_dict_key: state_dict
+      weights_only: true
+      safe_globals: [numpy.ndarray, numpy.core.multiarray._reconstruct, numpy.dtype, numpy.dtypes.Float32DType, numpy.dtypes.Float64DType, numpy.dtypes.Int32DType]
+      pickle_audit: "Static globals are NumPy array/dtype containers around a tensor-only state_dict. The prepare loader keeps weights_only true and uses a fixed allowlist."
+    converter:
+      file: my/dpict_checkpoint.py
+      function: combine_dpict_state_dicts
+      additional_sources:
+        post2:
+          path: weights/raw/dpict/cvpr2022/000_2.pth.tar
+          canonical_filename: 000_2.pth.tar
+          url: https://drive.usercontent.google.com/download?id=1BSQbT32Al18EPPifvdMQQJDfGnZby8zs&export=download&confirm=t
+          sha256: 62f3d343a6ac8bd7a5376389e2a8e0e6051b042511ae73e1b464082d7aa41be1
+          state_dict_key: state_dict
+          weights_only: true
+          safe_globals: [numpy.ndarray, numpy.core.multiarray._reconstruct, numpy.dtype, numpy.dtypes.Float32DType, numpy.dtypes.Float64DType, numpy.dtypes.Int32DType]
+        post3:
+          path: weights/raw/dpict/cvpr2022/000_3.pth.tar
+          canonical_filename: 000_3.pth.tar
+          url: https://drive.usercontent.google.com/download?id=1_Xc8lhxq96rOa1z_m0EFohxz0lt5wdEf&export=download&confirm=t
+          sha256: b50936836084d4539d30b362b981ad8977c02af6a544a3fb09db8ce9b6ff3a05
+          state_dict_key: state_dict
+          weights_only: true
+          safe_globals: [numpy.ndarray, numpy.core.multiarray._reconstruct, numpy.dtype, numpy.dtypes.Float32DType, numpy.dtypes.Float64DType, numpy.dtypes.Int32DType]
+    load: {strict: true}
+    # The author evaluator first exports an ``updated000`` checkpoint with
+    # ``net.update(force=True)``. Its embedded CDF buffers are stale, so retain
+    # that required one-time CDF refresh in the standard artifact.
+    update: {force: true}
+    smoke: {size: 64}
+  q00_048: {}
+  q00_047: {}
+  q00_046: {}
+  q00_045: {}
+  q00_044: {}
+  q00_043: {}
+  q00_042: {}
+  q00_041: {}
+  q00_040: {}
+  q00_039: {}
+  q00_038: {}
+  q00_037: {}
+  q00_036: {}
+  q00_035: {}
+  q00_034: {}
+  q00_033: {}
+  q00_032: {}
+  q00_031: {}
+  q00_030: {}
+  q00_029: {}
+  q00_028: {}
+  q00_027: {}
+  q00_026: {}
+  q00_025: {}
+  q00_024: {}
+  q00_023: {}
+  q00_022: {}
+  q00_021: {}
+  q00_020: {}
+  q00_019: {}
+  q00_018: {}
+  q00_017: {}
+  q00_016: {}
+  q00_015: {}
+  q00_014: {}
+  q00_013: {}
+  q00_012: {}
+  q00_011: {}
+  q00_010: {}
+  q00_009: {}
+  q00_008: {}
+  q00_007: {}
+  q00_006: {}
+  q00_005: {}
+  q00_004: {}
+  q00_003: {}
+  q00_002: {}
+  q00_001: {}
+  q01_048: {}
+  q01_047: {}
+  q01_046: {}
+  q01_045: {}
+  q01_044: {}
+  q01_043: {}
+  q01_042: {}
+  q01_041: {}
+  q01_040: {}
+  q01_039: {}
+  q01_038: {}
+  q01_037: {}
+  q01_036: {}
+  q01_035: {}
+  q01_034: {}
+  q01_033: {}
+  q01_032: {}
+  q01_031: {}
+  q01_030: {}
+  q01_029: {}
+  q01_028: {}
+  q01_027: {}
+  q01_026: {}
+  q01_025: {}
+  q01_024: {}
+  q01_023: {}
+  q01_022: {}
+  q01_021: {}
+  q01_020: {}
+  q01_019: {}
+  q01_018: {}
+  q01_017: {}
+  q01_016: {}
+  q01_015: {}
+  q01_014: {}
+  q01_013: {}
+  q01_012: {}
+  q01_011: {}
+  q01_010: {}
+  q01_009: {}
+  q01_008: {}
+  q01_007: {}
+  q01_006: {}
+  q01_005: {}
+  q01_004: {}
+  q01_003: {}
+  q01_002: {}
+  q01_001: {}
+  q02_032: {}
+  q02_031: {}
+  q02_030: {}
+  q02_029: {}
+  q02_028: {}
+  q02_027: {}
+  q02_026: {}
+  q02_025: {}
+  q02_024: {}
+  q02_023: {}
+  q02_022: {}
+  q02_021: {}
+  q02_020: {}
+  q02_019: {}
+  q02_018: {}
+  q02_017: {}
+  q02_016: {}
+  q02_015: {}
+  q02_014: {}
+  q02_013: {}
+  q02_012: {}
+  q02_011: {}
+  q02_010: {}
+  q02_009: {}
+  q02_008: {}
+  q02_007: {}
+  q02_006: {}
+  q02_005: {}
+  q02_004: {}
+  q02_003: {}
+  q02_002: {}
+  q02_001: {}
+  q03_016: {}
+  q03_015: {}
+  q03_014: {}
+  q03_013: {}
+  q03_012: {}
+  q03_011: {}
+  q03_010: {}
+  q03_009: {}
+  q03_008: {}
+  q03_007: {}
+  q03_006: {}
+  q03_005: {}
+  q03_004: {}
+  q03_003: {}
+  q03_002: {}
+  q03_001: {}
+  q04_016: {}
+  q04_015: {}
+  q04_014: {}
+  q04_013: {}
+  q04_012: {}
+  q04_011: {}
+  q04_010: {}
+  q04_009: {}
+  q04_008: {}
+  q04_007: {}
+  q04_006: {}
+  q04_005: {}
+  q04_004: {}
+  q04_003: {}
+  q04_002: {}
+  q04_001: {}
+  q05_003: {}
+  q05_002: {}
+  q05_001: {}
