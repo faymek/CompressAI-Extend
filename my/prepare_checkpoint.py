@@ -31,6 +31,43 @@ from my.model_zoo import (
 )
 
 
+_SAFE_WEIGHTS_ONLY_GLOBALS = {
+    "argparse.Namespace": argparse.Namespace,
+}
+
+
+def load_raw_checkpoint(source_path: Path, source_cfg: dict[str, Any]) -> Any:
+    """Load a raw checkpoint without widening ``weights_only`` execution.
+
+    A few public training snapshots wrap a tensor-only ``state_dict`` with an
+    ``argparse.Namespace`` of training arguments.  Cards may name that single
+    harmless metadata class explicitly; arbitrary import paths and all other
+    pickle globals remain rejected by PyTorch's weights-only loader.
+    """
+
+    weights_only = bool(source_cfg.get("weights_only", True))
+    requested_globals = source_cfg.get("safe_globals", [])
+    if not isinstance(requested_globals, list) or not all(
+        isinstance(name, str) for name in requested_globals
+    ):
+        raise TypeError("prepare.source.safe_globals must be a list of strings.")
+    unknown_globals = sorted(set(requested_globals) - set(_SAFE_WEIGHTS_ONLY_GLOBALS))
+    if unknown_globals:
+        raise ValueError(
+            "prepare.source.safe_globals contains unsupported names: "
+            f"{unknown_globals}."
+        )
+    if requested_globals and not weights_only:
+        raise ValueError(
+            "prepare.source.safe_globals is only valid with weights_only: true."
+        )
+    if not requested_globals:
+        return torch.load(source_path, map_location="cpu", weights_only=weights_only)
+    safe_types = [_SAFE_WEIGHTS_ONLY_GLOBALS[name] for name in requested_globals]
+    with torch.serialization.safe_globals(safe_types):
+        return torch.load(source_path, map_location="cpu", weights_only=True)
+
+
 def count_payload_bytes(value: Any) -> int:
     if isinstance(value, bytes):
         return len(value)
@@ -182,11 +219,7 @@ def prepare_config(
             f"expected={expected_source_sha256}, received={source_sha256}."
         )
 
-    raw_checkpoint = torch.load(
-        source_path,
-        map_location="cpu",
-        weights_only=bool(source_cfg.get("weights_only", True)),
-    )
+    raw_checkpoint = load_raw_checkpoint(source_path, source_cfg)
     raw_state_dict = extract_state_dict(
         raw_checkpoint,
         source_cfg.get("state_dict_key", "state_dict"),

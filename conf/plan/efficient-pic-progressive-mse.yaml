@@ -1,0 +1,174 @@
+# One self-contained progressive MSE card for the public WACV 2025 checkpoint.
+id: efficient-pic-progressive
+run_id: wacv2025-mse
+
+card:
+  name: "Efficient Progressive Image Compression with Variance-aware Masking"
+  family: efficient-pic
+  aliases: [Efficient-PIC, EfficientPIC, PIC]
+  release: wacv-2025-author-github
+  variant: base-top-latent-residual-variance-aware-masking
+  objective: mse
+  curve_metric: psnr
+  implementation:
+    url: https://github.com/EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking
+    revision: 030c416bdbb313422c04be907dd5687fab4052d9
+    license: MIT-Copyright-2021-EIDOSlab
+    provenance: author-github-release-and-google-drive-checkpoint
+  runtime:
+    uv_group: none
+    third_party_compute: "None in the integrated graph. The source's timm helpers are replaced by a model-local legacy attention layout implemented with PyTorch so the raw checkpoint strict-loads without a third-party runtime dependency."
+    native_extension: none
+    actual_coding: "One progressive payload contains z, ten base-slice Gaussian streams, and each selected prefix's ten-slice residual stream. The author demo's optional bits.pkl convenience container is excluded from payload bpp."
+    device_boundary: "Network analysis, masking, CDF/index analysis, and reconstruction run on CUDA; CompressAI entropy coding retains its normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-source-code-and-published-demo-protocol
+    reference_protocol: "Author demo converts RGB inputs to float tensors, symmetrically zero-pads each side to a multiple of 64, reports float RGB PSNR, and counts z + base + residual stream bytes rather than pickle container bytes."
+    source_equivalence: "Optional CUDA diagnostics passed for q001 and q10 reconstruction; q001 actual payload also matches. The q10 author direct-quality payload is not the same transport protocol as the target's 15-prefix progressive payload."
+    standard_batch: complete-user-accepted-rate-boundary
+    integrated_points: [base, q001, q005, q01, q025, q05, q06, q07, q08, q09, q1, q2, q3, q4, q45, q10]
+    remaining_points: []
+    known_issues:
+      - id: estimated-actual-rate-consistency
+        severity: problem
+        status: user-accepted
+        labels: [q01, q025, q05, q06, q07, q08, q09, q1, q2, q3, q4, q45, q10]
+        affected_datasets:
+          Kodak:
+            q01: {observed_relative_gap_percent: 3.084752201744, threshold_percent: 3.0}
+            q025: {observed_relative_gap_percent: 3.219791748335, threshold_percent: 3.0}
+            q05: {observed_relative_gap_percent: 3.166911829189, threshold_percent: 3.0}
+            q06: {observed_relative_gap_percent: 3.391384778582, threshold_percent: 3.0}
+            q07: {observed_relative_gap_percent: 3.612618123664, threshold_percent: 3.0}
+            q08: {observed_relative_gap_percent: 3.817978864866, threshold_percent: 3.0}
+            q09: {observed_relative_gap_percent: 4.008886564844, threshold_percent: 3.0}
+            q1: {observed_relative_gap_percent: 4.189428157966, threshold_percent: 3.0}
+            q2: {observed_relative_gap_percent: 3.608174983052, threshold_percent: 3.0}
+            q3: {observed_relative_gap_percent: 3.503035179880, threshold_percent: 3.0}
+            q4: {observed_relative_gap_percent: 3.568616667782, threshold_percent: 3.0}
+            q45: {observed_relative_gap_percent: 3.750157206117, threshold_percent: 3.0}
+            q10: {observed_relative_gap_percent: 3.834580371662, threshold_percent: 3.0}
+        note: "The user explicitly accepted these above-default Kodak gaps on 2026-07-22 only for this progressive MSE card. They remain known transport-rate problems, not automatic passes."
+
+model:
+  type: compressai.models.efficient_pic.EfficientPICLegacy
+  N: 192
+  M: 640
+  division_dimension: [320, 640]
+  dim_chunk: 32
+  multiple_decoder: true
+  multiple_encoder: false
+  multiple_hyperprior: true
+  support_progressive_slices: 5
+  delta_encode: true
+  total_mu_rep: true
+  all_scalable: true
+  mask_policy: point-based-std
+  q_levels: [0.01, 0.05, 0.1, 0.25, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 2.0, 3.0, 4.0, 4.5, 10.0]
+
+load:
+  prepare_pretrained: true
+  default: base
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  min_input_size: 0
+  padding: symmetric
+  padding_mode: constant
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  rate_gap_acceptances:
+    q01:
+      Kodak: {observed_relative_gap_percent: 3.084752201744, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q025:
+      Kodak: {observed_relative_gap_percent: 3.219791748335, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q05:
+      Kodak: {observed_relative_gap_percent: 3.166911829189, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q06:
+      Kodak: {observed_relative_gap_percent: 3.391384778582, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q07:
+      Kodak: {observed_relative_gap_percent: 3.612618123664, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q08:
+      Kodak: {observed_relative_gap_percent: 3.817978864866, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q09:
+      Kodak: {observed_relative_gap_percent: 4.008886564844, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q1:
+      Kodak: {observed_relative_gap_percent: 4.189428157966, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q2:
+      Kodak: {observed_relative_gap_percent: 3.608174983052, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q3:
+      Kodak: {observed_relative_gap_percent: 3.503035179880, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q4:
+      Kodak: {observed_relative_gap_percent: 3.568616667782, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q45:
+      Kodak: {observed_relative_gap_percent: 3.750157206117, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+    q10:
+      Kodak: {observed_relative_gap_percent: 3.834580371662, user_accepted: true, issue: progressive-prefix-transport-rate-overhead}
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  base: {run_id: wacv2025-mse, runtime: {quality_index: 0}, card: {quality: 0.0, prefix_streams: 0}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q001: {run_id: wacv2025-mse, runtime: {quality_index: 1}, card: {quality: 0.01, prefix_streams: 1}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q005: {run_id: wacv2025-mse, runtime: {quality_index: 2}, card: {quality: 0.05, prefix_streams: 2}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q01: {run_id: wacv2025-mse, runtime: {quality_index: 3}, card: {quality: 0.1, prefix_streams: 3}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q025: {run_id: wacv2025-mse, runtime: {quality_index: 4}, card: {quality: 0.25, prefix_streams: 4}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q05: {run_id: wacv2025-mse, runtime: {quality_index: 5}, card: {quality: 0.5, prefix_streams: 5}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q06: {run_id: wacv2025-mse, runtime: {quality_index: 6}, card: {quality: 0.6, prefix_streams: 6}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q07: {run_id: wacv2025-mse, runtime: {quality_index: 7}, card: {quality: 0.7, prefix_streams: 7}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q08: {run_id: wacv2025-mse, runtime: {quality_index: 8}, card: {quality: 0.8, prefix_streams: 8}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q09: {run_id: wacv2025-mse, runtime: {quality_index: 9}, card: {quality: 0.9, prefix_streams: 9}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q1: {run_id: wacv2025-mse, runtime: {quality_index: 10}, card: {quality: 1.0, prefix_streams: 10}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q2: {run_id: wacv2025-mse, runtime: {quality_index: 11}, card: {quality: 2.0, prefix_streams: 11}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q3: {run_id: wacv2025-mse, runtime: {quality_index: 12}, card: {quality: 3.0, prefix_streams: 12}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q4: {run_id: wacv2025-mse, runtime: {quality_index: 13}, card: {quality: 4.0, prefix_streams: 13}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q45: {run_id: wacv2025-mse, runtime: {quality_index: 14}, card: {quality: 4.5, prefix_streams: 14}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+  q10: {run_id: wacv2025-mse, runtime: {quality_index: 15}, card: {quality: 10.0, prefix_streams: 15}, standard: weights/efficient-pic/efficient-pic-progressive-mse.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/efficient-pic/WACV2025/Model/_last.pth.tar
+      canonical_filename: Model/_last.pth.tar
+      url: https://drive.google.com/drive/folders/17arhBmcVsPdsyiH31u4rnKbiMOaMfDh-
+      sha256: a957e1dd4e726ef3f04db816c274ca86d864e67d595a4dac7b4f6de1705d99ae
+      state_dict_key: state_dict
+      weights_only: true
+      safe_globals: [argparse.Namespace]
+      pickle_audit: "Static globals: argparse.Namespace only. It stores training arguments around a tensor-only state_dict and is loaded through the prepare loader's fixed weights-only allowlist."
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  base: {}
+  q001: {}
+  q005: {}
+  q01: {}
+  q025: {}
+  q05: {}
+  q06: {}
+  q07: {}
+  q08: {}
+  q09: {}
+  q1: {}
+  q2: {}
+  q3: {}
+  q4: {}
+  q45: {}
+  q10: {}

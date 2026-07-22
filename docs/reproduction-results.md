@@ -2117,6 +2117,55 @@ Status: **integrated under the standard-artifact operational criterion**. Each
 label earned its own full three-dataset actual+estimate verdict; no verdict is
 inherited by a different objective, release, or card.
 
+## 2026-07-22 — Efficient-PIC efficient-pic/progressive-mse MSE / PSNR curve (integrated with user-accepted rate-boundary problem)
+
+`conf/plan/efficient-pic-progressive-mse.yaml` expresses the public WACV 2025
+checkpoint as one base-plus-15-prefix progressive MSE card. The raw checkpoint
+direct strict-loads after a fixed `weights_only` allowlist for its harmless
+`argparse.Namespace` envelope; no converter is used. The target reuses
+CompressAI transforms, GDN, hyperprior, Gaussian conditional and rANS, while
+keeping the old attention state layout in model-local PyTorch compatibility
+blocks. There is no target runtime third-party compute dependency.
+
+| Field | Value |
+|---|---|
+| Author code | EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking `030c416bdbb313422c04be907dd5687fab4052d9` (MIT) |
+| Raw checkpoint | `weights/raw/efficient-pic/WACV2025/Model/_last.pth.tar`, SHA-256 `a957e1dd4e726ef3f04db816c274ca86d864e67d595a4dac7b4f6de1705d99ae` |
+| Standard artifact | `weights/efficient-pic/efficient-pic-progressive-mse.caext.pth`, SHA-256 `6335d24338984764a8978df9ff2e959a1bc5384877170c113c5cb57d43bffb53` |
+| Result artifact | ignored `results/efficient-pic-progressive-mse.json`, SHA-256 `bde662c70cb05c9904704431d2814a93715a63d6324056ac40e75127deabf7ed` |
+| Runtime/protocol | CUDA network/context/reconstruction; normal CPU rANS boundary; symmetric constant padding to 64; float RGB metrics; payload is z + ten base slice streams + each selected residual prefix stream, per original pixel |
+| Reference | Author source q001/q10 CUDA reconstruction diagnostics; q001 payload matches exactly. Author q10 direct-quality coding uses one residual transport, whereas this card preserves 15 independently decodable progressive prefixes, so q10 payload byte identity is not asserted. |
+
+The batch contains all `16 × 3 × 2 × (24 + 41 + 100) = 5,280` records. Its
+default validator stopped at the ordinary 3% rate gate. A read-only in-memory
+recheck with that gate deliberately disabled verified the same artifact hash,
+complete actual/estimate file sets and ordering, and finite per-image plus
+aggregate values for every label/dataset; it did not modify the result JSON.
+
+| Dataset | Labels | Images / label | Actual bpp range | Estimate bpp range | Gap range | PSNR range |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 16 | 24 | 0.187842475–0.642432319 | 0.185080599–0.617797735 | 1.470314818%–4.189428158% | 30.137119–35.082079 |
+| CLIC20-pro-val | 16 | 41 | 0.140448720–0.452177061 | 0.139190609–0.443211476 | 0.895779458%–1.982759688% | 31.914813–36.196611 |
+| Tecnick | 16 | 100 | 0.151472444–0.431803778 | 0.150932365–0.423825264 | 0.356553146%–1.847717540% | 32.108606–36.281284 |
+
+The 13 exact gate issues are all Kodak averages: q01 `3.084752201744%`, q025
+`3.219791748335%`, q05 `3.166911829189%`, q06 `3.391384778582%`, q07
+`3.612618123664%`, q08 `3.817978864866%`, q09 `4.008886564844%`, q1
+`4.189428157966%`, q2 `3.608174983052%`, q3 `3.503035179880%`, q4
+`3.568616667782%`, q45 `3.750157206117%`, and q10 `3.834580371662%`.
+The increasing overhead is consistent with the card's independently decodable
+progressive-prefix transport; it is not a source-reconstruction mismatch, but
+it exceeds the normal automatic acceptance rule.
+
+On 2026-07-22, the user explicitly accepted these 13 above-default Kodak gaps
+for this card. The card keeps the ordinary 3% default gate and records one
+exact, card-local `rate_gap_acceptances` entry for each affected label. The raw
+result's `rate_consistency.passed=false` values remain unchanged; the validator
+reports them as `user-accepted-problem`, not ordinary passes.
+
+Status: **integrated with a user-accepted known problem**. No acceptance or
+verdict is inherited by another Efficient-PIC objective or transport protocol.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
