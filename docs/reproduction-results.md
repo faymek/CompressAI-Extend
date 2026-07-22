@@ -2207,7 +2207,7 @@ Status: **integrated under the standard-artifact operational criterion**. Each
 label completed its own three-dataset actual+estimate verdict; this MSE curve
 does not establish an MS-SSIM curve or any other release.
 
-## 2026-07-22 — DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (benchmark complete; known rate-estimation bug)
+## 2026-07-22 — DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (integrated; rANS rate-accounting fix)
 
 `conf/plan/dpict-mse-progressive.yaml` keeps one self-contained MSE card for
 the 163 q05-to-q00 trit-plane prefixes common to all images. It preserves the
@@ -2220,39 +2220,53 @@ is emitted for the eight images that do not have it.
 | Author code | `jaehanlee-mcl/DPICT` `8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7` |
 | Raw checkpoints | official main / post2 / post3; SHA-256 and minimal namespace-only converter are recorded in the work-point record |
 | Standard artifact | `weights/dpict/dpict-mse-progressive.caext.pth`, SHA-256 `b666032eb238e45d6e29410636b6d68f99d1e5b72fa2412ac30c31a0f5f85b01` |
-| Result artifact | ignored `results/dpict-mse-progressive.json`, SHA-256 `862a50d3950d84207b7808280ab4538e37bcc9976454ef35510b1b012a59ee51` |
+| Result artifact | ignored `results/dpict-mse-progressive.json`, SHA-256 `3d6869642c30afc1807858dd7965f86291c7ebf61e9645ee7f6ae250681fdf33`; the complete pre-fix baseline is retained at `/tmp/dpict-mse-progressive-pre-rans-estimator.json`, SHA-256 `862a50d3950d84207b7808280ab4538e37bcc9976454ef35510b1b012a59ee51` |
 | Runtime/protocol | CUDA analysis/dynamic CDF/reconstruction; normal CPU rANS boundary; symmetric constant padding to 64; original-pixel denominator; actual payload is the 8-byte z-shape header + z stream + cumulative trit-plane fragments |
-| Reference boundary | Target y streams are byte-identical to the author `codec_DPICT.py` for the same CUDA latent/parameters. This is a coder diagnostic, not a whole-card source-equivalence claim. |
+| Reference boundary | Target y streams are byte-identical to the author `codec_DPICT.py` for the same CUDA latent/parameters. The author repository's checked-in Kodak aggregate CSV is an aligned but not bit-exact/full-card reference. Neither diagnostic is a whole-card source-equivalence claim. |
 
-The full result contains exactly `163 × 2 × (24 + 41 + 100) = 53,790`
-actual/estimate image records. The resolved label order, datasets, full file
-coverage, finite values, per-image macro averages, standard-artifact SHA, and
-dynamic source-prefix provenance all pass audit. Source-depth actual records
-are 21/3 max_L=7/max_L=6 Kodak images, 37/4 CLIC20-pro-val images, and 99/1
-Tecnick images, replicated consistently across every common label.
+The fresh fixed result contains exactly `163 × 2 × (24 + 41 + 100) = 53,790`
+actual/estimate image records. The standard validator passes resolved label
+order, all three dataset file sets, finite values, per-image macro averages,
+the standard-artifact SHA, and dynamic source-prefix provenance. Source-depth
+actual records are 21/3 max_L=7/max_L=6 Kodak images, 37/4 CLIC20-pro-val
+images, and 99/1 Tecnick images, replicated consistently across every common
+label.
 
 | Dataset | Labels | Images / label | Gap range | Above 3% | Worst label |
 |---|---:|---:|---:|---:|---|
-| Kodak | 163 | 24 | 1.369100181097%–13.022088924987% | 73 | q03_001, 13.022088924987% |
-| CLIC20-pro-val | 163 | 41 | 0.463499953247%–3.870710125457% | 7 | q03_001, 3.870710125457% |
-| Tecnick | 163 | 100 | 0.447977978649%–3.000336430832% | 1 | q03_001, 3.000336430832% |
+| Kodak | 163 | 24 | 0.0%–0.0% | 0 | every label, 0.0% |
+| CLIC20-pro-val | 163 | 41 | 0.0%–0.0% | 0 | every label, 0.0% |
+| Tecnick | 163 | 100 | 0.0%–0.0% | 0 | every label, 0.0% |
 
-The 81 above-default gaps retain `rate_consistency.passed=false`; no
-acceptance has been applied. They are all actual-rate excesses. The initial
-target estimate reports ideal float-PMF code length while actual coding also
-contains quantized-CDF and independently flushed rANS-fragment cost; this is a
-known rate-estimation bug under the standard operational criterion. On Kodak, the
-mean actual-minus-ideal-estimate overhead grows from 22.444342 bytes/image at
-the one-fragment q05_001 prefix to 998.446869 bytes/image at q00_048's 163
-cumulative fragments (140.134939 bytes at q04_016 / 19 fragments and
-147.540268 at q03_001 / 20). This is consistent with the source protocol's
-many independently flushed rANS fragments and integer-CDF overhead, rather
-than a missing payload or decoder error. It does not satisfy the card's normal
-3% automatic gate.
+The rate path now accounts for the authored 8-byte z-shape header and generated
+z ANS segment plus a pure-Python, pre-flush simulation of each y rANS
+terminal-state/renormalization sequence from its quantized CDF and ternary
+symbols. Every y fragment asserts that its predicted length equals the
+subsequent `BufferedRansEncoder.flush()` length. The author-style float-PMF
+likelihood is retained separately as `progressive_ideal_estimated_bits`; it is
+not relabeled as an operational payload rate. All 26,895 actual-image records
+have exactly unchanged payload bpp, PSNR, and MS-SSIM relative to the archived
+pre-fix batch; only the operational estimate changes. All 26,895 fixed
+estimate-image records equal their corresponding actual payload bpp, yielding
+489/489 zero-gap dataset-label aggregates.
 
-Status: **not integrated; benchmark-complete / known rate-estimation bug**.
-The result is preserved as the pre-fix baseline. It does not relax the default
-threshold or establish a verdict for any other model/objective.
+Commit `9292937 feat(lic): add DPICT progressive curve with known rate bug`
+intentionally preserves the pre-fix evidence: the ideal float-PMF accounting
+had 81/489 above-default gaps (`3.000336430832%`–`13.022088924987%`) because
+it omitted independently flushed rANS-fragment and integer-CDF cost. That
+history is retained for diagnosis and does not relax the default threshold.
+
+For a separate author-result reference, the first 88 sequential entries in
+the checked-in `DPICT_kodak_PSNR.csv` align with the corresponding target
+common-prefix curve entries to a maximum absolute difference of
+`0.021687825410` bpp and `0.091932336658` dB (means
+`0.009850550224` bpp and `0.009936017762` dB). This CSV is an author aggregate
+under its own dynamic-prefix layout, not a source rerun or a full three-dataset
+equivalence claim.
+
+Status: **integrated under the standard-artifact operational criterion**. The
+default 3% rate gate passes independently for every label and dataset; this MSE
+curve does not establish an MS-SSIM or other-objective card.
 
 ## Entry template
 

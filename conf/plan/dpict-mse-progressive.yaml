@@ -30,19 +30,21 @@ card:
       macs: null
       flops: null
   reproduction:
-    status: benchmark-complete-known-rate-estimation-bug
+    status: integrated
     reference_type: official-paper-plus-author-code-sample-records
     reference_protocol: "The author evaluator symmetrically zero-pads to 64, counts an 8-byte z shape header plus cumulative y files, crops to the original image, and reports float RGB PSNR/MS-SSIM. Dynamic CDF depth makes q06 available only when max_L=7; its checked-in sample records have 164 prefixes, while eight Kodak/CLIC20-pro-val/Tecnick images naturally have 163. This card reports the 163 source labels q05-to-q00 that exist for every image rather than zero-filling or inventing q06 records."
     source_equivalence: "Diagnostic only. Raw main/post state dicts strict-load into their compatible target submodules; a source bit-exact claim is not asserted."
     postprocess_schedule: "The author code exports three curves rather than an oracle selection. This card fixes main for q00/q01, the q2-trained post network for q02, and the q3-trained post network for q03–q05, matching the training targets rather than choosing a network per image."
     standard_batch:
-      status: known-rate-estimation-bug
+      status: complete
       result: results/dpict-mse-progressive.json
-      sha256: 862a50d3950d84207b7808280ab4538e37bcc9976454ef35510b1b012a59ee51
+      sha256: 3d6869642c30afc1807858dd7965f86291c7ebf61e9645ee7f6ae250681fdf33
       records: 53790
-      ordinary_rate_gap_issues: 81
-    integrated_points: []
-    remaining_points: [all-163-common-trit-plane-prefixes]
+      complete_and_finite: true
+      rate_gap_percent_range: [0.0, 0.0]
+      ordinary_rate_gap_issues: 0
+    integrated_points: [all-163-common-trit-plane-prefixes]
+    remaining_points: []
 
 model:
   type: compressai.models.dpict.DPICT
@@ -68,6 +70,7 @@ eval:
   progressive_source_prefix_counts: [163, 164]
   aggregation: per-image-macro-average
   payload_denominator: original-pixels
+  estimated_rate_protocol: coder-exact-rans-fragment-length
   estimated_actual_rate_gap_tolerance_percent: 3.0
   datasets:
     Kodak: data/Kodak

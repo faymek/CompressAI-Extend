@@ -9,7 +9,8 @@ import torch
 
 from PIL import Image
 
-from compressai.models.dpict import DPICT, _DPICTMain, _DPICTPost
+from compressai.ans import BufferedRansEncoder
+from compressai.models.dpict import DPICT, _DPICTMain, _DPICTPost, _rans64_stream_bytes
 from my import eval_v3
 from my.dpict_checkpoint import combine_dpict_state_dicts
 from my.model_zoo import (
@@ -43,6 +44,9 @@ def test_dpict_card_is_one_complete_progressive_mse_curve():
     assert prefix_indexes == list(range(162, -1, -1))
     assert config["eval"]["progressive_common_prefix_count"] == 163
     assert config["eval"]["progressive_source_prefix_counts"] == [163, 164]
+    assert (
+        config["eval"]["estimated_rate_protocol"] == "coder-exact-rans-fragment-length"
+    )
     assert all(
         point["load"]["path"] == "weights/dpict/dpict-mse-progressive.caext.pth"
         for point in points.values()
@@ -51,6 +55,35 @@ def test_dpict_card_is_one_complete_progressive_mse_curve():
     converter = next(iter(points.values()))["prepare"]["converter"]
     assert converter["function"] == "combine_dpict_state_dicts"
     assert set(converter["additional_sources"]) == {"post2", "post3"}
+
+
+def test_dpict_rans_length_estimator_matches_buffered_encoder():
+    cdf = [0, 8192, 32768, 65535, 65536]
+    symbols = [-1, 0, 1, -1, 1, 0, -1, 0, 1]
+    cdfs = [cdf] * len(symbols)
+
+    encoder = BufferedRansEncoder()
+    encoder.encode_with_indexes(
+        symbols,
+        list(range(len(symbols))),
+        cdfs,
+        [len(cdf)] * len(symbols),
+        [-1] * len(symbols),
+    )
+
+    assert _rans64_stream_bytes(cdfs, symbols) == len(encoder.flush())
+
+
+def test_dpict_operational_estimate_keeps_ideal_likelihood_available():
+    encoded = {
+        "z_strings": [b"zans"],
+        "y_rans_estimated_bytes": [8, 12],
+        "z_estimated_bits": 24.0,
+        "y_estimated_bits": [8.0, 16.0],
+    }
+
+    assert DPICT.progressive_estimated_bits(encoded, 1) == 8.0 * (8 + 4 + 8 + 12)
+    assert DPICT.progressive_ideal_estimated_bits(encoded, 1) == 48.0
 
 
 def test_dpict_raw_components_and_combined_converter_strict_load_when_available():
@@ -124,7 +157,10 @@ def test_dpict_actual_progressive_round_trip_when_explicitly_enabled():
     assert decoded.shape == image.shape
     assert torch.isfinite(decoded).all()
     assert model.progressive_payload_bytes(encoded, 0) > 8
-    assert model.progressive_estimated_bits(encoded, 0) > 0
+    assert model.progressive_estimated_bits(
+        encoded, 0
+    ) == 8.0 * model.progressive_payload_bytes(encoded, 0)
+    assert model.progressive_ideal_estimated_bits(encoded, 0) > 0
 
 
 def test_dpict_batch_evaluator_aligns_variable_source_prefixes_to_common_curve(

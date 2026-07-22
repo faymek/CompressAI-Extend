@@ -400,12 +400,15 @@ class DPICT(CompressionModel):
             scales_hat,
             z_estimated_bits,
         ) = self.main.progressive_parameters(x)
-        y_strings, y_estimated_bits = _compress_tritplanes(y, means_hat, scales_hat)
+        y_strings, y_ideal_estimated_bits, y_rans_estimated_bytes = (
+            _compress_tritplanes(y, means_hat, scales_hat)
+        )
         return {
             "z_strings": z_strings,
             "z_shape": z_shape,
             "y_strings": y_strings,
-            "y_estimated_bits": y_estimated_bits,
+            "y_estimated_bits": y_ideal_estimated_bits,
+            "y_rans_estimated_bytes": y_rans_estimated_bytes,
             "z_estimated_bits": z_estimated_bits,
             "means_hat": means_hat,
             "scales_hat": scales_hat,
@@ -457,14 +460,42 @@ class DPICT(CompressionModel):
     def progressive_estimated_bits(
         encoded: Mapping[str, Any], prefix_index: int
     ) -> float:
-        # FIXME(rate): this is the ideal float-PMF code length. It intentionally
-        # omits the finite-precision CDF and per-fragment rANS flush cost paid by
-        # ``progressive_payload_bytes()``. The initial integration commit keeps
-        # that mismatch visible; a follow-up must provide an operational estimate
-        # without changing the authored payload protocol.
+        """Return the pre-flush coder-exact payload rate for one prefix.
+
+        DPICT's published float likelihood remains available through
+        :meth:`progressive_ideal_estimated_bits`. The operational estimate used
+        by the card instead includes the 8-byte z-shape header, the generated
+        z ANS segment, and a pure-Python simulation of every y rANS state
+        transition. It therefore predicts the authored fragmented payload
+        before ``BufferedRansEncoder.flush()`` materializes its bytes.
+        """
+
+        z_strings = encoded["z_strings"]
+        y_bytes = encoded["y_rans_estimated_bytes"]
+        if not isinstance(z_strings, list) or not isinstance(y_bytes, list):
+            raise TypeError("DPICT coder estimate requires stream lists.")
+        if not 0 <= prefix_index < len(y_bytes):
+            raise IndexError(f"Invalid DPICT estimated prefix index: {prefix_index}")
+        return float(
+            8
+            * (
+                8
+                + sum(len(stream) for stream in z_strings)
+                + sum(int(value) for value in y_bytes[: prefix_index + 1])
+            )
+        )
+
+    @staticmethod
+    def progressive_ideal_estimated_bits(
+        encoded: Mapping[str, Any], prefix_index: int
+    ) -> float:
+        """Return the author-style float-PMF likelihood for diagnostics."""
+
         y_bits = encoded["y_estimated_bits"]
         if not isinstance(y_bits, list) or not 0 <= prefix_index < len(y_bits):
-            raise IndexError(f"Invalid DPICT estimated prefix index: {prefix_index}")
+            raise IndexError(
+                f"Invalid DPICT ideal estimated prefix index: {prefix_index}"
+            )
         return float(encoded["z_estimated_bits"]) + sum(
             float(value) for value in y_bits[: prefix_index + 1]
         )
@@ -694,9 +725,37 @@ def _reconstruct_trit_prefix(
     return y_hat.view_as(means_hat)
 
 
+def _rans64_stream_bytes(cdfs: list[list[int]], symbols: list[int]) -> int:
+    """Predict a trit rANS flush length without materializing its payload.
+
+    This mirrors the local ``BufferedRansEncoder`` / ``rans64.h`` path: its
+    64-bit terminal state costs two words and each renormalization writes one
+    32-bit word. DPICT's ternary symbols never use the encoder's bypass branch.
+    """
+
+    if len(cdfs) != len(symbols):
+        raise ValueError("DPICT rANS CDF and symbol counts must agree.")
+    state = 1 << 31  # RANS64_L
+    words = 2  # Rans64EncFlush writes the terminal 64-bit state.
+    for cdf, symbol in zip(reversed(cdfs), reversed(symbols)):
+        value = int(symbol) + 1  # The encoder's declared offset is -1.
+        if not 0 <= value < len(cdf) - 2:
+            raise ValueError(f"DPICT trit symbol is outside the CDF: {symbol}")
+        start = int(cdf[value])
+        frequency = int(cdf[value + 1]) - start
+        if frequency <= 0:
+            raise ValueError("DPICT rANS received a non-positive frequency.")
+        x_max = ((1 << (31 - 16)) << 32) * frequency
+        if state >= x_max:
+            words += 1
+            state >>= 32
+        state = ((state // frequency) << 16) + (state % frequency) + start
+    return words * 4
+
+
 def _compress_tritplanes(
     y: Tensor, means_hat: Tensor, scales_hat: Tensor
-) -> tuple[list[list[bytes]], list[float]]:
+) -> tuple[list[list[bytes]], list[float], list[int]]:
     """Encode all DPICT trit-plane prefixes and their conditional rate estimate."""
 
     if y.size(0) != 1:
@@ -705,6 +764,7 @@ def _compress_tritplanes(
     device = y.device
     y_strings: list[list[bytes]] = [[] for _ in range(max_l)]
     estimated_bits: list[float] = []
+    rans_estimated_bytes: list[int] = []
 
     nary_tensor = torch.zeros((*y.shape, max_l), dtype=torch.int32, device=device)
     symbols = torch.round(y - means_hat).to(torch.int32) + torch.div(
@@ -738,13 +798,14 @@ def _compress_tritplanes(
             tail_mass = [
                 torch.zeros((len(pmf), 1), device=device) + 1e-9 for pmf in conditional
             ]
-            cdf = torch.cat(
+            cdf_tensor = torch.cat(
                 [
                     _pmf_to_cdf_tensor(pmf, tail)
                     for pmf, tail in zip(conditional, tail_mass)
                 ],
                 dim=0,
-            ).tolist()
+            )
+            cdf = cdf_tensor.tolist()
             symbols_tensor = torch.cat(
                 [
                     nary_tensor[flat_levels == max_l - level_index, plane]
@@ -765,14 +826,23 @@ def _compress_tritplanes(
                 )
             )
             count = len(symbols_tensor)
+            symbols_list = symbols_tensor.tolist()
+            estimated_bytes = _rans64_stream_bytes(cdf, symbols_list)
             encoder.encode_with_indexes(
-                symbols_tensor.tolist(),
+                symbols_list,
                 list(range(count)),
                 cdf,
                 [_TRIT_RADIX + 2] * count,
                 [-(_TRIT_RADIX // 2)] * count,
             )
-            y_strings[plane].append(encoder.flush())
+            stream = encoder.flush()
+            if len(stream) != estimated_bytes:
+                raise RuntimeError(
+                    "DPICT rANS length estimator diverged from BufferedRansEncoder: "
+                    f"estimated={estimated_bytes}, actual={len(stream)}."
+                )
+            y_strings[plane].append(stream)
+            rans_estimated_bytes.append(estimated_bytes)
             _update_after_complete_plane(
                 nary_tensor,
                 l_per_ele,
@@ -827,14 +897,24 @@ def _compress_tritplanes(
                 )
             )
             part_count = len(part_symbols)
+            part_symbols_list = part_symbols.tolist()
+            part_cdf = cdf[start:stop]
+            estimated_bytes = _rans64_stream_bytes(part_cdf, part_symbols_list)
             encoder.encode_with_indexes(
-                part_symbols.tolist(),
+                part_symbols_list,
                 list(range(part_count)),
-                cdf[start:stop],
+                part_cdf,
                 [_TRIT_RADIX + 2] * part_count,
                 [-(_TRIT_RADIX // 2)] * part_count,
             )
-            y_strings[plane].append(encoder.flush())
+            stream = encoder.flush()
+            if len(stream) != estimated_bytes:
+                raise RuntimeError(
+                    "DPICT rANS length estimator diverged from BufferedRansEncoder: "
+                    f"estimated={estimated_bytes}, actual={len(stream)}."
+                )
+            y_strings[plane].append(stream)
+            rans_estimated_bytes.append(estimated_bytes)
             if point != points - 1:
                 encoder = BufferedRansEncoder()
         _update_after_complete_plane(
@@ -849,7 +929,7 @@ def _compress_tritplanes(
             partial=True,
         )
 
-    return y_strings, estimated_bits
+    return y_strings, estimated_bits, rans_estimated_bytes
 
 
 def _decompress_tritplanes(
