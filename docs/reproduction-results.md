@@ -558,6 +558,51 @@ reproduced above. The other five labels are accepted on the standard-artifact
 operational protocol, without claiming inherited source equivalence or a
 published same-protocol tensor comparison.
 
+### 2026-07-22 — complete HPCM Base MS-SSIM curve
+
+`conf/plan/hpcm-base-msssim.yaml` is a separate six-point MS-SSIM card for
+author lambdas `2.4, 4.58, 8.73, 16.64, 31.73, 60.5`. It shares the declared
+HPCM Base architecture and deterministic ten-fusion-scale prepare converter
+with the MSE implementation, but inherits neither that card's source diagnostic
+nor any loading or rate verdict. Every author raw checkpoint was SHA-pinned,
+converted only to materialize the ten fixed all-one scales, CDF-updated, saved
+as a standard artifact, and fresh metadata-validated plus strict-loaded.
+
+The complete CUDA result is `results/hpcm-base-msssim.json` (SHA-256
+`4224c9a728b6668697f00cc98f8df81871164ace246ddd105e0cccc6d0d3f27f`).
+`my/validate_eval_v3_result.py` verified the full
+`6 × 3 × 2 × (24 + 41 + 100) = 1,980` actual/estimate records, original-file
+coverage and order, finite values, aggregate consistency, live artifact hashes,
+and all 18 dataset-average rate gaps. The author checkpoints / published curve
+are the reference family; no fresh author-source rerun is claimed for this
+separate objective.
+
+| Label | Dataset | Images | Actual payload bpp | Estimated bpp | Gap | PSNR (dB) | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| msssim-l24 | Kodak | 24 | 0.09735786 | 0.09689604 | 0.474346% | 25.9844 | 0.950986 |
+| msssim-l24 | CLIC20-pro-val | 41 | 0.08189200 | 0.08163987 | 0.307879% | 29.6686 | 0.961194 |
+| msssim-l24 | Tecnick | 100 | 0.08034400 | 0.08010362 | 0.299185% | 29.4572 | 0.964812 |
+| msssim-l458 | Kodak | 24 | 0.14467367 | 0.14414375 | 0.366284% | 27.0030 | 0.966308 |
+| msssim-l458 | CLIC20-pro-val | 41 | 0.11633858 | 0.11601674 | 0.276644% | 30.7656 | 0.971408 |
+| msssim-l458 | Tecnick | 100 | 0.11222756 | 0.11192681 | 0.267978% | 30.6585 | 0.974118 |
+| msssim-l873 | Kodak | 24 | 0.21250407 | 0.21186938 | 0.298673% | 27.9329 | 0.977450 |
+| msssim-l873 | CLIC20-pro-val | 41 | 0.17059144 | 0.17021704 | 0.219472% | 31.8419 | 0.979563 |
+| msssim-l873 | Tecnick | 100 | 0.16247378 | 0.16210494 | 0.227011% | 31.8731 | 0.981496 |
+| msssim-l1664 | Kodak | 24 | 0.29570177 | 0.29490864 | 0.268219% | 29.0685 | 0.984483 |
+| msssim-l1664 | CLIC20-pro-val | 41 | 0.24011930 | 0.23963432 | 0.201974% | 32.8292 | 0.985006 |
+| msssim-l1664 | Tecnick | 100 | 0.23185622 | 0.23135127 | 0.217788% | 33.0480 | 0.986750 |
+| msssim-l3173 | Kodak | 24 | 0.40831841 | 0.40739298 | 0.226646% | 30.1433 | 0.989262 |
+| msssim-l3173 | CLIC20-pro-val | 41 | 0.34111276 | 0.34042953 | 0.200293% | 33.8639 | 0.989144 |
+| msssim-l3173 | Tecnick | 100 | 0.33216711 | 0.33151303 | 0.196914% | 34.1564 | 0.990694 |
+| msssim-l605 | Kodak | 24 | 0.57256063 | 0.57135373 | 0.210790% | 31.3969 | 0.992787 |
+| msssim-l605 | CLIC20-pro-val | 41 | 0.48727883 | 0.48632293 | 0.196170% | 35.0604 | 0.992233 |
+| msssim-l605 | Tecnick | 100 | 0.48121289 | 0.48030031 | 0.189642% | 35.3541 | 0.993636 |
+
+All 18 gaps pass the card-local 3% tolerance (`0.189642%`–`0.474346%`).
+Status: **integrated under the standard-artifact operational criterion**. This
+does not claim source equivalence, does not round-trip a verdict from HPCM MSE,
+and does not imply a paper-number comparison with a different protocol.
+
 ## 2026-07-18 — `bmshj2018-hyperprior/q1`
 
 ### Identity and provenance
