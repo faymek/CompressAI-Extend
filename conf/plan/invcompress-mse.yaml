@@ -1,0 +1,167 @@
+# One self-contained MSE curve card for the official InvCompress q1–q8 release.
+id: invcompress
+run_id: mse-q1
+
+card:
+  name: "Enhanced Invertible Encoding for Learned Image Compression"
+  family: invcompress
+  aliases: [InvCompress]
+  release: author-github-experiments-2021-09
+  variant: enhanced-invertible-encoding
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2108.03690
+  implementation:
+    url: https://github.com/xyq7/InvCompress
+    revision: cc68eac111a2c13579bf88871508e52de75c1950
+    license: Apache-2.0
+    provenance: official-author-code-and-google-drive-mse-release
+  runtime:
+    uv_group: none
+    third_party_compute: none
+    native_extension: none
+    actual_coding: "Two ordinary CompressAI streams per image: sequential masked-context rANS y followed by entropy-bottleneck z."
+    device_boundary: "Network transforms, context analysis, and reconstruction run on CUDA; only CompressAI entropy-coder calls retain their normal CPU boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-repository-tracked-evaluator-results
+    reference_protocol: "The official old-CompressAI evaluator uses symmetric constant padding to 64, original-pixel two-stream bpp and float RGB PSNR/MS-SSIM. The README recommends CPU for AR inference, but this target card keeps network work on CUDA; source equivalence is diagnostic only."
+    source_equivalence: "A raw source rerun / bitstream claim is not asserted. The pinned author repository's tracked Kodak, CLIC and Tecnick aggregate JSON files are an aligned operational reference; target actual aggregates differ by at most 0.000213623047 bpp, 0.002827371756 dB and 0.000050564607 MS-SSIM across all 24 pairs."
+    source_reference:
+      revision: cc68eac111a2c13579bf88871508e52de75c1950
+      type: author-repository-tracked-aggregate-result-json
+      paths: [results/kodak_mse.json, results/clic_mse.json, results/tecnick_mse.json]
+      max_abs_delta: {actual_bpp: 0.000213623047, psnr: 0.002827371756, ms_ssim: 0.000050564607}
+    standard_batch:
+      status: complete
+      result: results/invcompress-mse.json
+      sha256: d96bbd96a0869b21f2e40c67189499480de47af8584210ce53ecc2ea82db2f46
+      records: 2640
+      complete_and_finite: true
+      rate_gap_percent_range: [0.250286884854, 1.407548918950]
+      artifact_sha256:
+        q1: 0afd4ef7ecfb362c2ec1eb19908518a554075f00e949d1984cba12da59b3ff56
+        q2: 4a1bc533708643b687aa84aad5837e35afc7649e36bf49268c2359fbe8ba8e5f
+        q3: 0e90d283cd4aee24494400c9df2a245c494e587601adbd3b753a72b2434d1580
+        q4: 30b50f048d329266487188be85d964770741727bd5a0ded6338f5c0d727bce24
+        q5: c40cc6bc2e8badd733c8771070a38fe170c09899e6b0c3c6cb7c917a55afd14f
+        q6: 4db1050edb526e5cb6275112e03b814cf4750ef02308f6a53364c1e997e4454e
+        q7: f3425567cdcf8c0d27247490911519b9f141b9b8e2f9ee700d882e00b0c1640e
+        q8: bcd791cb85253cf3ac5f6a433cdb67c1468d285f9832ef4c657d823e99557c4d
+    integrated_points: [q1, q2, q3, q4, q5, q6, q7, q8]
+    remaining_points: []
+
+model:
+  type: compressai.models.invcompress.InvCompress
+  N: 128
+
+load:
+  prepare_pretrained: true
+  default: q1
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q1: {run_id: mse-q1, card: {quality: 1}, model: {N: 128}, standard: weights/invcompress/mse-q1.caext.pth}
+  q2: {run_id: mse-q2, card: {quality: 2}, model: {N: 128}, standard: weights/invcompress/mse-q2.caext.pth}
+  q3: {run_id: mse-q3, card: {quality: 3}, model: {N: 128}, standard: weights/invcompress/mse-q3.caext.pth}
+  q4: {run_id: mse-q4, card: {quality: 4}, model: {N: 128}, standard: weights/invcompress/mse-q4.caext.pth}
+  q5: {run_id: mse-q5, card: {quality: 5}, model: {N: 192}, standard: weights/invcompress/mse-q5.caext.pth}
+  q6: {run_id: mse-q6, card: {quality: 6}, model: {N: 192}, standard: weights/invcompress/mse-q6.caext.pth}
+  q7: {run_id: mse-q7, card: {quality: 7}, model: {N: 192}, standard: weights/invcompress/mse-q7.caext.pth}
+  q8: {run_id: mse-q8, card: {quality: 8}, model: {N: 192}, standard: weights/invcompress/mse-q8.caext.pth}
+
+prepare:
+  _defaults:
+    load: {strict: true}
+    # The author release is already CDF-updated; retain those exact tables.
+    update: {force: false}
+    smoke: {size: 64}
+  q1:
+    source:
+      path: weights/raw/invcompress/experiments/exp_01_mse_q1/checkpoint_updated/checkpoint_best_loss-c32dfce8.pth.tar
+      canonical_filename: experiments/exp_01_mse_q1/checkpoint_updated/checkpoint_best_loss-c32dfce8.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: c32dfce8d930b4cf5b97d473bda858941a33737bb0d13d693e89c3c42df34909
+      state_dict_key: null
+      weights_only: true
+  q2:
+    source:
+      path: weights/raw/invcompress/experiments/exp_02_mse_q2/checkpoint_updated/checkpoint_best_loss-5a96f64c.pth.tar
+      canonical_filename: experiments/exp_02_mse_q2/checkpoint_updated/checkpoint_best_loss-5a96f64c.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: 255cce9950942476648f8e871fdb9449d9023f0a8c6a5ce479c2eaff4e2e1798
+      state_dict_key: null
+      weights_only: true
+  q3:
+    source:
+      path: weights/raw/invcompress/experiments/exp_03_mse_q3/checkpoint_updated/checkpoint_best_loss-dd0523ad.pth.tar
+      canonical_filename: experiments/exp_03_mse_q3/checkpoint_updated/checkpoint_best_loss-dd0523ad.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: dd0523ad318b87b0f84c51e3a56a047817dbea042f60d2833d8c7e2263ddb94b
+      state_dict_key: null
+      weights_only: true
+  q4:
+    source:
+      path: weights/raw/invcompress/experiments/exp_04_mse_q4/checkpoint_updated/checkpoint_best_loss-0590944e.pth.tar
+      canonical_filename: experiments/exp_04_mse_q4/checkpoint_updated/checkpoint_best_loss-0590944e.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: 0590944e9846afb249df2131ee4807ea97251a2c4cd24bb4a7dd058edcfddd86
+      state_dict_key: null
+      weights_only: true
+  q5:
+    source:
+      path: weights/raw/invcompress/experiments/exp_05_mse_q5/checkpoint_updated/checkpoint_best_loss-f32c4d4e.pth.tar
+      canonical_filename: experiments/exp_05_mse_q5/checkpoint_updated/checkpoint_best_loss-f32c4d4e.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: f32c4d4ebf1a5d0a32336660c2e19ae027b056f9d1d70114442c206857536e83
+      state_dict_key: null
+      weights_only: true
+  q6:
+    source:
+      path: weights/raw/invcompress/experiments/exp_06_mse_q6/checkpoint_updated/checkpoint_best_loss-7a4c1644.pth.tar
+      canonical_filename: experiments/exp_06_mse_q6/checkpoint_updated/checkpoint_best_loss-7a4c1644.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: 7a4c1644e97a2e0e2395473e796a1ba34ccc9fbad78e8d4ff43d0ac1d094d000
+      state_dict_key: null
+      weights_only: true
+  q7:
+    source:
+      path: weights/raw/invcompress/experiments/exp_07_mse_q7/checkpoint_updated/checkpoint_best_loss-a712dc47.pth.tar
+      canonical_filename: experiments/exp_07_mse_q7/checkpoint_updated/checkpoint_best_loss-a712dc47.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: a712dc4796de55bc1e22adb53a19e838e2ec8428a51270aa47dbfc4a8e887e16
+      state_dict_key: null
+      weights_only: true
+  q8:
+    source:
+      path: weights/raw/invcompress/experiments/exp_08_mse_q8/checkpoint_updated/checkpoint_best_loss-3c99b874.pth.tar
+      canonical_filename: experiments/exp_08_mse_q8/checkpoint_updated/checkpoint_best_loss-3c99b874.pth.tar
+      url: https://drive.google.com/file/d/1m35JFz00V7UUGQFjx6szfyDNvI2weAMW/view
+      sha256: 3c99b874e2159063abb526b6cdc3abe9bae1f3d703590887ee510e4a2de407aa
+      state_dict_key: null
+      weights_only: true

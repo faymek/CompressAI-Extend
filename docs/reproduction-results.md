@@ -2166,6 +2166,47 @@ reports them as `user-accepted-problem`, not ordinary passes.
 Status: **integrated with a user-accepted known problem**. No acceptance or
 verdict is inherited by another Efficient-PIC objective or transport protocol.
 
+## 2026-07-22 — InvCompress `invcompress/mse-q1-q8` MSE / PSNR curve
+
+`conf/plan/invcompress-mse.yaml` is one self-contained card for the official
+q1–q8 MSE release. `multi_run` records the official N=128 q1–q4 / N=192 q5–q8
+model override, rather than splitting a single architecture/objective/protocol
+curve into eight cards. Each raw state dict direct strict-loads into the
+minimal `InvCompress` compatibility model, so `prepare` uses no converter and
+retains the author-updated entropy CDF tables.
+
+| Field | Value |
+|---|---|
+| Author code | `xyq7/InvCompress` `cc68eac111a2c13579bf88871508e52de75c1950` (Apache-2.0) |
+| Raw release | Google Drive `experiments.zip`, SHA-256 `1511ac9943feb70116872e6729d65120065f6930706d68f8607190bb5d86e99b`; eight official q1–q8 MSE states |
+| Standard artifacts | Eight fresh strict-load artifacts under `weights/invcompress/`; hashes are recorded in the self-contained card |
+| Result artifact | ignored `results/invcompress-mse.json`, SHA-256 `d96bbd96a0869b21f2e40c67189499480de47af8584210ce53ecc2ea82db2f46` |
+| Runtime/protocol | CUDA network/context/reconstruction; normal CPU entropy-coder boundary; symmetric constant padding to 64; original-pixel denominator; float RGB metrics; two ordinary `y` / `z` rANS streams |
+| Reference | The pinned author tree tracks `results/kodak_mse.json`, `clic_mse.json` and `tecnick_mse.json` from its old-CompressAI evaluator. These aggregate arrays are compared as same-protocol operational reference, not a fresh raw-source or byte-stream claim. |
+
+`my.validate_eval_v3_result.py` accepted all
+`8 × 3 × 2 × (24 + 41 + 100) = 2,640` CUDA actual/estimate records: every
+artifact hash matched, all required files were present in both modes and every
+per-image/aggregate value was finite. All 24 independently computed
+estimated/actual gaps pass the ordinary 3% gate without a user override.
+
+| Dataset | Labels | Images / label | Actual bpp range | Estimate bpp range | Gap range | PSNR range |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 8 | 24 | 0.098364936–1.061150445 | 0.098118741–1.057337772 | 0.250286885%–1.290427577% | 27.897130–38.471994 |
+| CLIC20-pro-val | 8 | 41 | 0.072047079–0.776072508 | 0.071433844–0.773233079 | 0.365871604%–1.407548919% | 29.593524–38.982101 |
+| Tecnick | 8 | 100 | 0.082836889–0.741234444 | 0.083059774–0.738688335 | 0.269064824%–1.166419233% | 29.737620–39.050249 |
+
+Against the author repository's tracked aggregate arrays, all 24 actual
+dataset/label pairs are close: maximum absolute deltas are
+`0.000213623047` bpp, `0.002827371756` dB PSNR and `0.000050564607` MS-SSIM.
+The reference uses the same published q1–q8 checkpoint release and stated
+padding/metric/two-stream protocol, but remains aggregate result evidence;
+this card does not claim a fresh source rerun or bit-exact streams.
+
+Status: **integrated under the standard-artifact operational criterion**. Each
+label completed its own three-dataset actual+estimate verdict; this MSE curve
+does not establish an MS-SSIM curve or any other release.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
