@@ -1987,6 +1987,88 @@ of the eight MSE labels completed its own full three-dataset actual+estimate
 verdict; the fixed q1 source diagnostic is evidence only and is not inherited
 by another rate point or by TinyLIC MS-SSIM.
 
+## 2026-07-23 — TinyLIC MS-SSIM q1–q8
+
+`conf/plan/tinylic-msssim.yaml` independently integrates TinyLIC's eight
+MS-SSIM checkpoints (`TinyLIC(N=128, M=320)`) from author revision
+[`b9081f7c4d18fc704babeb50f68c610ccff8791e`](https://github.com/lumingzzz/TinyLIC/tree/b9081f7c4d18fc704babeb50f68c610ccff8791e).
+Each Apache-2.0 raw `state_dict` direct strict-loads and is CDF-updated into a
+separate standard artifact; `prepare` has no converter. The isolated
+`lic-tinylic` UV group contains only `ninja` to lazily compile the packaged
+author-compatible NATTEN CUDA sources—no third-party Python attention package
+is imported by the target model.
+
+| Label | Raw SHA-256 | Standard SHA-256 |
+|---|---|---|
+| msssim-q1 | `c60dc8e388a5eb1e7438037f581b506880086b287a0ac1fce64b493961cfad8f` | `07deaec932d9a5ed63c83560f5414652144b43958883a87c8f040fd1b70f1ac9` |
+| msssim-q2 | `68bd2bc52f4e3f0cdce9e5f8495b435d3c74b7f7f62e22e433f760fe7af44abe` | `bb59495b0958d33e1603e60b665a474a120823606be92976d9e44ec0431f4c8d` |
+| msssim-q3 | `899b1a02164e8074d8622bbfc89711868c4e2258429a4e4707f8553371df611f` | `0038c568c7254478f519dabdb0a49874abc055b8bec1f51955cdc36b8e54a1a9` |
+| msssim-q4 | `bea525ad9829e71643d57b9e759e31bd0d358042f538a42b8441f392211728f9` | `16d2ba3523e07b7ee279b1fedb6e3f4096a26df5c27c92ca17c8b2eada936cbe` |
+| msssim-q5 | `bfce9bd7ad436a133f56f6dfb390faaecdcabe2ff2c1f160dd9560f613bdd396` | `af03bb9590d6a2f39189b3692bcd730daa2a08630a3f13fd721fc980f4222f93` |
+| msssim-q6 | `4717f0bd1be71ec1c13791e99c5e49355cfe4ae2994dafe5045b6f3d2fe941c6` | `25a50761e773863f2d2b1eb31eb15a69c57c7f99eec4aace1b07fdcffa731557` |
+| msssim-q7 | `90fed6b2ee46ff1fab8c6c245334b4d39e3207818344faaf28c7ae4e2a97d440` | `e622c098b1223ba134e5308f98a9536ae527c4bb27671680d33957bfc5d97e95` |
+| msssim-q8 | `299981c1c31bb92d23c91d5a8bb7b5047b0f58d507e199ce9d46a67238dbdc0e` | `dd17fe96dafd06dee8ef7aca9a607ffb4143bf8a1b3baffe0a37d8085f5ce5a9` |
+
+The first full result is deliberately rejected: although its rate gaps passed,
+portrait Kodak actual reconstructions were corrupted. The pinned author source
+reproduces the same current-CUDA-stack failure. Repeated hyper-synthesis on a
+portrait latent can choose a different Gaussian CDF index after two
+`ConvTranspose2d` stages, desynchronising rANS. The target's actual-coding path
+therefore evaluates only those two deconvolutions as algebraically equivalent
+zero-insert + flipped-weight `F.conv2d`; ordinary `forward()`, raw/standard
+checkpoint layout, and all cuDNN settings remain unchanged. The opt-in CUDA
+portrait regression requires actual and ordinary-forward q1 `kodim04` PSNR to
+agree within 0.05 dB.
+
+The corrected CUDA batch result is `results/tinylic-msssim.json`, SHA-256
+`13d84b6c24455caf48cdad28f4a94456aac57ccc12eb93a0e9cf98c49d919447`.
+`my/validate_eval_v3_result.py` accepted all
+`8 × 2 × (24 + 41 + 100) = 2,640` Kodak / CLIC20-pro-val / Tecnick
+actual+estimate records: file coverage/order is complete, every value is
+finite, all eight live artifacts fresh strict-load with their recorded hashes,
+and all 24 independent aggregate rate gaps pass 3%.
+
+| Label | Dataset | Images | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| msssim-q1 | Kodak | 24 | 0.110839844 | 0.110054394 | 0.708634796% | 25.780584 | 0.952763426 |
+| msssim-q1 | CLIC20-pro-val | 41 | 0.090361538 | 0.089783073 | 0.640166486% | 28.855940 | 0.962146192 |
+| msssim-q1 | Tecnick | 100 | 0.089774667 | 0.089185602 | 0.656158841% | 28.378400 | 0.965848131 |
+| msssim-q2 | Kodak | 24 | 0.171518962 | 0.170483396 | 0.603761713% | 26.750117 | 0.968085820 |
+| msssim-q2 | CLIC20-pro-val | 41 | 0.137567009 | 0.136822920 | 0.540891959% | 30.159119 | 0.972730501 |
+| msssim-q2 | Tecnick | 100 | 0.132120667 | 0.131451731 | 0.506306369% | 29.601908 | 0.975136852 |
+| msssim-q3 | Kodak | 24 | 0.243801541 | 0.242545384 | 0.515237227% | 27.728985 | 0.977976476 |
+| msssim-q3 | CLIC20-pro-val | 41 | 0.196759425 | 0.195806049 | 0.484539088% | 31.256764 | 0.979906845 |
+| msssim-q3 | Tecnick | 100 | 0.189620444 | 0.188774613 | 0.446065327% | 30.876888 | 0.981914119 |
+| msssim-q4 | Kodak | 24 | 0.335862901 | 0.334491641 | 0.408279904% | 28.696209 | 0.984721820 |
+| msssim-q4 | CLIC20-pro-val | 41 | 0.275885524 | 0.274902403 | 0.356351049% | 32.217585 | 0.985103119 |
+| msssim-q4 | Tecnick | 100 | 0.268726889 | 0.267805340 | 0.342931239% | 31.977294 | 0.986970543 |
+| msssim-q5 | Kodak | 24 | 0.464840359 | 0.462910389 | 0.415189928% | 29.601290 | 0.989269979 |
+| msssim-q5 | CLIC20-pro-val | 41 | 0.388927127 | 0.387315039 | 0.414496162% | 33.078543 | 0.989130746 |
+| msssim-q5 | Tecnick | 100 | 0.383050889 | 0.381515176 | 0.400916150% | 32.794896 | 0.990715582 |
+| msssim-q6 | Kodak | 24 | 0.637915717 | 0.634852761 | 0.480150583% | 30.583029 | 0.992560652 |
+| msssim-q6 | CLIC20-pro-val | 41 | 0.540508644 | 0.537924912 | 0.478018481% | 34.325646 | 0.991768937 |
+| msssim-q6 | Tecnick | 100 | 0.539481778 | 0.536809198 | 0.495397620% | 34.171736 | 0.993290145 |
+| msssim-q7 | Kodak | 24 | 0.866678874 | 0.862818094 | 0.445468321% | 31.866457 | 0.994934397 |
+| msssim-q7 | CLIC20-pro-val | 41 | 0.759353633 | 0.755696734 | 0.481580484% | 35.706228 | 0.994276089 |
+| msssim-q7 | Tecnick | 100 | 0.750924222 | 0.747172687 | 0.499589111% | 35.517649 | 0.995417558 |
+| msssim-q8 | Kodak | 24 | 1.180443658 | 1.175403340 | 0.426985044% | 33.299225 | 0.996676527 |
+| msssim-q8 | CLIC20-pro-val | 41 | 1.069526432 | 1.064848272 | 0.437404812% | 37.295094 | 0.996169451 |
+| msssim-q8 | Tecnick | 100 | 1.042683556 | 1.037844585 | 0.464088159% | 37.226403 | 0.996981968 |
+
+The author `Inference (ans)` JSON is a rounded, protocol-qualified curve;
+it does not fix the dataset snapshots, padding, or aggregation. Excluding its
+q6 Tecnick bpp entry, the largest target-versus-author rounded differences are
+`0.000518962` bpp, `0.009224590` dB, and `0.000048131` MS-SSIM. That q6
+Tecnick entry reports `0.639` bpp while the complete target batch is
+`0.539481778` bpp with matching MS-SSIM (`0.993290145` versus `0.9933`); it is
+retained as an explicit author-reference/protocol anomaly rather than silently
+claimed as an equivalent rate point.
+
+Status: **integrated under the standard-artifact operational criterion**. This
+is a separate MS-SSIM card: its corrected batch and author-source stability
+diagnostic do not inherit the TinyLIC MSE verdict, and the MSE verdict does not
+substitute for it.
+
 ## 2026-07-21 — QARV qarv/qarv-base MSE / PSNR variable-rate curve
 
 conf/plan/qarv-base-mse.yaml integrates the single released

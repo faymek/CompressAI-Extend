@@ -1,0 +1,151 @@
+# One self-contained MS-SSIM R-D card for the eight released TinyLIC checkpoints.
+id: tinylic
+run_id: msssim-q4
+
+card:
+  name: "High-Efficiency Lossy Image Coding Through Adaptive Neighborhood Information Aggregation"
+  family: tinylic
+  aliases: [TinyLIC]
+  release: github-author-release-2022-12
+  variant: adaptive-neighborhood-information-aggregation
+  objective: ms-ssim
+  curve_metric: ms-ssim
+  paper: https://arxiv.org/abs/2204.11448
+  implementation:
+    url: https://github.com/lumingzzz/TinyLIC
+    revision: b9081f7c4d18fc704babeb50f68c610ccff8791e
+    license: Apache-2.0
+    provenance: author-code-and-author-released-checkpoints
+  runtime:
+    uv_group: lic-tinylic
+    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --group eval --group lic-tinylic"
+    third_party_compute: "ninja>=1.11,<2 compiles the packaged author-compatible NATTEN QK/RPB and AV CUDA extensions lazily; no third-party Python attention package is imported."
+    native_extension: caext_tinylic_nattenav_cuda + caext_tinylic_nattenqkrpb_cuda
+    actual_coding: "One buffered CompressAI rANS y stream plus one entropy-bottleneck z stream per image, following the author four-stage multiscale context schedule."
+    device_boundary: "Network transforms, NATTEN attention, CDF/index analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-repository-rounded-msssim-curves-plus-standard-artifact-batch
+    reference_protocol: "The author repository publishes a separate results/ms-ssim curve, but its evaluator does not freeze the current dataset snapshots, symmetric-to-256 padding, or macro aggregation. Any source/published comparison remains protocol-qualified."
+    source_equivalence: author-source-actual-coding-instability-diagnostic-not-gating
+    standard_batch:
+      status: complete
+      result: results/tinylic-msssim.json
+      sha256: 13d84b6c24455caf48cdad28f4a94456aac57ccc12eb93a0e9cf98c49d919447
+      records: 2640
+    integrated_points: [msssim-q1, msssim-q2, msssim-q3, msssim-q4, msssim-q5, msssim-q6, msssim-q7, msssim-q8]
+    remaining_points: []
+    boundary: "One eight-point author MS-SSIM curve. The implementation and isolated NATTEN build boundary are shared with TinyLIC MSE, but no MSE loading, source diagnostic, rate-gap, or standard-batch verdict is inherited."
+
+model:
+  type: compressai.models.tinylic.TinyLIC
+  N: 128
+  M: 320
+
+load:
+  prepare_pretrained: true
+  default: msssim-q4
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 256
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  msssim-q1: {run_id: msssim-q1, standard: weights/tinylic/msssim-q1.caext.pth}
+  msssim-q2: {run_id: msssim-q2, standard: weights/tinylic/msssim-q2.caext.pth}
+  msssim-q3: {run_id: msssim-q3, standard: weights/tinylic/msssim-q3.caext.pth}
+  msssim-q4: {run_id: msssim-q4, standard: weights/tinylic/msssim-q4.caext.pth}
+  msssim-q5: {run_id: msssim-q5, standard: weights/tinylic/msssim-q5.caext.pth}
+  msssim-q6: {run_id: msssim-q6, standard: weights/tinylic/msssim-q6.caext.pth}
+  msssim-q7: {run_id: msssim-q7, standard: weights/tinylic/msssim-q7.caext.pth}
+  msssim-q8: {run_id: msssim-q8, standard: weights/tinylic/msssim-q8.caext.pth}
+
+prepare:
+  _defaults:
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 256}
+  msssim-q1:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q1.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q1.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q1.pth.tar&dl=1"
+      sha256: c60dc8e388a5eb1e7438037f581b506880086b287a0ac1fce64b493961cfad8f
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q2:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q2.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q2.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q2.pth.tar&dl=1"
+      sha256: 68bd2bc52f4e3f0cdce9e5f8495b435d3c74b7f7f62e22e433f760fe7af44abe
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q3:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q3.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q3.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q3.pth.tar&dl=1"
+      sha256: 899b1a02164e8074d8622bbfc89711868c4e2258429a4e4707f8553371df611f
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q4:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q4.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q4.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q4.pth.tar&dl=1"
+      sha256: bea525ad9829e71643d57b9e759e31bd0d358042f538a42b8441f392211728f9
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q5:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q5.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q5.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q5.pth.tar&dl=1"
+      sha256: bfce9bd7ad436a133f56f6dfb390faaecdcabe2ff2c1f160dd9560f613bdd396
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q6:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q6.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q6.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q6.pth.tar&dl=1"
+      sha256: 4717f0bd1be71ec1c13791e99c5e49355cfe4ae2994dafe5045b6f3d2fe941c6
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q7:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q7.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q7.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q7.pth.tar&dl=1"
+      sha256: 90fed6b2ee46ff1fab8c6c245334b4d39e3207818344faaf28c7ae4e2a97d440
+      state_dict_key: state_dict
+      weights_only: true
+  msssim-q8:
+    source:
+      path: weights/raw/tinylic/msssim/checkpoint_q8.pth.tar
+      canonical_filename: pretrained/ms-ssim/checkpoint_q8.pth.tar
+      url: "https://box.nju.edu.cn/d/d5e8243f5e4b44848769/files/?p=%2Fpretrained%2Fms-ssim%2Fcheckpoint_q8.pth.tar&dl=1"
+      sha256: 299981c1c31bb92d23c91d5a8bb7b5047b0f58d507e199ce9d46a67238dbdc0e
+      state_dict_key: state_dict
+      weights_only: true

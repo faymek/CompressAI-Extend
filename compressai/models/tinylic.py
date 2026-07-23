@@ -15,6 +15,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from compressai.ans import BufferedRansEncoder, RansDecoder
 from compressai.entropy_models import EntropyBottleneck, GaussianConditional
@@ -98,6 +99,50 @@ def Multiplexerv2(y1, y2, y3, y4):
 def _decode_symbols(symbols, reference, height, width):
     """Place CPU rANS symbols on the active CUDA reconstruction device."""
     return reference.new_tensor(symbols).reshape(reference.shape[0], -1, height, width)
+
+
+def _coding_conv_transpose2d(
+    module: nn.ConvTranspose2d, value: torch.Tensor
+) -> torch.Tensor:
+    """Evaluate TinyLIC's coding deconvolutions through ordinary convolution.
+
+    On the current CUDA stack, the author's ``ConvTranspose2d`` hyper-synthesis
+    stages can produce small, repeat-dependent differences for tall latent
+    tensors.  A difference of only a few ULPs can select another Gaussian CDF
+    index and desynchronise the otherwise valid rANS stream.  This algebraic
+    zero-insert-plus-convolution form preserves the learned weight and bias
+    while yielding repeatable CDF parameters; it deliberately does not alter
+    any cuDNN setting.
+    """
+    if module.groups != 1:
+        raise RuntimeError("TinyLIC coding deconvolution expects one group.")
+
+    stride_height, stride_width = module.stride
+    output_padding_height, output_padding_width = module.output_padding
+    height, width = value.shape[-2:]
+    expanded = value.new_zeros(
+        value.shape[0],
+        value.shape[1],
+        (height - 1) * stride_height + 1 + output_padding_height,
+        (width - 1) * stride_width + 1 + output_padding_width,
+    )
+    expanded[:, :, ::stride_height, ::stride_width] = value
+
+    kernel_height, kernel_width = module.kernel_size
+    dilation_height, dilation_width = module.dilation
+    padding = (
+        dilation_height * (kernel_height - 1) - module.padding[0],
+        dilation_width * (kernel_width - 1) - module.padding[1],
+    )
+    weight = module.weight.permute(1, 0, 2, 3).flip((-2, -1))
+    return F.conv2d(
+        expanded,
+        weight,
+        module.bias,
+        stride=1,
+        padding=padding,
+        dilation=module.dilation,
+    )
 
 
 @register_model("tinylic")
@@ -706,6 +751,19 @@ class TinyLIC(CompressionModel):
         x = self.h_s3(x)
         return x
 
+    def _coding_h_s(self, x: torch.Tensor) -> torch.Tensor:
+        """Hyper-synthesis used by the entropy-coded path only.
+
+        The ordinary :meth:`h_s` remains the direct author forward path.  The
+        coding path uses repeatable, algebraically equivalent deconvolutions
+        so that encoder and decoder select exactly the same CDF indexes for
+        non-square images.
+        """
+        x = self.h_s0(x)
+        x = _coding_conv_transpose2d(self.h_s1, x)
+        x = self.h_s2(x)
+        return _coding_conv_transpose2d(self.h_s3, x)
+
     def _init_weights(self, m):
         if isinstance(m, nn.Linear):
             nn.init.trunc_normal_(m.weight, std=0.02)
@@ -908,7 +966,7 @@ class TinyLIC(CompressionModel):
         z_strings = self.entropy_bottleneck.compress(z)
         z_hat = self.entropy_bottleneck.decompress(z_strings, z.size()[-2:])
 
-        params = self.h_s(z_hat)
+        params = self._coding_h_s(z_hat)
 
         slice_list = []
         N = y.shape[1]
@@ -1198,7 +1256,7 @@ class TinyLIC(CompressionModel):
         assert isinstance(strings, list) and len(strings) == 2
         z_hat = self.entropy_bottleneck.decompress(strings[1], shape)
 
-        params = self.h_s(z_hat)
+        params = self._coding_h_s(z_hat)
 
         slice_list = []
         N = self.M
