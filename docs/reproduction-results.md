@@ -2441,6 +2441,51 @@ Status: **integrated under the standard-artifact operational criterion**. The
 default 3% rate gate passes independently for every label and dataset; this MSE
 curve does not establish an MS-SSIM or other-objective card.
 
+## 2026-07-23 — EVC LL `evc-ll/mse-r0-r3` MSE / PSNR curve
+
+| Field | Value |
+|---|---|
+| Plan | `conf/plan/evc-ll-mse.yaml` |
+| Target model | `compressai.models.evc.EVC(N=192, anchor_num=4)`; one shared four-anchor standard artifact |
+| Raw checkpoint | Official Microsoft `EVC_LL.pth.tar`, SHA-256 `3af7246474bdb3b5adf294bad2222c727ebae9324d19f483ead9c95a73b920a1` |
+| Standard checkpoint | `weights/evc/evc-ll-mse-r0-r3.caext.pth`, SHA-256 `a072d36e48d804551da04655ae24705d5453add26c7b96d62d44e29c7e08f80b` |
+| Result artifact | Ignored `results/evc-ll-mse-r0-r3.json`, SHA-256 `92906ed7200c7ca1e385e9f5f246752ae68cea2271105d8688a258e429b093da`, 1,320 actual/estimate records |
+| Author code | Microsoft/DCVC `75d9d1a8fe801015d630db8e484682afeb0eee60`, MIT |
+| Runtime / protocol | CUDA neural analysis, hyperprior, dual-prior and reconstruction; native CompressAI buffered rANS consumes CPU-side CDF/index lists. One standard payload string contains z, then the two EVC checkerboard y schedules; `[height, width]` and anchor index are syntax, and the author optional 14-byte `.bin` container header is excluded. Trailing zero padding to 64, original-pixel denominator, RGB float metrics and per-image macro average. |
+| Reference type | Published Microsoft Kodak four-anchor curve plus fixed-input `author-source-rerun` forward diagnostic. The latter is exact for r0 `x_hat` and estimated bits; author C++ stream identity is not claimed. |
+
+| Label | Dataset | Images | Actual payload bpp | Estimate bpp | Gap | PSNR | MS-SSIM | Rate verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| r0 | Kodak | 24 | 0.329132080 | 0.328403668 | 0.221312917% | 32.475659979 | 0.969829425 | pass |
+| r0 | CLIC20-pro-val | 41 | 0.239464867 | 0.239046288 | 0.174797844% | 33.996268141 | 0.973718559 | pass |
+| r0 | Tecnick | 100 | 0.239536444 | 0.239031051 | 0.210988281% | 34.087436842 | 0.976595743 | pass |
+| r1 | Kodak | 24 | 0.501841227 | 0.500902049 | 0.187146436% | 34.473340032 | 0.981175564 | pass |
+| r1 | CLIC20-pro-val | 41 | 0.360566525 | 0.360013669 | 0.153329767% | 35.677155626 | 0.981887495 | pass |
+| r1 | Tecnick | 100 | 0.349701778 | 0.349001919 | 0.200130299% | 35.742218587 | 0.983268566 | pass |
+| r2 | Kodak | 24 | 0.733313666 | 0.731965431 | 0.183855232% | 36.419836089 | 0.988212104 | pass |
+| r2 | CLIC20-pro-val | 41 | 0.533287243 | 0.532428234 | 0.161078162% | 37.300485636 | 0.987670691 | pass |
+| r2 | Tecnick | 100 | 0.505520667 | 0.504473569 | 0.207132609% | 37.329245357 | 0.987940942 | pass |
+| r3 | Kodak | 24 | 0.983439128 | 0.981468924 | 0.200338113% | 37.863852780 | 0.991810508 | pass |
+| r3 | CLIC20-pro-val | 41 | 0.721470267 | 0.720261086 | 0.167599557% | 38.467531686 | 0.990783398 | pass |
+| r3 | Tecnick | 100 | 0.683185778 | 0.681582603 | 0.234661587% | 38.505636234 | 0.990600811 | pass |
+
+Microsoft's published Kodak `(bpp, PSNR)` values for r0–r3 are
+`(0.328361083, 32.475358630)`, `(0.500810833, 34.475087710)`,
+`(0.731926708, 36.418450000)`, and `(0.981324417, 37.864585870)`.
+The target estimate bpp deltas are `+0.000042585`, `+0.000091216`,
+`+0.000038723`, and `+0.000144507`; actual-payload bpp deltas are
+`+0.000770997`, `+0.001030394`, `+0.001386958`, and `+0.002114711`.
+PSNR deltas are `+0.000301349`, `-0.001747678`, `+0.001386089`, and
+`-0.000733090` dB. The published array does not specify whether its displayed
+rate is continuous or `.bin` containerized, so this is protocol-qualified
+aggregate evidence rather than a source-stream identity claim.
+
+Status: **integrated under the standard-artifact operational criterion**.
+All four labels independently completed CUDA actual+estimate Kodak →
+CLIC20-pro-val → Tecnick coverage with finite records and 0.153329767%–
+0.234661587% dataset-average rate gaps. This MSE/PSNR curve does not establish
+other EVC architectures, scalable models or a separate MS-SSIM card.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

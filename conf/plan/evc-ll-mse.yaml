@@ -1,0 +1,100 @@
+# One self-contained MSE/PSNR curve for the four anchors held in EVC_LL.
+# The Microsoft ``.bin`` header is deliberately not counted by this research
+# standard interface: ``strings`` holds the entropy payload, while image shape
+# and anchor selection remain decoder syntax/runtime controls.
+id: evc-ll
+run_id: mse-r0-r3
+
+card:
+  name: "EVC: Towards Real-Time Neural Image Compression with Mask Decay"
+  family: evc
+  aliases: [EVC, EVC_LL, EncL_DecL]
+  release: microsoft-dcvc-evc-iclr2023
+  variant: evc-ll-four-anchor
+  objective: mse
+  curve_metric: psnr
+  paper: https://openreview.net/forum?id=XUxad2Gj40n
+  implementation:
+    url: https://github.com/microsoft/DCVC
+    revision: 75d9d1a8fe801015d630db8e484682afeb0eee60
+    license: MIT
+    provenance: official-microsoft-dcvc-source-and-backup-checkpoint
+  runtime:
+    uv_group: lic-evc-legacy
+    third_party_compute: source-diagnostic-only
+    native_extension: none
+    actual_coding: "One native CompressAI buffered-rANS payload: z, then the two EVC dual-prior checkerboard y schedules."
+    device_boundary: "Transforms, hyperprior, dual-prior analysis, and reconstruction run on CUDA; only native rANS receives CPU-side CDF/index lists. Microsoft's standalone C++ coder is reserved for an isolated source diagnostic."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: published-kodak-value-plus-author-source-forward-rerun
+    reference_protocol: "Microsoft's published four-anchor Kodak EVC_LL values use RGB PNG, trailing zero padding to 64, original-pixel bpp and an optional .bin file container with a 14-byte height/width/q-index/stream-length header. This card uses the same padding and metric boundary, but standard payload-only strings, current CUDA, and native CompressAI rANS; source equivalence is a separate isolated diagnostic."
+    published_kodak:
+      bpp: [0.328361083, 0.500810833, 0.731926708, 0.981324417]
+      psnr: [32.47535863, 34.47508771, 36.41845, 37.86458587]
+    source_equivalence: "Fixed 64×64 CUDA author-source forward is exact for r0 reconstruction and estimated bits; author C++ stream identity remains an optional lic-evc-legacy diagnostic."
+    standard_batch:
+      status: complete
+      result: results/evc-ll-mse-r0-r3.json
+      sha256: 92906ed7200c7ca1e385e9f5f246752ae68cea2271105d8688a258e429b093da
+      records: 1320
+    integrated_points: [r0, r1, r2, r3]
+    remaining_points: []
+
+model:
+  type: compressai.models.evc.EVC
+  N: 192
+  anchor_num: 4
+
+load:
+  prepare_pretrained: true
+  default: r0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: trailing
+  padding_mode: constant
+  min_input_size: 0
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  r0: {run_id: mse-r0-r3, runtime: {index: 0}, card: {rate_index: 0, q_scale: 1.080702901}, standard: weights/evc/evc-ll-mse-r0-r3.caext.pth}
+  r1: {run_id: mse-r0-r3, runtime: {index: 1}, card: {rate_index: 1, q_scale: 0.835643888}, standard: weights/evc/evc-ll-mse-r0-r3.caext.pth}
+  r2: {run_id: mse-r0-r3, runtime: {index: 2}, card: {rate_index: 2, q_scale: 0.643058896}, standard: weights/evc/evc-ll-mse-r0-r3.caext.pth}
+  r3: {run_id: mse-r0-r3, runtime: {index: 3}, card: {rate_index: 3, q_scale: 0.500006199}, standard: weights/evc/evc-ll-mse-r0-r3.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/evc/EVC_LL.pth.tar
+      canonical_filename: EVC_LL.pth.tar
+      url: https://onedrive.live.com/download?cid=2866592D5C55DF8C&resid=2866592D5C55DF8C%211227&authkey=AD8e586WrFlT6IE
+      sha256: 3af7246474bdb3b5adf294bad2222c727ebae9324d19f483ead9c95a73b920a1
+      state_dict_key: state_dict
+      weights_only: true
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  r0: {}
+  r1: {}
+  r2: {}
+  r3: {}

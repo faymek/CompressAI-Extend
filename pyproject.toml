@@ -187,6 +187,13 @@ lic-qarv = [
   # integrated QARV model keeps the equivalent small module local.
   "timm",
 ]
+lic-evc-legacy = [
+  # Microsoft EVC's author-source diagnostic builds a standalone C++ range
+  # coder.  The target EVC runtime uses native CompressAI rANS and imports no
+  # third-party compute library; CMake remains a host build prerequisite and
+  # the optional Ninja driver stays isolated here.
+  "ninja>=1.11,<2",
+]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu128" }

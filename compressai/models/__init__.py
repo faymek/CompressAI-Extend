@@ -29,6 +29,7 @@
 
 from .base import *
 from .dpict import *
+from .evc import *
 from .google import *
 from .pointcloud import *
 from .qvrf import *
