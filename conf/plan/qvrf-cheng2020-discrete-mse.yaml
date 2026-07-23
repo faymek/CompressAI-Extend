@@ -1,0 +1,104 @@
+# One self-contained card for QRAF/QVRF's released eight-index discrete MSE curve.
+# Continuous factor inference is intentionally a different protocol/card.
+id: qvrf
+run_id: cheng2020-discrete-mse
+
+card:
+  name: "QVRF: Quantization-error-aware Rate Adaption Framework"
+  family: qvrf
+  aliases: [QVRF, QRAF, Cheng2020VR]
+  release: author-github-google-drive-2023
+  variant: cheng2020-attention-discrete-gain
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2303.05744
+  implementation:
+    url: https://github.com/bytedance/QRAF
+    revision: 7d8da1f7c39a193b26532e39790051b627186cd1
+    license: BSD-style-3-clause-no-patent-grant
+    provenance: official-author-code-and-google-drive-inference-checkpoint
+  runtime:
+    uv_group: none
+    third_party_compute: none
+    native_extension: none
+    actual_coding: "QRAF's scaled Cheng2020 autoregressive y rANS stream plus entropy-bottleneck z stream."
+    device_boundary: "Network transforms, masked-context analysis, and reconstruction run on CUDA; only native CompressAI rANS consumes CPU-side CDF/index lists. The old CompressAI 1.1.5 author source is an optional isolated diagnostic, not a target runtime dependency."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-repository-kodak-discrete-rd-array-plus-standard-artifact-batch
+    reference_protocol: "The author repository tracks a Kodak-only discrete Inference (ans) array in RDresults/Kodak/Cheng2020+QVRF.txt. It uses legacy CompressAI 1.1.5, calls update(force=true), enables global cuDNN determinism, and pads actual coding on the right/bottom; this card instead preserves the published CDF export, uses current CUDA/native rANS with no backend flag, symmetric constant padding to 64, original-pixel payload bpp, float RGB metrics, and per-image macro averaging."
+    source_equivalence: "not-run-author-legacy-diagnostic-not-gating"
+    standard_batch:
+      status: complete
+      result: results/qvrf-cheng2020-discrete-mse.json
+      sha256: 3a7ed9ab98e2b84fc77b99366ac1643e7a70fae96d773ca890d00f646b8955fb
+      records: 2640
+    integrated_points: [q0, q1, q2, q3, q4, q5, q6, q7]
+    remaining_points: []
+
+model:
+  type: compressai.models.qvrf.QVRF
+  N: 192
+
+load:
+  prepare_pretrained: true
+  default: q0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  padding: symmetric
+  padding_mode: constant
+  min_input_size: 0
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q0: {run_id: cheng2020-discrete-mse, runtime: {index: 0}, card: {rate_index: 0}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q1: {run_id: cheng2020-discrete-mse, runtime: {index: 1}, card: {rate_index: 1}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q2: {run_id: cheng2020-discrete-mse, runtime: {index: 2}, card: {rate_index: 2}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q3: {run_id: cheng2020-discrete-mse, runtime: {index: 3}, card: {rate_index: 3}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q4: {run_id: cheng2020-discrete-mse, runtime: {index: 4}, card: {rate_index: 4}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q5: {run_id: cheng2020-discrete-mse, runtime: {index: 5}, card: {rate_index: 5}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q6: {run_id: cheng2020-discrete-mse, runtime: {index: 6}, card: {rate_index: 6}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+  q7: {run_id: cheng2020-discrete-mse, runtime: {index: 7}, card: {rate_index: 7}, standard: weights/qvrf/cheng2020-discrete-mse.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/qvrf/Cheng2020VR.pth.tar
+      canonical_filename: Cheng2020VR.pth.tar
+      url: https://drive.google.com/file/d/1aydW2y2yohjD-cfcQKZv-SIO_FhDF4M-/view
+      sha256: 776123f38dd6142cc6302f426fb5dec1e5e2f04aefa6074fede4ffcbeb17d9d5
+      state_dict_key: null
+      weights_only: true
+    load: {strict: true}
+    # The published file is the author's update.py inference export. Preserve
+    # its stored CDFs first; a force refresh requires separate evidence.
+    update: {force: false}
+    smoke: {size: 64}
+  q0: {}
+  q1: {}
+  q2: {}
+  q3: {}
+  q4: {}
+  q5: {}
+  q6: {}
+  q7: {}

@@ -2069,6 +2069,52 @@ is a separate MS-SSIM card: its corrected batch and author-source stability
 diagnostic do not inherit the TinyLIC MSE verdict, and the MSE verdict does not
 substitute for it.
 
+## 2026-07-23 — QVRF Cheng2020 discrete MSE q0–q7
+
+`conf/plan/qvrf-cheng2020-discrete-mse.yaml` integrates the eight discrete
+rates in QRAF / QVRF's released `Cheng2020VR.pth.tar` checkpoint. The
+tensor-only 313-key raw `OrderedDict` direct strict-loads into the small
+`compressai.models.qvrf.QVRF` compatibility subclass; it retains the released
+eight-entry `Gain` parameter and QRAF's stage-3 scaled Cheng2020 context/rANS
+schedule without a converter. The target has no third-party numerical runtime
+dependency and exposes the model through `compressai.models`. Continuous
+`factor` inference is deliberately a different protocol/card.
+
+| Field | Value |
+|---|---|
+| Raw checkpoint | `weights/raw/qvrf/Cheng2020VR.pth.tar`, SHA-256 `776123f38dd6142cc6302f426fb5dec1e5e2f04aefa6074fede4ffcbeb17d9d5` |
+| Standard artifact | `weights/qvrf/cheng2020-discrete-mse.caext.pth`, SHA-256 `812cf98ac0ef9d4430c240b2fedcb24160c21af6213f22036193333c675ada1a` |
+| Result artifact | ignored `results/qvrf-cheng2020-discrete-mse.json`, SHA-256 `3a7ed9ab98e2b84fc77b99366ac1643e7a70fae96d773ca890d00f646b8955fb` |
+| Author reference | fixed `bytedance/QRAF` `7d8da1f7c39a193b26532e39790051b627186cd1`, `RDresults/Kodak/Cheng2020+QVRF.txt` discrete `Inference (ans)` array |
+| Protocol | CUDA transforms/context/reconstruction; ordinary CPU rANS boundary; symmetric constant padding to 64; float RGB metrics; original-pixel payload bpp; per-image macro averages |
+
+The completed standard-artifact batch contains
+`8 × 2 × (24 Kodak + 41 CLIC20-pro-val + 100 Tecnick) = 2,640` records.
+The validator verified actual/estimate coverage and ordering, finite metrics,
+fresh strict-load of the live artifact, and the default 3% rate gate for every
+label/dataset.
+
+| Dataset | Labels | Images / label | Actual bpp range | Estimate bpp range | Gap range | PSNR range |
+|---|---:|---:|---:|---:|---:|---:|
+| Kodak | 8 | 24 | 0.154364692–1.292154948 | 0.154366411–1.285880764 | 0.001113526%–0.503582282% | 29.438358–38.762596 |
+| CLIC20-pro-val | 8 | 41 | 0.112733826–0.950007250 | 0.112984084–0.945304849 | 0.197498112%–0.507158658% | 31.194036–39.232863 |
+| Tecnick | 8 | 100 | 0.118868222–0.927769778 | 0.119212550–0.922177050 | 0.139188818%–0.602814185% | 31.235873–39.441848 |
+
+The repository's author Kodak array is useful curve evidence but not a
+source-equivalence gate. Its legacy code uses CompressAI 1.1.5,
+`update(force=True)`, a global cuDNN deterministic setting, and right/bottom
+actual-code padding, whereas this card preserves the released CDF export and
+uses the repository-standard CUDA/no-backend-flag symmetric protocol. Across
+its eight Kodak points, the largest absolute target-versus-author differences
+are `0.056694879` bpp (q7), `0.216123783` dB PSNR (q6), and `0.001273794`
+MS-SSIM (q1). This is protocol-qualified curve agreement, not a byte/tensor
+equivalence claim; an optional author-source rerun remains isolated from the
+target runtime.
+
+Status: **integrated under the standard-artifact operational criterion**. All
+eight discrete labels completed their own full three-dataset verdict; no result
+is inherited by QVRF continuous-factor inference or another objective.
+
 ## 2026-07-21 — QARV qarv/qarv-base MSE / PSNR variable-rate curve
 
 conf/plan/qarv-base-mse.yaml integrates the single released

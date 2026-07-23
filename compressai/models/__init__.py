@@ -31,6 +31,7 @@ from .base import *
 from .dpict import *
 from .google import *
 from .pointcloud import *
+from .qvrf import *
 from .sensetime import *
 from .vbr import *
 from .waseda import *
