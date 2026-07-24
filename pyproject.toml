@@ -116,6 +116,11 @@ flic = [
   # must not require the extension.
   "range-coder==1.1",
 ]
+deephq = [
+  # DeepHQ's hierarchical prefixes use float-CDF torchac streams. The model
+  # imports it lazily, so likelihood estimation stays available in the base env.
+  "torchac==0.9.3",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -181,6 +186,11 @@ lic-weconvene = [
 ]
 lic-flic = [
   "range-coder==1.1",
+]
+lic-deephq = [
+  # Actual DeepHQ coding is a custom floating-CDF transport, not CompressAI
+  # rANS. Keep its JIT-built CPU entropy backend out of the base environment.
+  "torchac==0.9.3",
 ]
 lic-qarv = [
   # Only the fixed author-source verification uses timm's Mlp helper.  The

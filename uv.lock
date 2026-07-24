@@ -481,6 +481,9 @@ cmic = [
     { name = "ninja" },
     { name = "pywavelets" },
 ]
+deephq = [
+    { name = "torchac" },
+]
 dev = [
     { name = "black" },
     { name = "flake8" },
@@ -568,6 +571,9 @@ lic-cmic = [
     { name = "ninja" },
     { name = "pywavelets" },
 ]
+lic-deephq = [
+    { name = "torchac" },
+]
 lic-flic = [
     { name = "range-coder" },
 ]
@@ -648,12 +654,13 @@ requires-dist = [
     { name = "tomli", specifier = ">=2.2.1" },
     { name = "torch", specifier = ">=2.7.0,<3.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch-geometric", specifier = ">=2.3.0" },
+    { name = "torchac", marker = "extra == 'deephq'", specifier = "==0.9.3" },
     { name = "torchvision", specifier = ">=0.9.0,<1.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "tqdm" },
     { name = "typing-extensions", specifier = ">=4.0.0" },
     { name = "wheel", specifier = ">=0.32.0" },
 ]
-provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic"]
+provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic", "deephq"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -689,6 +696,7 @@ lic-cmic = [
     { name = "ninja", specifier = ">=1.11,<2" },
     { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
+lic-deephq = [{ name = "torchac", specifier = "==0.9.3" }]
 lic-flic = [{ name = "range-coder", specifier = "==1.1" }]
 lic-glic = [
     { name = "pytorch-wavelets" },
@@ -3570,6 +3578,14 @@ dependencies = [
 sdist = { url = "https://mirror.sjtu.edu.cn/pypi-packages/e8/81/e1b015494cb9e0bf4c47cc8426e49736120248733be0e22072a5628ae9ed/torch_geometric-2.6.1.tar.gz", hash = "sha256:1f18f9d0fc4d2239d526221e4f22606a4a3895b5d965a9856d27610a3df662c6" }
 wheels = [
     { url = "https://mirror.sjtu.edu.cn/pypi-packages/03/9f/157e913626c1acfb3b19ce000b1a6e4e4fb177c0bc0ea0c67ca5bd714b5a/torch_geometric-2.6.1-py3-none-any.whl", hash = "sha256:8faeb353f9655f7dbec44c5e0b44c721773bdfb279994da96b9b8b12fd30f427" },
+]
+
+[[package]]
+name = "torchac"
+version = "0.9.3"
+source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }
+wheels = [
+    { url = "https://mirror.sjtu.edu.cn/pypi-packages/20/e7/a3be37b21dc79978901cbb1aa60327e4d973d195de8969c285aa4e57398a/torchac-0.9.3-py3-none-any.whl", hash = "sha256:ab4eedbe230c677ff076e07142ce611c6a76185723c0f41bd014e6893678f5c9" },
 ]
 
 [[package]]

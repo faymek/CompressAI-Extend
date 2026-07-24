@@ -1,0 +1,107 @@
+# One self-contained card for DeepHQ's released phase-3 eight-level MSE curve.
+# ``shape`` carries decoder syntax (latent dimensions and the quantizer support
+# count); generic payload accounting recursively counts only the real z/y
+# entropy bytes held in ``strings``.
+id: deephq
+run_id: phase3-progressive-mse
+
+card:
+  name: "DeepHQ: Learned Hierarchical Quantizer for Progressive Deep Image Coding"
+  family: deephq
+  aliases: [DeepHQ, TCM_Phase3]
+  release: author-github-phase3-2025
+  variant: tcm-phase3-learned-hierarchical-quantizer
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2408.12150
+  implementation:
+    url: https://github.com/JooyoungLeeETRI/DeepHQ
+    revision: f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4
+    license: research-noncommercial-patent-protected-DeepHQ-extensions
+    provenance: official-author-github-and-google-drive-phase3-checkpoint
+  runtime:
+    uv_group: lic-deephq
+    third_party_compute: "torchac==0.9.3 is lazily imported only by actual DeepHQ float-CDF coding. It remains isolated from the base environment."
+    native_extension: "torchac JIT CPU entropy backend"
+    actual_coding: "One cumulative progressive payload contains entropy-bottleneck z bytes followed by one floating-CDF torchac y stream for every selected hierarchical quantizer level. The importance-map deconvolutions use the same algebraically equivalent zero-insert-plus-conv2d path in forward, compress, and decompress so discrete masks are stable across preceding image shapes; no cuDNN setting is changed."
+    device_boundary: "Transforms, hierarchical-boundary/CDF analysis, masks, and reconstruction run on CUDA; torchac receives detached CPU float-CDF and index tensors as the actual entropy-coding boundary."
+    license_boundary: "The DeepHQ extension is research/non-commercial only. Its complete upstream dual-license notice is retained in licenses/DeepHQ-LICENSE; this module must not be represented as a general commercial BSD/MIT component."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: author-source-rerun-pre-stability-diagnostic-plus-standard-artifact-operational-batch
+    reference_protocol: "The author evaluator RGB-zero-pads symmetrically to 128 and uses eight cumulative q0–q7 torchac prefixes. It represents latent shape and NUM_TOTAL_SYMBOLS_K outside entropy streams. Its checked-in source needs attention-only trailing padding/crop for the 9×9 hyper-synthesis map on 128-aligned inputs. The fixed-input direct-port diagnostic is retained as evidence; the final stable-mask path is accepted by the full standard-artifact batch rather than a fresh byte-identity claim."
+    source_equivalence: "Before the runtime-only stable-mask path, a fixed CUDA author-source diagnostic compared patched-source and standard artifact z/q0–q7 y streams byte-for-byte with exact reconstruction. The zero-insert-plus-conv2d mask evaluation intentionally supersedes that exact-stream path to avoid shape-history ConvTranspose2d drift; source equivalence remains diagnostic evidence, while the complete standard batch is the verdict."
+    standard_batch: {status: passed, result: results/deephq-phase3-progressive-mse.json, sha256: aee7733442a262beaac40b06e1a36b6d2696ccaa5740cdaed7a13aaaf85b9358, records: 2640, coverage: "q0-q7 × Kodak/CLIC20-pro-val/Tecnick × actual/estimate", rate_gap_percent_range: [0.014533304381873379, 1.9239956054667409]}
+    integrated_points: [q0, q1, q2, q3, q4, q5, q6, q7]
+    remaining_points: []
+
+model:
+  type: compressai.models.deephq.DeepHQ
+  config: [2, 2, 2, 2, 2, 2]
+  head_dim: [8, 16, 32, 32, 16, 8]
+  N: 128
+  M: 320
+  num_slices: 1
+  max_support_slices: 5
+
+load:
+  prepare_pretrained: true
+  default: q0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 128
+  min_input_size: 128
+  padding: symmetric
+  padding_mode: constant
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q0: {run_id: phase3-progressive-mse, runtime: {quality_index: 0}, card: {quality_index: 0, cumulative_levels: 1}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q1: {run_id: phase3-progressive-mse, runtime: {quality_index: 1}, card: {quality_index: 1, cumulative_levels: 2}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q2: {run_id: phase3-progressive-mse, runtime: {quality_index: 2}, card: {quality_index: 2, cumulative_levels: 3}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q3: {run_id: phase3-progressive-mse, runtime: {quality_index: 3}, card: {quality_index: 3, cumulative_levels: 4}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q4: {run_id: phase3-progressive-mse, runtime: {quality_index: 4}, card: {quality_index: 4, cumulative_levels: 5}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q5: {run_id: phase3-progressive-mse, runtime: {quality_index: 5}, card: {quality_index: 5, cumulative_levels: 6}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q6: {run_id: phase3-progressive-mse, runtime: {quality_index: 6}, card: {quality_index: 6, cumulative_levels: 7}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+  q7: {run_id: phase3-progressive-mse, runtime: {quality_index: 7}, card: {quality_index: 7, cumulative_levels: 8}, standard: weights/deephq/deephq-phase3-progressive-mse.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/deephq/checkpoint_latest.pth.tar
+      canonical_filename: checkpoint_latest.pth.tar
+      url: https://drive.google.com/file/d/1_4e8Q6bT5l0a55rdEPKz6Xw5TAOlzqC9/view
+      sha256: 101060665a5c8156a7d89db7401ed403ca325bc6d1ac6b2adb4ba073d69799a2
+      state_dict_key: state_dict
+      weights_only: true
+      pickle_audit: "The envelope and its 686-entry state_dict are tensor-only under torch.load(weights_only=True); no pickle-global exception is required."
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 128}
+  q0: {}
+  q1: {}
+  q2: {}
+  q3: {}
+  q4: {}
+  q5: {}
+  q6: {}
+  q7: {}

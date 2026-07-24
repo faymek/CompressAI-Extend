@@ -28,6 +28,7 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 from .base import *
+from .deephq import *
 from .dpict import *
 from .evc import *
 from .google import *

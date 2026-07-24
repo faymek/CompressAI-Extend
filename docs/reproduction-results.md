@@ -2486,6 +2486,72 @@ CLIC20-pro-val → Tecnick coverage with finite records and 0.153329767%–
 0.234661587% dataset-average rate gaps. This MSE/PSNR curve does not establish
 other EVC architectures, scalable models or a separate MS-SSIM card.
 
+## 2026-07-25 — DeepHQ `deephq/phase3-progressive-mse` MSE / PSNR curve
+
+`conf/plan/deephq-phase3-progressive-mse.yaml` is one self-contained card for
+the released phase-3 checkpoint and its eight cumulative progressive levels
+`q0`–`q7`. The tensor-only raw `state_dict` strict-loads directly, so prepare
+materializes one CDF-updated standard artifact without a converter. This is an
+MSE / PSNR card only; the source's 23-partition continuous mode is a separate
+protocol and is not included.
+
+| Field | Value |
+|---|---|
+| Plan / target model | `conf/plan/deephq-phase3-progressive-mse.yaml`; `compressai.models.deephq.DeepHQ(N=128, M=320)` |
+| Author code | `JooyoungLeeETRI/DeepHQ` `f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4`; DeepHQ hierarchical-quantizer extension is research/non-commercial and patent-protected (notice retained in `licenses/DeepHQ-LICENSE`) |
+| Raw checkpoint | `weights/raw/deephq/checkpoint_latest.pth.tar`, SHA-256 `101060665a5c8156a7d89db7401ed403ca325bc6d1ac6b2adb4ba073d69799a2` |
+| Standard artifact | `weights/deephq/deephq-phase3-progressive-mse.caext.pth`, SHA-256 `e5a5c2dcb8b7bfdee7cd62d2b4c488d7083782a0ca769583e40cff7be7c1126a` |
+| Result artifact | ignored `results/deephq-phase3-progressive-mse.json`, SHA-256 `aee7733442a262beaac40b06e1a36b6d2696ccaa5740cdaed7a13aaaf85b9358`, 2,640 actual/estimate records |
+| Runtime / protocol | CUDA transforms, hierarchical boundary/CDF analysis and reconstruction; `torchac==0.9.3` is isolated in `lic-deephq` and uses its JIT CPU entropy boundary. RGB is symmetrically zero-padded to 128; payload is z strings plus the selected cumulative y float-CDF streams per original pixel. `shape={z,y,symbol_count}` is fixed-profile decoder syntax, not payload. |
+| Reference boundary | A fixed CUDA author-source rerun with only source attention trailing pad/crop produced byte-identical z and q0–q7 y streams plus exact reconstruction before the final stability path. The final standard path intentionally does not claim byte identity: it uses an algebraically equivalent zero-insert-plus-`conv2d` importance-map evaluation in forward/compress/decompress to keep discrete masks synchronized without a cuDNN flag. |
+
+`my.validate_eval_v3_result.py` accepted all
+`8 × 3 × 2 × (24 + 41 + 100) = 2,640` CUDA records: every expected image is
+present in actual and estimate mode, all values are finite, the live artifact
+hash matches, and all 24 independently recomputed rate gaps pass the ordinary
+3% rule (`0.014533304%`–`1.923995605%`).
+
+| Label | Dataset | Images | Actual payload bpp | Estimate bpp | Gap | PSNR | MS-SSIM | Rate verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| q0 | Kodak | 24 | 0.184512668 | 0.184687060 | 0.094514928% | 29.562382527 | 0.945666445 | pass |
+| q0 | CLIC20-pro-val | 41 | 0.136980264 | 0.137005621 | 0.018511175% | 31.482167802 | 0.957740896 | pass |
+| q0 | Tecnick | 100 | 0.153028833 | 0.153231356 | 0.132342539% | 31.515364059 | 0.963573335 | pass |
+| q1 | Kodak | 24 | 0.206169128 | 0.210135813 | 1.923995605% | 30.078245979 | 0.951345250 | pass |
+| q1 | CLIC20-pro-val | 41 | 0.151779662 | 0.152383236 | 0.397664415% | 31.925429339 | 0.961567770 | pass |
+| q1 | Tecnick | 100 | 0.165247167 | 0.165825946 | 0.350250647% | 31.930240486 | 0.966462047 | pass |
+| q2 | Kodak | 24 | 0.361796909 | 0.365546764 | 1.036452985% | 32.051466799 | 0.968255455 | pass |
+| q2 | CLIC20-pro-val | 41 | 0.258285326 | 0.258750644 | 0.180156421% | 33.726462952 | 0.973169631 | pass |
+| q2 | Tecnick | 100 | 0.265189111 | 0.265705711 | 0.194804211% | 33.720271315 | 0.975780881 | pass |
+| q3 | Kodak | 24 | 0.468069288 | 0.471637730 | 0.762374629% | 33.387668686 | 0.976728005 | pass |
+| q3 | CLIC20-pro-val | 41 | 0.334106221 | 0.334444083 | 0.101124247% | 34.906293983 | 0.979148541 | pass |
+| q3 | Tecnick | 100 | 0.338941278 | 0.339315613 | 0.110442423% | 34.956096655 | 0.981070715 | pass |
+| q4 | Kodak | 24 | 0.692122565 | 0.695627199 | 0.506360301% | 35.652399141 | 0.985548983 | pass |
+| q4 | CLIC20-pro-val | 41 | 0.490770294 | 0.490882646 | 0.022892925% | 36.849289488 | 0.985531999 | pass |
+| q4 | Tecnick | 100 | 0.481089944 | 0.481259241 | 0.035190298% | 36.825088953 | 0.986366681 | pass |
+| q5 | Kodak | 24 | 0.884694417 | 0.888025035 | 0.376471025% | 37.200415585 | 0.989599029 | pass |
+| q5 | CLIC20-pro-val | 41 | 0.638562681 | 0.638355020 | 0.032520141% | 38.179377524 | 0.989142581 | pass |
+| q5 | Tecnick | 100 | 0.613031611 | 0.612942517 | 0.014533304% | 38.057582524 | 0.989289578 | pass |
+| q6 | Kodak | 24 | 1.159428067 | 1.162176809 | 0.237077468% | 38.903023748 | 0.992595121 | pass |
+| q6 | CLIC20-pro-val | 41 | 0.846762795 | 0.846277241 | 0.057342397% | 39.601681276 | 0.991774329 | pass |
+| q6 | Tecnick | 100 | 0.805342944 | 0.804888087 | 0.056480007% | 39.352243435 | 0.991567194 | pass |
+| q7 | Kodak | 24 | 1.477288988 | 1.479826921 | 0.171796628% | 40.327412326 | 0.994366822 | pass |
+| q7 | CLIC20-pro-val | 41 | 1.100483862 | 1.099735787 | 0.067976879% | 40.818690035 | 0.993576027 | pass |
+| q7 | Tecnick | 100 | 1.042470000 | 1.041818654 | 0.062481044% | 40.436337975 | 0.993121777 | pass |
+
+The initial full batch is retained only as rejected diagnostic evidence. Its
+q4 CLIC actual decode corrupted `martin-wessely-211.png` (16.675099 dB /
+0.319672 MS-SSIM while its estimate was 33.076741 dB / 0.988483), despite a
+normal rate. The final stability path restores the same image to 33.076678 dB
+/ 0.988482 in both actual and estimate mode. It does not change model weights,
+the standard artifact, payload accounting, or cuDNN settings; its largest
+non-anomalous aggregate actual-rate shift from the rejected candidate is only
+`0.000021193` bpp. The original failure is therefore not silently accepted as
+a rate-only pass.
+
+Status: **integrated under the standard-artifact operational criterion**. This
+eight-level MSE curve does not establish DeepHQ continuous mode, another
+objective, or a general commercial license.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as
