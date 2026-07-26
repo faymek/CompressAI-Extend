@@ -501,6 +501,10 @@ doc = [
     { name = "sphinx" },
     { name = "sphinx-book-theme" },
 ]
+entroformer = [
+    { name = "ninja" },
+    { name = "torchac" },
+]
 flic = [
     { name = "range-coder" },
 ]
@@ -574,6 +578,10 @@ lic-cmic = [
 lic-deephq = [
     { name = "torchac" },
 ]
+lic-entroformer = [
+    { name = "ninja" },
+    { name = "torchac" },
+]
 lic-flic = [
     { name = "range-coder" },
 ]
@@ -623,6 +631,7 @@ requires-dist = [
     { name = "matplotlib" },
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "ninja", marker = "extra == 'cmic'", specifier = ">=1.11,<2" },
+    { name = "ninja", marker = "extra == 'entroformer'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'lalic'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'mambaic'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'tinylic'", specifier = ">=1.11,<2" },
@@ -655,12 +664,13 @@ requires-dist = [
     { name = "torch", specifier = ">=2.7.0,<3.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch-geometric", specifier = ">=2.3.0" },
     { name = "torchac", marker = "extra == 'deephq'", specifier = "==0.9.3" },
+    { name = "torchac", marker = "extra == 'entroformer'", specifier = "==0.9.3" },
     { name = "torchvision", specifier = ">=0.9.0,<1.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "tqdm" },
     { name = "typing-extensions", specifier = ">=4.0.0" },
     { name = "wheel", specifier = ">=0.32.0" },
 ]
-provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic", "deephq"]
+provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic", "deephq", "entroformer"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -697,6 +707,10 @@ lic-cmic = [
     { name = "pywavelets", specifier = ">=1.4,<2" },
 ]
 lic-deephq = [{ name = "torchac", specifier = "==0.9.3" }]
+lic-entroformer = [
+    { name = "ninja", specifier = ">=1.11,<2" },
+    { name = "torchac", specifier = "==0.9.3" },
+]
 lic-flic = [{ name = "range-coder", specifier = "==1.1" }]
 lic-glic = [
     { name = "pytorch-wavelets" },

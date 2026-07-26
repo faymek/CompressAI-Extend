@@ -2552,6 +2552,96 @@ Status: **integrated under the standard-artifact operational criterion**. This
 eight-level MSE curve does not establish DeepHQ continuous mode, another
 objective, or a general commercial license.
 
+## 2026-07-25 — Entroformer `entroformer/unidirectional-mse-l001-l03` MSE / PSNR candidate
+
+`conf/plan/entroformer-unidirectional-mse.yaml` is one self-contained card for
+the released serial/unidirectional MSE curve (`λ=0.001`–`0.3`). The author
+release is a seven-module Python-pickle envelope, so normal preparation does
+not and must not load it. After an explicitly user-authorized, isolated audit
+against author revision `1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6`, each raw
+file was exported once to a tensor-only
+`entroformer-author-tensor-export/v1` state. The card's ordinary
+`prepare.source` reads only that export with `weights_only: true`, validates
+its 180 released tensor keys, strict-loads a fresh target model, and never
+widens the target pickle boundary.
+
+| Field | Value |
+|---|---|
+| Plan / target model | `conf/plan/entroformer-unidirectional-mse.yaml`; `compressai.models.entroformer.Entroformer(C=192, S=384, Z=192, dim=384, depth=6, heads=6)` |
+| Author source | `damo-cv/entroformer` `1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6`; no `LICENSE`/`COPYING`/`NOTICE` at audited revision, source is not vendored |
+| Raw boundary | Nine official module-pickle files remain under `weights/raw/entroformer/`; normal target code consumes only `weights/raw/entroformer/extracted/*.tensor-state.pth`. |
+| q001 safe export / standard artifact | export `fca4b97b578fbe94f6441cbb8a810d92a30365896277959ad57024254703fa42`; standard `weights/entroformer/entroformer-unidirectional-mse-l001.caext.pth` `6b62cb764373231b7bc2146e47e25dd4cab86bab3b51860cac8f30aa9bf5b128` |
+| Runtime / protocol | CUDA transform, context/CDF analysis and reconstruction; one native CompressAI buffered-rANS string in `z → raster-unidirectional y` order. `shape={image,y,z}` is decoder syntax and is excluded from research payload bpp. `torchac==0.9.3` / `ninja` are isolated in `lic-entroformer` for optional author `.bin` diagnostics, never target runtime imports. |
+| Reference boundary | Fixed CUDA 64×64 author/target q001 graph diagnostic is exact for quantized latents, parameter-network output, reconstruction and z likelihood; y NLL max delta is `1.1920928955078125e-07`. This does not claim author `.bin` identity. |
+
+| Label | Standard artifact SHA-256 | Preparation / fresh strict-load |
+|---|---|---|
+| mse-l001 | `6b62cb764373231b7bc2146e47e25dd4cab86bab3b51860cac8f30aa9bf5b128` | passed |
+| mse-l002 | `37b11f65f919630a25df23a2946afcf32146e81dc762637d678c841ac0cffdce` | passed |
+| mse-l005 | `49c8d388dcbf97927bc0771f83a6141f4b20fbb9ce0d2b0d60c13a21a2df409d` | passed |
+| mse-l01 | `bbf1993ac99bc4a85d31ce98c5585dbb7e4ea71a03befffc01e9f43de2c2e3a8` | passed |
+| mse-l02 | `986d7b51a083185f1316aa3376eb3fe2724343703829128026d2b08fda19692f` | passed |
+| mse-l05 | `0cd5b3b0d30f8129f3edffd16aeb5fe2e9811c6935123cfb8dbf416c62857d73` | passed |
+| mse-l1 | `cc8e7355c1d5829aa751cedb8d0dff68ae51303dbf31b6d09fa22f9c9e31cfa4` | passed |
+| mse-l2 | `de4c985ecebd9fb710d189e1c5127f5c81d63584a9e9d14914ca29e122e3be2a` | passed |
+| mse-l3 | `701a2ebf933ff8876c29715bfddb4965a3682b07d9a55035ec2fd209db10c176` | passed |
+
+The first real-image actual probe exposed a coding-correctness issue: direct
+CUDA `z_hat` and the value-identical CPU-rANS-materialized `z_hat` took subtly
+different Transformer arithmetic paths, moving the first conditional parameter
+by up to `4.581138491630554e-04` and desynchronizing CDFs. `compress()` now
+rebuilds `z` and progressively known `y` symbols in the exact materialization
+and causal schedule used by `decompress()`; it changes no weights or cuDNN
+setting. q001 / Kodak `kodim01.png` then round-trips with matching quality:
+
+| Mode | Payload bpp | PSNR | MS-SSIM | Encode s | Decode s | Gap verdict |
+|---|---:|---:|---:|---:|---:|---|
+| actual | 0.119710286458 | 24.971123739 | 0.896456361 | 7.340371 | 6.685191 | pending |
+| estimate | 0.111938416958 | 24.971123739 | 0.896456242 | 0.052686 | 0 | `6.492231980%` vs actual |
+
+This one-image gap is not automatically accepted. A bounded first-raster-row
+decomposition gives continuous y likelihood `1252.687` bit, author-style
+`ac/util.py` 16-bit strict-CDF cost `1355.772` bit, and target native-CDF cost
+`1356.019` bit. The native transport therefore adds only `0.247` bit in that
+sample; the observed gap is primarily finite-CDF versus continuous-likelihood
+behavior, not a native-rANS-specific bug. The original q001 batch was stopped
+before material coverage when its repeated-full-prefix causal path proved
+infeasible. It now uses per-layer K/V cache, query-chunked long attention, and
+the native CPU `int32` dynamic-CDF array interface; focused byte/decoder and
+actual-coding regressions pass without changing artifacts or payload bpp. The
+largest CLIC20-pro-val preflight (`1370×2048` padded to `1408×2048`) completed
+both paths finite at `0.089199361314` actual payload bpp, `52.121635` /
+`50.665222` encode/decode seconds, and `2.167 GB` peak device allocation. The
+main nine-label CUDA batch naturally completed `mse-l002`–`mse-l3`. A prior
+duplicate process had left only the Kodak portion of `mse-l001` in its shared
+result file, so its independent all-dataset recovery was completed with the
+same card/evaluator and substituted into the main JSON. The resulting
+`results/entroformer-unidirectional-mse.json` has SHA-256
+`31618646edc67c87811c4b00b4e4229f58146fa349fc6be40108eff0e6cca0b5` and all
+`9 × (24 + 41 + 100) × 2 = 2,970` actual/estimate records are complete and
+finite. The normal validator rechecks artifacts, image coverage, macro
+averages, rate inputs, and reconstruction-quality agreement.
+
+Seven low-rate dataset-average gaps exceed the ordinary 3% gate; raw result
+fields deliberately remain `passed: false`:
+
+| Label | Kodak | CLIC20-pro-val | Tecnick |
+|---|---:|---:|---:|
+| mse-l001 | 8.067567% | 9.740966% | 4.894284% |
+| mse-l002 | 4.254710% | 5.799473% | 5.660195% |
+| mse-l005 | 2.736817% | 3.591977% | 2.826709% |
+
+The user explicitly accepted only these seven observed values on 2026-07-26.
+The card retains its 3% default, names every acceptance under
+`eval.rate_gap_acceptances`, and the validator reports them as
+`user-accepted-problem`, not pass. Actual and estimate reconstruction metrics
+agree to floating-point precision, so the documented issue is a low-rate
+finite-CDF-versus-continuous-likelihood rate-estimate gap rather than a
+decode-quality corruption. It is card-local: no other Entroformer objective,
+rate point, or LIC card inherits this exception.
+
+Status: **integrated with a user-accepted, documented rate-gap problem**.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

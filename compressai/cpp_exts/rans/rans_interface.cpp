@@ -31,8 +31,8 @@
 #include "rans_interface.hpp"
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 #include <pybind11/stl.h>
-// #include <torch/extension.h>
 
 #include <algorithm>
 #include <array>
@@ -66,25 +66,53 @@ void assert_cdfs(const std::vector<std::vector<int>> &cdfs,
   }
 }
 
-// std::vector<std::vector<int32_t>> make_cdfs_vector_from_tensor(
-//   const torch::Tensor &cdfs, const std::vector<int32_t> &cdfs_sizes) {
-//   assert(cdfs.dim() == 2);
-//   assert(cdfs.size(0) == cdfs_sizes.size());
-//   assert(cdfs.dtype() == torch::kInt32);
+struct CdfArrayView {
+  const int32_t *data;
+  ssize_t rows;
+  ssize_t columns;
+};
 
-//   auto num_samples = cdfs.size(1);
-//   auto *ptr = reinterpret_cast<int32_t*>(cdfs.data_ptr());
+CdfArrayView check_cdf_array(const RansCdfArray &cdfs,
+                             const std::vector<int32_t> &cdfs_sizes) {
+  const auto info = cdfs.request();
+  if (info.ndim != 2) {
+    throw std::invalid_argument("rANS CDF array must be two-dimensional");
+  }
+  if (info.shape[0] != static_cast<ssize_t>(cdfs_sizes.size())) {
+    throw std::invalid_argument("rANS CDF array row count does not match sizes");
+  }
+  const auto rows = info.shape[0];
+  const auto columns = info.shape[1];
+  const auto *data = static_cast<const int32_t *>(info.ptr);
+  for (ssize_t i = 0; i < rows; ++i) {
+    const auto cdf_size = cdfs_sizes[i];
+    if (cdf_size < 2 || cdf_size > columns) {
+      throw std::invalid_argument("rANS CDF array has an invalid row length");
+    }
+    const auto *cdf = data + i * columns;
+    if (cdf[0] != 0 || cdf[cdf_size - 1] != (1 << precision)) {
+      throw std::invalid_argument("rANS CDF array has invalid endpoints");
+    }
+    for (int32_t j = 0; j < cdf_size - 1; ++j) {
+      if (cdf[j + 1] <= cdf[j]) {
+        throw std::invalid_argument("rANS CDF array must be strictly increasing");
+      }
+    }
+  }
+  return {data, rows, columns};
+}
 
-//   std::vector<std::vector<int32_t>> result;
-
-//   for (auto cdf_size : cdfs_sizes) {
-//     std::vector<int32_t> cdf_vec(ptr, ptr + cdf_size);
-//     ptr += num_samples;
-//     result.push_back(std::move(cdf_vec));
-//   }
-
-//   return result;
-// }
+void check_array_arguments(const std::vector<int32_t> &symbols,
+                           const std::vector<int32_t> &indexes,
+                           const std::vector<int32_t> &cdfs_sizes,
+                           const std::vector<int32_t> &offsets) {
+  if (symbols.size() != indexes.size()) {
+    throw std::invalid_argument("rANS symbols and indexes must have equal lengths");
+  }
+  if (cdfs_sizes.size() != offsets.size()) {
+    throw std::invalid_argument("rANS CDF sizes and offsets must have equal lengths");
+  }
+}
 
 /* Support only 16 bits word max */
 inline void Rans64EncPutBits(Rans64State *r, uint32_t **pptr, uint32_t val,
@@ -193,15 +221,58 @@ void BufferedRansEncoder::encode_with_indexes(
   }
 }
 
-// void BufferedRansEncoder::encode_with_indexes(
-//     const std::vector<int32_t> &symbols, const std::vector<int32_t> &indexes,
-//     const torch::Tensor &cdfs,
-//     const std::vector<int32_t> &cdfs_sizes,
-//     const std::vector<int32_t> &offsets) {
-//   return encode_with_indexes(symbols, indexes,
-//                              make_cdfs_vector_from_tensor(cdfs, cdfs_sizes),
-//                              cdfs_sizes, offsets);
-// }
+void BufferedRansEncoder::encode_with_indexes_array(
+    const std::vector<int32_t> &symbols, const std::vector<int32_t> &indexes,
+    const RansCdfArray &cdfs, const std::vector<int32_t> &cdfs_sizes,
+    const std::vector<int32_t> &offsets) {
+  check_array_arguments(symbols, indexes, cdfs_sizes, offsets);
+  const auto view = check_cdf_array(cdfs, cdfs_sizes);
+
+  for (size_t i = 0; i < symbols.size(); ++i) {
+    const int32_t cdf_idx = indexes[i];
+    if (cdf_idx < 0 || cdf_idx >= view.rows) {
+      throw std::invalid_argument("rANS CDF index is out of range");
+    }
+    const auto *cdf = view.data + cdf_idx * view.columns;
+    const int32_t max_value = cdfs_sizes[cdf_idx] - 2;
+
+    int32_t value = symbols[i] - offsets[cdf_idx];
+    uint32_t raw_val = 0;
+    if (value < 0) {
+      raw_val = -2 * value - 1;
+      value = max_value;
+    } else if (value >= max_value) {
+      raw_val = 2 * (value - max_value);
+      value = max_value;
+    }
+
+    _syms.push_back({static_cast<uint16_t>(cdf[value]),
+                     static_cast<uint16_t>(cdf[value + 1] - cdf[value]),
+                     false});
+
+    if (value == max_value) {
+      int32_t n_bypass = 0;
+      while ((raw_val >> (n_bypass * bypass_precision)) != 0) {
+        ++n_bypass;
+      }
+
+      int32_t val = n_bypass;
+      while (val >= max_bypass_val) {
+        _syms.push_back({max_bypass_val, max_bypass_val + 1, true});
+        val -= max_bypass_val;
+      }
+      _syms.push_back(
+          {static_cast<uint16_t>(val), static_cast<uint16_t>(val + 1), true});
+
+      for (int32_t j = 0; j < n_bypass; ++j) {
+        const int32_t bypass_val =
+            (raw_val >> (j * bypass_precision)) & max_bypass_val;
+        _syms.push_back({static_cast<uint16_t>(bypass_val),
+                         static_cast<uint16_t>(bypass_val + 1), true});
+      }
+    }
+  }
+}
 
 py::bytes BufferedRansEncoder::flush() {
   Rans64State rans;
@@ -411,15 +482,65 @@ RansDecoder::decode_stream(const std::vector<int32_t> &indexes,
   return output;
 }
 
-// std::vector<int32_t>
-// RansDecoder::decode_stream(const std::vector<int32_t> &indexes,
-//                            const torch::Tensor &cdfs,
-//                            const std::vector<int32_t> &cdfs_sizes,
-//                            const std::vector<int32_t> &offsets) {
-//   return decode_stream(indexes, make_cdfs_vector_from_tensor(cdfs,
-//   cdfs_sizes),
-//                        cdfs_sizes, offsets);
-// }
+std::vector<int32_t>
+RansDecoder::decode_stream_array(const std::vector<int32_t> &indexes,
+                                 const RansCdfArray &cdfs,
+                                 const std::vector<int32_t> &cdfs_sizes,
+                                 const std::vector<int32_t> &offsets) {
+  if (cdfs_sizes.size() != offsets.size()) {
+    throw std::invalid_argument("rANS CDF sizes and offsets must have equal lengths");
+  }
+  const auto view = check_cdf_array(cdfs, cdfs_sizes);
+  if (_ptr == nullptr) {
+    throw std::runtime_error("rANS decoder stream has not been initialized");
+  }
+
+  std::vector<int32_t> output(indexes.size());
+  for (size_t i = 0; i < indexes.size(); ++i) {
+    const int32_t cdf_idx = indexes[i];
+    if (cdf_idx < 0 || cdf_idx >= view.rows) {
+      throw std::invalid_argument("rANS CDF index is out of range");
+    }
+    const auto *cdf = view.data + cdf_idx * view.columns;
+    const int32_t cdf_size = cdfs_sizes[cdf_idx];
+    const int32_t max_value = cdf_size - 2;
+    const uint32_t cum_freq = Rans64DecGet(&_rans, precision);
+    const auto *cdf_end = cdf + cdf_size;
+    const auto *it = std::find_if(cdf, cdf_end, [cum_freq](int32_t value) {
+      return static_cast<uint32_t>(value) > cum_freq;
+    });
+    if (it == cdf_end) {
+      throw std::runtime_error("rANS CDF cannot decode the current frequency");
+    }
+    const int32_t symbol = std::distance(cdf, it) - 1;
+    Rans64DecAdvance(&_rans, &_ptr, cdf[symbol],
+                     cdf[symbol + 1] - cdf[symbol], precision);
+
+    int32_t value = symbol;
+    if (value == max_value) {
+      int32_t bypass = Rans64DecGetBits(&_rans, &_ptr, bypass_precision);
+      int32_t n_bypass = bypass;
+      while (bypass == max_bypass_val) {
+        bypass = Rans64DecGetBits(&_rans, &_ptr, bypass_precision);
+        n_bypass += bypass;
+      }
+
+      int32_t raw_val = 0;
+      for (int32_t j = 0; j < n_bypass; ++j) {
+        bypass = Rans64DecGetBits(&_rans, &_ptr, bypass_precision);
+        raw_val |= bypass << (j * bypass_precision);
+      }
+      value = raw_val >> 1;
+      if (raw_val & 1) {
+        value = -value - 1;
+      } else {
+        value += max_value;
+      }
+    }
+    output[i] = value + offsets[cdf_idx];
+  }
+  return output;
+}
 
 PYBIND11_MODULE(ans, m) {
   m.attr("__name__") = "compressai.ans";
@@ -434,14 +555,8 @@ PYBIND11_MODULE(ans, m) {
                const std::vector<std::vector<int32_t>> &,
                const std::vector<int32_t> &, const std::vector<int32_t> &>(
                &BufferedRansEncoder::encode_with_indexes))
-      // .def("encode_with_indexes",
-      //      py::overload_cast<
-      //          const std::vector<int32_t> &,
-      //          const std::vector<int32_t> &,
-      //          const torch::Tensor &,
-      //          const std::vector<int32_t> &,
-      //          const std::vector<int32_t> &
-      //          >(&BufferedRansEncoder::encode_with_indexes))
+      .def("encode_with_indexes_array",
+           &BufferedRansEncoder::encode_with_indexes_array)
       .def("flush", &BufferedRansEncoder::flush);
 
   py::class_<RansEncoder>(m, "RansEncoder")
@@ -470,13 +585,7 @@ PYBIND11_MODULE(ans, m) {
                              const std::vector<int32_t> &,
                              const std::vector<int32_t> &>(
                &RansDecoder::decode_stream))
-      // .def("decode_stream",
-      //      py::overload_cast<
-      //          const std::vector<int32_t> &,
-      //          const torch::Tensor &,
-      //          const std::vector<int32_t> &,
-      //          const std::vector<int32_t> &
-      //          >(&RansDecoder::decode_stream))
+      .def("decode_stream_array", &RansDecoder::decode_stream_array)
       .def("decode_with_indexes",
            py::overload_cast<const std::string &, const std::vector<int32_t> &,
                              const std::vector<std::vector<int32_t>> &,

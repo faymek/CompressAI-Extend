@@ -121,6 +121,12 @@ deephq = [
   # imports it lazily, so likelihood estimation stays available in the base env.
   "torchac==0.9.3",
 ]
+entroformer = [
+  # The integrated model uses native buffered rANS. These packages are only
+  # for a pinned author-source `.bin` diagnostic and never imported at runtime.
+  "ninja>=1.11,<2",
+  "torchac==0.9.3",
+]
 
 # NOTE: Temporarily duplicated from [project.optional-dependencies] until
 # pip supports installing [dependency-groups].
@@ -190,6 +196,12 @@ lic-flic = [
 lic-deephq = [
   # Actual DeepHQ coding is a custom floating-CDF transport, not CompressAI
   # rANS. Keep its JIT-built CPU entropy backend out of the base environment.
+  "torchac==0.9.3",
+]
+lic-entroformer = [
+  # Entroformer's old torchac/JIT `.bin` coder is diagnostic-only. The target
+  # model remains native-rANS and therefore has no third-party coder import.
+  "ninja>=1.11,<2",
   "torchac==0.9.3",
 ]
 lic-qarv = [

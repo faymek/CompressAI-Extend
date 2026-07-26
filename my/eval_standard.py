@@ -55,6 +55,31 @@ def count_payload_bytes(value: Any) -> int:
     return 0
 
 
+def output_estimated_bits(output: Mapping[str, Any]) -> float | None:
+    """Return an optional scalar model-rate estimate from a standard output.
+
+    Most CompressAI models expose continuous likelihoods, which remain the
+    default estimate below. Some research codecs expose an equivalent scalar
+    likelihood estimate for a structured or progressive representation. They
+    may expose ``estimated_bits`` without requiring a model-specific evaluator
+    or payload-accounting branch; the card must document its semantics.
+    """
+
+    if "estimated_bits" not in output:
+        return None
+    value = output["estimated_bits"]
+    if isinstance(value, torch.Tensor):
+        if value.numel() != 1:
+            raise TypeError("estimated_bits must be a scalar.")
+        value = value.item()
+    if not isinstance(value, (float, int)):
+        raise TypeError("estimated_bits must be a scalar number or tensor.")
+    estimated_bits = float(value)
+    if not math.isfinite(estimated_bits) or estimated_bits < 0:
+        raise ValueError("estimated_bits must be finite and non-negative.")
+    return estimated_bits
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -268,10 +293,15 @@ def evaluate_image(
         synchronize(device)
         elapsed = time.perf_counter() - start
         reconstructed = output["x_hat"]
-        payload_bpp = sum(
-            -torch.log2(likelihood).sum().item() / (original_size[0] * original_size[1])
-            for likelihood in output["likelihoods"].values()
-        )
+        estimated_bits = output_estimated_bits(output)
+        if estimated_bits is not None:
+            payload_bpp = estimated_bits / (original_size[0] * original_size[1])
+        else:
+            payload_bpp = sum(
+                -torch.log2(likelihood).sum().item()
+                / (original_size[0] * original_size[1])
+                for likelihood in output["likelihoods"].values()
+            )
         enc_seconds = elapsed
         dec_seconds = 0.0
 

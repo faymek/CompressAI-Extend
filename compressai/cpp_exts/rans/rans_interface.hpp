@@ -31,12 +31,17 @@
 #pragma once
 
 #include <pybind11/pybind11.h>
+#include <pybind11/numpy.h>
 #include <pybind11/stl.h>
-// #include <torch/extension.h>
+
+#include <cstdint>
 
 #include "rans64.h"
 
 namespace py = pybind11;
+
+using RansCdfArray = py::array_t<
+    int32_t, py::array::c_style | py::array::forcecast>;
 
 struct RansSymbol {
   uint16_t start;
@@ -62,15 +67,15 @@ public:
                            const std::vector<int32_t> &cdfs_sizes,
                            const std::vector<int32_t> &offsets);
 
-  /* NOTE: In the case of GMM, the type conversion from Tensor to vector is
-   * better done in C++, or it will occupy ~80% of execution time, which is
-   * why an interface for torch::Tensor cdfs is provided...
-   **/
-  // void encode_with_indexes(const std::vector<int32_t> &symbols,
-  //                          const std::vector<int32_t> &indexes,
-  //                          const torch::Tensor &cdfs,
-  //                          const std::vector<int32_t> &cdfs_sizes,
-  //                          const std::vector<int32_t> &offsets);
+  /* Dynamic entropy models frequently produce one CDF per symbol group.  A
+   * contiguous CPU int32 array avoids materializing a Python list for each
+   * row, while preserving the existing list-based API for callers that use
+   * static entropy-model buffers. */
+  void encode_with_indexes_array(const std::vector<int32_t> &symbols,
+                                 const std::vector<int32_t> &indexes,
+                                 const RansCdfArray &cdfs,
+                                 const std::vector<int32_t> &cdfs_sizes,
+                                 const std::vector<int32_t> &offsets);
 
   py::bytes flush();
 
@@ -131,11 +136,11 @@ public:
                 const std::vector<int32_t> &cdfs_sizes,
                 const std::vector<int32_t> &offsets);
 
-  // std::vector<int32_t>
-  // decode_stream(const std::vector<int32_t> &indexes,
-  //               const torch::Tensor &cdfs,
-  //               const std::vector<int32_t> &cdfs_sizes,
-  //               const std::vector<int32_t> &offsets);
+  std::vector<int32_t>
+  decode_stream_array(const std::vector<int32_t> &indexes,
+                      const RansCdfArray &cdfs,
+                      const std::vector<int32_t> &cdfs_sizes,
+                      const std::vector<int32_t> &offsets);
 
 private:
   Rans64State _rans;

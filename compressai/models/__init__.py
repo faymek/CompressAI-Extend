@@ -30,6 +30,7 @@
 from .base import *
 from .deephq import *
 from .dpict import *
+from .entroformer import *
 from .evc import *
 from .google import *
 from .pointcloud import *
