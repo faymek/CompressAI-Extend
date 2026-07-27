@@ -2642,6 +2642,65 @@ rate point, or LIC card inherits this exception.
 
 Status: **integrated with a user-accepted, documented rate-gap problem**.
 
+## 2026-07-27 — `dcvc-uf-intra/mse-q00-q63` MSE / PSNR curve (integrated)
+
+`conf/plan/dcvc-uf-intra-mse.yaml` establishes one self-contained MSE/PSNR
+card for the official DCVC-UF-Intra image checkpoint.  The card follows the
+author test entrypoint's default four-QP sampling (`q00/q21/q42/q63` from the
+single 64-QP state), rather than mixing it with the three DCVC-UF video
+checkpoints or an MS-SSIM objective.
+
+| Field | Value |
+|---|---|
+| Target model | `compressai.models.dcvc_uf.DCVCUFIntra(qp_num=64)` |
+| Official source | Microsoft/DCVC `54e88645e1b4edac0694228ab2f44ed8818e345b`, MIT |
+| Raw checkpoint | `weights/raw/dcvc-uf/cvpr2026_image.pth.tar`; SHA-256 `b3b900de23f30e4fc437010ddffe6a5413a56d6cfd97fb6235adbcd2b6973302` |
+| Standard checkpoint | `weights/dcvc-uf/dcvc-uf-intra-mse-q00-q63.caext.pth`; SHA-256 `f1cf28b929d2751732dce7655781ecbb9824dba6d3b1dddd7a7684e8dfa64fa2` |
+| Result artifact | ignored `results/dcvc-uf-intra-mse-q00-q63.json`; SHA-256 `4a50c77896ca3cc4f8569cefc16412c65e0fe445eea47c7d77d12f9c835b9b10`, 1,320 CUDA actual/estimate records |
+| Preparation | raw 398-tensor state direct strict-load/no converter; release-compatible finite z/Gaussian CDF regeneration; fresh standard strict-load passed |
+| Padding / metric boundary | generic trailing `replicate` to the source 16-grid; the port also replicate-pads y to its source 4-grid before the hyperprior; original-pixel denominator and RGB 8-bit-rounded quality metrics |
+| Target payload | one native CompressAI buffered-rANS `strings` payload in `z → four checkerboard y` order; `{image,y,z}` is uncharged decoder syntax |
+| Author extension boundary | author CUTLASS/CUDA proxy and MLCodec coder are not target runtime imports; no third-party UV group was added |
+
+The explicit CUDA 64×64 native-rANS round-trip passes. A generic-evaluator
+`kodim01.png` actual+estimate preflight confirms identical reconstruction
+quality for both paths and monotonic four-point behavior:
+
+| Label | Actual bpp | Estimate bpp | Gap | PSNR |
+|---|---:|---:|---:|---:|
+| q00 | 0.035074870 | 0.034819397 | 0.728365% | 22.927479 |
+| q21 | 0.145670573 | 0.145446380 | 0.153904% | 25.995144 |
+| q42 | 0.637207031 | 0.636272907 | 0.146597% | 31.124194 |
+| q63 | 1.580647786 | 1.564326922 | 1.032543% | 37.025645 |
+
+The complete four-label Kodak → CLIC20-pro-val → Tecnick actual+estimate
+batch contains exactly `4 × (24 + 41 + 100) × 2 = 1,320` CUDA records.
+The standard validator accepts artifact identity, full file coverage, finite
+per-image values and macro averages, and every independent rate verdict. Its
+660 matched actual/estimate image pairs have maximum PSNR and MS-SSIM deltas
+of `0.0`; all 12 gaps pass the ordinary 3% gate.
+
+| Label | Dataset | Actual bpp | Estimate bpp | Gap | PSNR | MS-SSIM |
+|---|---|---:|---:|---:|---:|---:|
+| q00 | Kodak | 0.031833225 | 0.031629001 | 0.641543011% | 25.643678 | 0.842535752 |
+| q00 | CLIC20-pro-val | 0.026047270 | 0.025914949 | 0.508002355% | 27.553660 | 0.882887637 |
+| q00 | Tecnick | 0.031956444 | 0.031822826 | 0.418127491% | 27.482539 | 0.898478907 |
+| q21 | Kodak | 0.115129259 | 0.114843482 | 0.248222698% | 29.159757 | 0.928669957 |
+| q21 | CLIC20-pro-val | 0.089659984 | 0.089353303 | 0.342049290% | 31.146660 | 0.946561492 |
+| q21 | Tecnick | 0.096530667 | 0.096218289 | 0.323605072% | 31.307845 | 0.954870828 |
+| q42 | Kodak | 0.376220703 | 0.374995066 | 0.325775972% | 33.559845 | 0.975402576 |
+| q42 | CLIC20-pro-val | 0.275191935 | 0.273850430 | 0.487479989% | 34.997859 | 0.977486952 |
+| q42 | Tecnick | 0.256654000 | 0.255238978 | 0.551334640% | 35.055321 | 0.979053310 |
+| q63 | Kodak | 0.934065077 | 0.921135389 | 1.384238445% | 38.067860 | 0.991039999 |
+| q63 | CLIC20-pro-val | 0.687935570 | 0.677056275 | 1.581440974% | 38.613459 | 0.989760489 |
+| q63 | Tecnick | 0.608889333 | 0.597000866 | 1.952484015% | 38.340750 | 0.989130863 |
+
+The official release does not provide an auditable per-QP Kodak table, so the
+published comparison remains a protocol-level speed/BD-rate reference rather
+than a fabricated pointwise delta. This integration claims the completed
+standard-artifact operational criterion only; it does not claim byte identity
+with the author CUTLASS/MLCodec stream.
+
 ## Entry template
 
 Copy this section for each newly integrated work point; leave a metric as

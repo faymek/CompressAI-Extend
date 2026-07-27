@@ -1,0 +1,94 @@
+# One self-contained RGB MSE/PSNR card for the official DCVC-UF-Intra image
+# checkpoint.  The four labels reproduce the release's default --rate_num 4
+# sampling of its one checkpoint-held 64-QP curve: [0, 21, 42, 63].
+id: dcvc-uf-intra
+run_id: mse-q00-q63
+status: integrated
+
+card:
+  name: "DCVC-UF-Intra: Ultra-Fast Neural Video Compression image codec"
+  family: dcvc-uf
+  aliases: [DCVC-UF, DCVC-UF-Intra, DMCI]
+  release: microsoft-dcvc-uf-cvpr2026
+  variant: dcvc-uf-intra-rgb-64qp
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2606.04410
+  implementation:
+    url: https://github.com/microsoft/DCVC
+    revision: 54e88645e1b4edac0694228ab2f44ed8818e345b
+    license: MIT
+    provenance: official-microsoft-dcvc-source-and-backup-checkpoint
+  runtime:
+    uv_group: none
+    third_party_compute: none-target-runtime
+    native_extension: CompressAI buffered-rANS only
+    actual_coding: "One native buffered-rANS payload: QP-conditioned z, then four DCVC-UF 4x spatial-prior y schedules."
+    device_boundary: "RGB/BT.709 YCbCr transforms, neural analysis, hyperprior, spatial-prior analysis, and reconstruction run on CUDA. Buffered rANS receives only CPU-side integer symbols, CDFs, and indexes. The author CUTLASS/CUDA proxy is not imported by this target runtime."
+  model_profile:
+    parameters: {status: pending, value: null}
+    complexity:
+      status: pending
+      input: [1, 3, 256, 256]
+      macs: null
+      flops: null
+  reproduction:
+    status: integrated
+    reference_type: official-source-default-qp-protocol-plus-published-kodak-summary
+    reference_protocol: "The official test_video.py --force_intra path samples q=[0,21,42,63] for --rate_num 4, converts RGB PNG to BT.709 YCbCr, edge-replicates to the source graph's 16-pixel boundary (and internally edge-replicates y to the hyperprior's 4-grid), calculates original-pixel bpp, and rounds RGB reconstruction to 8-bit before PSNR. The source .bin adds NAL/SPS/QP/parallelism/stream-length syntax. This card retains the same four QP controls, replicate-padding and RGB metric boundary, uses a standard payload-only strings interface, and excludes syntax metadata from research bpp."
+    published_kodak: "Official README reports DCVC-UF-Intra Kodak bitrate reduction versus VTM and speed, but not an auditable per-QP table; target/source diagnostics and the completed three-dataset result will provide numerical reference evidence."
+    source_equivalence: "Diagnostic only. The author actual path requires a separately built CUTLASS/CUDA proxy; standard-artifact round-trip and batch evidence are the integration gate."
+    standard_batch: {status: complete, result: results/dcvc-uf-intra-mse-q00-q63.json, sha256: 4a50c77896ca3cc4f8569cefc16412c65e0fe445eea47c7d77d12f9c835b9b10, records: 1320}
+    integrated_points: [q00, q21, q42, q63]
+    remaining_points: []
+
+model:
+  type: compressai.models.dcvc_uf.DCVCUFIntra
+  qp_num: 64
+
+load:
+  prepare_pretrained: true
+  default: q00
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 16
+  padding: trailing
+  padding_mode: replicate
+  min_input_size: 0
+  metric_round_to_8bit: true
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q00: {run_id: mse-q00-q63, runtime: {q_index: 0}, card: {rate_index: 0, source_default_rate_index: 0}, standard: weights/dcvc-uf/dcvc-uf-intra-mse-q00-q63.caext.pth}
+  q21: {run_id: mse-q00-q63, runtime: {q_index: 21}, card: {rate_index: 21, source_default_rate_index: 1}, standard: weights/dcvc-uf/dcvc-uf-intra-mse-q00-q63.caext.pth}
+  q42: {run_id: mse-q00-q63, runtime: {q_index: 42}, card: {rate_index: 42, source_default_rate_index: 2}, standard: weights/dcvc-uf/dcvc-uf-intra-mse-q00-q63.caext.pth}
+  q63: {run_id: mse-q00-q63, runtime: {q_index: 63}, card: {rate_index: 63, source_default_rate_index: 3}, standard: weights/dcvc-uf/dcvc-uf-intra-mse-q00-q63.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/dcvc-uf/cvpr2026_image.pth.tar
+      canonical_filename: cvpr2026_image.pth.tar
+      url: https://1drv.ms/f/c/2866592d5c55df8c/EozfVVwtWWYggCitBAAAAAABbT4z2Z10fMXISnan72UtSA?e=BID7DA
+      sha256: b3b900de23f30e4fc437010ddffe6a5413a56d6cfd97fb6235adbcd2b6973302
+      state_dict_key: null
+      weights_only: true
+      raw_provenance: "Official DCVC backup folder, copied without transformation from /data/mediacloud/Datasets/编码序列/DCVC_model/DCVC-UF/."
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  q00: {}
+  q21: {}
+  q42: {}
+  q63: {}
