@@ -15,6 +15,16 @@ Hugging Face weights are being prepared for release. See the
 - [Measured parameter counts](docs/model-parameters.md)
 - [Evaluation results and reproduction evidence](docs/reproduction-results.md)
 
+## Model gallery
+
+From a Git checkout, preview method cards and R-D comparisons locally:
+
+```sh
+uv run --no-sync python -m http.server 8765 --bind 127.0.0.1 --directory website
+```
+
+Open <http://127.0.0.1:8765>.
+
 ## Install
 
 Use Python 3.12 and a C++17 compiler. From the source checkout or extracted source

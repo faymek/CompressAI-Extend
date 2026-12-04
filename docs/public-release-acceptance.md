@@ -1,10 +1,14 @@
 # Release status
 
-Updated: 2026-12-03.
+Updated: 2026-12-05.
 
 Hugging Face upload and remote-download acceptance are pending. The reserved
 weight tag is `weights-v0.1.0-rc1`. The compatible source commit is recorded in
 the publication manifest.
+
+The source tree and model gallery share the release branch. The local candidate
+receipt and checkpoint manifest identify the frozen package revision. Gallery
+measurements retain their recorded export and evaluation provenance.
 
 ## Release selection
 
@@ -57,6 +61,8 @@ release-readiness notes and weight-folder audits are marked as historical.
 The source package includes the documents linked by the current user guides.
 Development tests and their existing resources remain in Git and are excluded
 from source archives and wheels.
+The Git checkout also provides 33 method cards and an R-D explorer with all
+38 accepted evaluation configurations, including single-point results.
 
 LALIC and TinyLIC runtime CUDA sources are included in wheels. License files
 retain their source paths under `dist-info/licenses/`, avoiding collisions
