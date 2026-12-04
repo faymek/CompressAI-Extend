@@ -1,213 +1,158 @@
-<!-- ![ID-CompressAI-logo](assets/ID-compressAI-logo-750x140.svg =750x140) -->
-<a href="url"><img src="docs/source/_static/logo.svg" align="center"></a>
+# CompressAI-Extend
 
-[![License](https://img.shields.io/github/license/InterDigitalInc/CompressAI?color=blue)](https://github.com/InterDigitalInc/CompressAI/blob/master/LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/compressai?color=brightgreen)](https://pypi.org/project/compressai/)
-[![Downloads](https://pepy.tech/badge/compressai)](https://pypi.org/project/compressai/#files)
+A research extension of [CompressAI](https://github.com/InterDigitalInc/CompressAI)
+for learned image compression: model-card configurations, checkpoint
+normalization, actual-coding evaluation and explicit reproduction boundaries.
+The Python import remains `compressai`; the distribution metadata also remains
+`compressai` for compatibility. Use a dedicated environment rather than installing
+alongside another CompressAI checkout.
 
-CompressAI (_compress-ay_) is a PyTorch library and evaluation platform for
-end-to-end compression research.
+**Release preparation:** this checkout includes integrations with unresolved or
+restricted third-party terms. It is not yet a cleared public release candidate.
+See [third-party review](docs/third-party-notices.md) before redistributing code
+or weights. The [original upstream introduction](docs/upstream-readme.md) is
+retained as background; its installation and support claims are not Extend's.
 
-CompressAI currently provides:
+## Environment and installation
 
-* custom operations, layers and models for deep learning based data compression
-* a partial port of the official [TensorFlow compression](https://github.com/tensorflow/compression) library
-* pre-trained end-to-end compression models for learned image compression
-* evaluation scripts to compare learned models against classical image/video
-  compression codecs
+Supported project Python: **3.12**. Core dependencies require PyTorch >=2.7,<3.
+A C++17 compiler is required to build the native entropy coders. Some models
+also need a matching CUDA toolkit and optional native extensions.
 
-![PSNR performances plot on Kodak](assets/kodak-psnr.png)
+From the root of your CompressAI-Extend checkout:
 
-
-> **Note**: Multi-GPU support is now experimental.
-
-## Installation
-
-CompressAI supports python 3.8+ and PyTorch 1.7+.
-
-**pip**:
-
-```bash
-pip install compressai
+```sh
+uv sync --locked --no-default-groups --group eval
+uv run --no-sync python -c "import compressai; print(compressai.__version__)"
 ```
 
-> **Note**: wheels are available for Linux and MacOS.
+This uses the repository's locked CUDA 12.8 Torch index. A CUDA-enabled Torch
+wheel does not require a GPU for CPU operations. For a separate CPU environment:
 
-**From source**:
-
-A C++17 compiler, a recent version of pip (19.0+), and common python packages
-are also required (see `setup.py` for the full list).
-
-To get started locally and install the development version of CompressAI, run
-the following commands in a [virtual environment](https://docs.python.org/3.6/library/venv.html):
-
-```bash
-git clone https://github.com/InterDigitalInc/CompressAI compressai
-cd compressai
-pip install -U pip && pip install -e .
+```sh
+uv venv --python 3.12 .venv-cpu
+uv pip install --python .venv-cpu/bin/python torch==2.7.1 torchvision==0.22.1 \
+  --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv-cpu/bin/python -e '.[test]' pyyaml bd-metric
 ```
 
-For a custom installation, you can also run one of the following commands:
-* `pip install -e '.[dev]'`: install the packages required for development (testing, linting, docs)
-* `pip install -e '.[tutorials]'`: install the packages required for the tutorials (notebooks)
+CPU installation does not imply CPU support for every integrated model. The
+[model runtime guide](docs/lic-runtime-environments.md) lists optional groups
+and native boundaries. Do not install all extras to run the core toolkit.
 
-> **Note**: Docker images will be released in the future. Conda environments are not
-officially supported.
+## Model coverage and evidence
 
-## Documentation
+- Browse self-contained model cards in [`conf/plan/`](conf/plan/).
+- Check the objective, quality labels, `card.reproduction`, known issues and
+  `card.runtime` fields before choosing a card.
+- Browse [test coverage by model](docs/model-test-coverage.md) for loading, coding,
+  dataset and source-comparison evidence.
+- Browse [measured parameter counts](docs/model-parameters.md) for all model cards
+  and operating points that use different architectures.
+- Consult [reproduction results](docs/reproduction-results.md) for measured
+  results and their reference/protocol boundaries.
+- Consult the [source/license inventory](docs/third-party-inventory.json) for
+  local declarations; these are not confirmed redistribution permissions.
 
-* [Installation](https://interdigitalinc.github.io/CompressAI/installation.html)
-* [CompressAI API](https://interdigitalinc.github.io/CompressAI/)
-* [Training your own model](https://interdigitalinc.github.io/CompressAI/tutorials/tutorial_train.html)
-* [List of available models (model zoo)](https://interdigitalinc.github.io/CompressAI/zoo.html)
+`integrated` describes an operational integration, not automatic equivalence to
+an author's implementation, paper SOTA, or permission to redistribute assets.
 
-## Usage
+## Load weights from Hugging Face
 
-### Examples
+Once the weight repository is published, load a model directly:
 
-Script and notebook examples can be found in the `examples/` directory.
+```python
+from compressai.hub import from_pretrained
 
-To encode/decode images with the provided pre-trained models, run the
-`codec.py` example:
-
-```bash
-python3 examples/codec.py --help
+model = from_pretrained(
+    "faymek/CompressAI-Extend",
+    "CVPR25-LALIC/mse-l0018.caext.pth",
+    device="cuda",
+    revision="weights-v0.1.0-rc1",
+)
 ```
 
-An examplary training script with a rate-distortion loss is provided in
-`examples/train.py`. You can replace the model used in the training script
-with your own model implemented within CompressAI, and then run the script for a
-simple training pipeline:
+The loader downloads and caches the selected checkpoint and model definition.
+Use `device="cuda"` for GPU execution, `operating_point` for a configured shared-
+weight rate setting, and `revision` to pin a Hub release. No manual YAML parsing
+or local checkpoint-path editing is required.
 
-```bash
-python3 examples/train.py -d /path/to/my/image/dataset/ --epochs 300 -lr 1e-4 --batch-size 16 --cuda --save
+## Evaluate published models
+
+Install the evaluation dependencies and the selected model group:
+
+```sh
+uv sync --locked --no-default-groups --group eval --group lic-lalic
 ```
 
-To run the same training script on 2 GPUs with Distributed Data Parallel, use
-`torchrun`:
+Put Kodak images in `data/Kodak/`, then run:
 
-```bash
-CUDA_VISIBLE_DEVICES=0,1 torchrun --standalone --nproc_per_node=2 examples/train.py -d /path/to/my/image/dataset/ --epochs 300 -lr 1e-4 --batch-size 16 --cuda --save
+```sh
+uv run --no-sync python -m compressai.evaluation.batch \
+  conf/plan/lalic-mse.yaml --labels mse-l0018 --datasets Kodak --mode both \
+  --result results/lalic-kodak.json
 ```
 
-> **Note:** `--batch-size` is per process, so the effective global batch size is
-> `2 x --batch-size` when using 2 GPUs.
+The model card selects the published checkpoint, operating point, padding and
+metric protocol. The evaluator downloads and caches the weights, checks their
+size, loads them strictly, and runs actual coding and likelihood estimation. Batch failures are
+recorded per point and cause a nonzero exit status after the remaining points run.
 
-> **Note:** the training example uses a custom [ImageFolder](https://interdigitalinc.github.io/CompressAI/datasets.html#imagefolder) structure.
+Use `--revision <weights-commit>` to pin an evaluation. A downloaded Hub snapshot
+can be evaluated offline with `--weights /path/to/snapshot`. `--weights local`
+selects the original preparation artifacts for development. The public workflow
+uses the released state dictionaries and does not run checkpoint conversion.
 
-For video training, `examples/train_video.py` can be launched the same way:
+For another model, use its card and dependency group from the
+[runtime guide](docs/lic-runtime-environments.md). `--max-images 1` is a diagnostic
+check. Full-card evaluation runs all selected points and complete datasets.
+See the [loading and evaluation guide](docs/getting-started-extend.md).
 
-```bash
-CUDA_VISIBLE_DEVICES=0,1 torchrun --standalone --nproc_per_node=2 examples/train_video.py -d /path/to/my/video/dataset/ --epochs 300 -lr 1e-4 --batch-size 16 --cuda --save
+## Project structure
+
+- `compressai/checkpoints.py`: strict checkpoint loading and manifest-based loading.
+- `compressai/model_config.py`: model-card parsing and operating-point selection.
+- `compressai/evaluation/`: image evaluation and card batches.
+- `tools/checkpoints/`: preparation, tensor-only export and model converters.
+- `tools/reproduction/`: source comparisons and integration checks.
+- `tools/release/`: release selection, model-card generation and inventory checks.
+
+See the [tool command guide](tools/README.md) for preparation, export and validation.
+
+Published checkpoints contain only the PyTorch state dictionary. Model structure,
+operating points and SHA-256 checksums are stored in the release manifest.
+Original checkpoints and conversion provenance stay in the local preparation
+workflow. See the [weight-release guide](docs/weight-release-layout.md).
+
+## Development checks
+
+```sh
+uv sync --locked --no-default-groups --group eval --group test
+uv run --no-sync pytest -q tests/test_public_evaluation.py tests/test_hub.py \
+  tests/test_private_release_upload.py \
+  tests/test_ops.py tests/test_eval_standard.py \
+  tests/test_eval_v3.py tests/test_model_zoo_multi_run.py tests/test_source_distribution.py
+uv run --no-sync python -m tools.release.inventory --check
 ```
 
-> **Note:** for `examples/train_video.py`, `--batch-size` is also per process, so
-> the effective global batch size is `2 x --batch-size` when using 2 GPUs.
+These are core/contract checks, not a full model-zoo benchmark.
+UV is the supported environment manager; dependencies are declared in
+`pyproject.toml` and locked in `uv.lock`. See the
+[release checklist](docs/release-readiness.md) for remaining acceptance work.
 
-A jupyter notebook illustrating the usage of a pre-trained model for learned image
-compression is also provided in the `examples` directory:
+## Attribution and license boundaries
 
-```bash
-pip install -U ipython jupyter ipywidgets matplotlib
-jupyter notebook examples/
-```
+Upstream CompressAI is developed by InterDigital AI Lab; its copyright and
+BSD-3-Clause-Clear notice are retained in [LICENSE](LICENSE). Third-party
+components retain their own terms, including possible non-commercial limits.
+Cite the original model papers as well as CompressAI when using their methods.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution requirements.
 
-### Evaluation
-
-To evaluate a trained model on your own dataset, CompressAI provides an
-evaluation script:
-
-```bash
-python3 -m compressai.utils.eval_model checkpoint /path/to/images/folder/ -a $ARCH -p $MODEL_CHECKPOINT...
-```
-
-To evaluate provided pre-trained models:
-
-```bash
-python3 -m compressai.utils.eval_model pretrained /path/to/images/folder/ -a $ARCH -q $QUALITY_LEVELS...
-```
-
-To plot results from bench/eval_model simulations (requires matplotlib by default):
-
-```bash
-python3 -m compressai.utils.plot --help
-```
-
-To evaluate traditional codecs:
-
-```bash
-python3 -m compressai.utils.bench --help
-python3 -m compressai.utils.bench bpg --help
-python3 -m compressai.utils.bench vtm --help
-```
-
-For video, similar tests can be run, CompressAI only includes ssf2020 for now:
-
-```bash
-python3 -m compressai.utils.video.eval_model checkpoint /path/to/video/folder/ -a ssf2020 -p $MODEL_CHECKPOINT...
-python3 -m compressai.utils.video.eval_model pretrained /path/to/video/folder/ -a ssf2020 -q $QUALITY_LEVELS...
-python3 -m compressai.utils.video.bench x265 --help
-python3 -m compressai.utils.video.bench VTM --help
-python3 -m compressai.utils.video.plot --help
-```
-
-## Tests
-
-Run tests with `pytest`:
-
-```bash
-pytest -sx --cov=compressai --cov-append --cov-report term-missing tests
-```
-
-Slow tests can be skipped with the `-m "not slow"` option.
-
-
-## License
-
-CompressAI is licensed under the BSD 3-Clause Clear License
-
-## Contributing
-
-We welcome feedback and contributions. Please open a GitHub issue to report
-bugs, request enhancements or if you have any questions.
-
-Before contributing, please read the CONTRIBUTING.md file.
-
-## Authors
-
-* Jean Bégaint, Fabien Racapé, Simon Feltman and Hyomin Choi, InterDigital AI Lab.
-
-## Citation
-
-If you use this project, please cite the relevant original publications for the
-models and datasets, and cite this project as:
-
-```
+```bibtex
 @article{begaint2020compressai,
-	title={CompressAI: a PyTorch library and evaluation platform for end-to-end compression research},
-	author={B{\'e}gaint, Jean and Racap{\'e}, Fabien and Feltman, Simon and Pushparaja, Akshay},
-	year={2020},
-	journal={arXiv preprint arXiv:2011.03029},
+  title={CompressAI: a PyTorch library and evaluation platform for end-to-end compression research},
+  author={Bégaint, Jean and Racapé, Fabien and Feltman, Simon and Pushparaja, Akshay},
+  year={2020},
+  journal={arXiv preprint arXiv:2011.03029}
 }
 ```
-
-For any work related to the variable bitrate models, please cite
-```
-@article{kamisli2024dcc_vbrlic,
-	title={Variable-Rate Learned Image Compression with Multi-Objective Optimization and Quantization-Reconstruction Offsets},
-	author={Kamisli, Fatih and Racap{\'e}, Fabien and Choi, Hyomin},
-	year={2024},
-	booktitle={2024 Data Compression Conference (DCC)},
-	eprint={2402.18930},
-}
-```
-
-## Related links
- * Tensorflow compression library by _Ballé et al._: https://github.com/tensorflow/compression
- * Range Asymmetric Numeral System code from _Fabian 'ryg' Giesen_: https://github.com/rygorous/ryg_rans
- * BPG image format by _Fabrice Bellard_: https://bellard.org/bpg
- * HEVC HM reference software: https://hevc.hhi.fraunhofer.de
- * VVC VTM reference software: https://vcgit.hhi.fraunhofer.de/jvet/VVCSoftware_VTM
- * AOM AV1 reference software: https://aomedia.googlesource.com/aom
- * Z. Cheng et al. 2020: https://github.com/ZhengxueCheng/Learned-Image-Compression-with-GMM-and-Attention
- * Kodak image dataset: http://r0k.us/graphics/kodak/

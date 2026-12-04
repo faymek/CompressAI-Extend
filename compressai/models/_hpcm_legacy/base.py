@@ -1,9 +1,9 @@
 import math
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import numpy as np
 
 from .entropy_models.entropy_models import GGM
 from .utils.utils import _update_registered_buffer

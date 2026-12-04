@@ -100,7 +100,7 @@ class DictionaryMeanScaleContextHead(nn.Module):
     ``cross_attention`` / ``lrp_transform`` first-conv weights from upstream
     DCAE / SAAF checkpoints therefore need their leading 2M input channels
     swapped (channels ``[0:M]`` ↔ ``[M:2M]``) at conversion time —
-    ``examples/convert_{dcae,saaf}_checkpoint.py`` handles this rename.
+    ``tools/checkpoints/converters/{dcae,saaf}.py`` handles this rename.
     """
 
     cross_attention: MultiScaleDictionaryCrossAttentionGLU

@@ -18,18 +18,14 @@ card:
     provenance: author-code-and-author-released-checkpoints
   runtime:
     uv_group: lic-tinylic
-    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --group eval --group lic-tinylic"
+    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --no-sync"
     third_party_compute: "ninja>=1.11,<2 compiles the packaged author-compatible NATTEN QK/RPB and AV CUDA extensions lazily; no third-party Python attention package is imported."
     native_extension: caext_tinylic_nattenav_cuda + caext_tinylic_nattenqkrpb_cuda
     actual_coding: "One buffered CompressAI rANS y stream plus one entropy-bottleneck z stream per image, following the author four-stage multiscale context schedule."
     device_boundary: "Network transforms, NATTEN attention, CDF/index analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 28338211
+
   reproduction:
     status: integrated
     reference_type: author-repository-mse-json-inference-ans
@@ -49,6 +45,9 @@ model:
   M: 320
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-q4
   state_dict_key: state_dict
@@ -70,14 +69,14 @@ eval:
     Tecnick: data/Tecnick
 
 multi_run:
-  mse-q1: {run_id: mse-q1, standard: weights/tinylic/mse-q1.caext.pth}
-  mse-q2: {run_id: mse-q2, standard: weights/tinylic/mse-q2.caext.pth}
-  mse-q3: {run_id: mse-q3, standard: weights/tinylic/mse-q3.caext.pth}
-  mse-q4: {run_id: mse-q4, standard: weights/tinylic/mse-q4.caext.pth}
-  mse-q5: {run_id: mse-q5, standard: weights/tinylic/mse-q5.caext.pth}
-  mse-q6: {run_id: mse-q6, standard: weights/tinylic/mse-q6.caext.pth}
-  mse-q7: {run_id: mse-q7, standard: weights/tinylic/mse-q7.caext.pth}
-  mse-q8: {run_id: mse-q8, standard: weights/tinylic/mse-q8.caext.pth}
+  mse-q1: {hub: arXiv22-TinyLIC/mse-q1.caext.pth, run_id: mse-q1, standard: weights/tinylic/mse-q1.caext.pth}
+  mse-q2: {hub: arXiv22-TinyLIC/mse-q2.caext.pth, run_id: mse-q2, standard: weights/tinylic/mse-q2.caext.pth}
+  mse-q3: {hub: arXiv22-TinyLIC/mse-q3.caext.pth, run_id: mse-q3, standard: weights/tinylic/mse-q3.caext.pth}
+  mse-q4: {hub: arXiv22-TinyLIC/mse-q4.caext.pth, run_id: mse-q4, standard: weights/tinylic/mse-q4.caext.pth}
+  mse-q5: {hub: arXiv22-TinyLIC/mse-q5.caext.pth, run_id: mse-q5, standard: weights/tinylic/mse-q5.caext.pth}
+  mse-q6: {hub: arXiv22-TinyLIC/mse-q6.caext.pth, run_id: mse-q6, standard: weights/tinylic/mse-q6.caext.pth}
+  mse-q7: {hub: arXiv22-TinyLIC/mse-q7.caext.pth, run_id: mse-q7, standard: weights/tinylic/mse-q7.caext.pth}
+  mse-q8: {hub: arXiv22-TinyLIC/mse-q8.caext.pth, run_id: mse-q8, standard: weights/tinylic/mse-q8.caext.pth}
 
 prepare:
   _defaults:

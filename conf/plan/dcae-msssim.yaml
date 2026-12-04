@@ -13,6 +13,9 @@ card:
     revision: e2525a00467cbc326045674c7e5e0f1d9964604b
     license: MIT
     provenance: author-release
+  model_profile:
+    parameters: 119400351
+
   reproduction:
     status: fully-integrated
     validated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
@@ -45,21 +48,24 @@ model:
   hyper_head_dim: 32
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: msssim-l24
 
 multi_run:
-  msssim-l24: {lambda: 2.4, standard: weights/dcae/msssim-l24.caext.pth}
-  msssim-l458: {lambda: 4.58, standard: weights/dcae/msssim-l458.caext.pth}
-  msssim-l873: {lambda: 8.73, standard: weights/dcae/msssim-l873.caext.pth}
-  msssim-l1664: {lambda: 16.64, standard: weights/dcae/msssim-l1664.caext.pth}
-  msssim-l3173: {lambda: 31.73, standard: weights/dcae/msssim-l3173.caext.pth}
-  msssim-l605: {lambda: 60.5, standard: weights/dcae/msssim-l605.caext.pth}
+  msssim-l24: {hub: CVPR25-DCAE/msssim-l24.caext.pth, lambda: 2.4, standard: weights/dcae/msssim-l24.caext.pth}
+  msssim-l458: {hub: CVPR25-DCAE/msssim-l458.caext.pth, lambda: 4.58, standard: weights/dcae/msssim-l458.caext.pth}
+  msssim-l873: {hub: CVPR25-DCAE/msssim-l873.caext.pth, lambda: 8.73, standard: weights/dcae/msssim-l873.caext.pth}
+  msssim-l1664: {hub: CVPR25-DCAE/msssim-l1664.caext.pth, lambda: 16.64, standard: weights/dcae/msssim-l1664.caext.pth}
+  msssim-l3173: {hub: CVPR25-DCAE/msssim-l3173.caext.pth, lambda: 31.73, standard: weights/dcae/msssim-l3173.caext.pth}
+  msssim-l605: {hub: CVPR25-DCAE/msssim-l605.caext.pth, lambda: 60.5, standard: weights/dcae/msssim-l605.caext.pth}
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_dcae_checkpoint.py
+      file: tools/checkpoints/converters/dcae.py
       function: convert_upstream_dcae_legacy_state_dict
   msssim-l24:
     source:

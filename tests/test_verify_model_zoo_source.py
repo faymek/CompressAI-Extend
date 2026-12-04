@@ -1,6 +1,6 @@
 import torch
 
-from my.verify_model_zoo_source import (
+from tools.reproduction.verify_model_zoo_source import (
     compare_state_dicts,
     load_raw_model,
     source_gate_passed,
@@ -73,7 +73,7 @@ def test_load_raw_model_reuses_state_without_converter(monkeypatch, tmp_path):
     source_model = UpdateableLinear(2, 3)
     torch.save({"state_dict": source_model.state_dict()}, raw_path)
     monkeypatch.setattr(
-        "my.verify_model_zoo_source.instantiate_model",
+        "tools.reproduction.verify_model_zoo_source.instantiate_model",
         lambda config: UpdateableLinear(2, 3),
     )
 
@@ -109,7 +109,9 @@ def test_reference_code_identity_uses_locked_revision(monkeypatch):
         calls.append((command, cwd, check))
         return Result()
 
-    monkeypatch.setattr("my.verify_model_zoo_source.subprocess.run", fake_run)
+    monkeypatch.setattr(
+        "tools.reproduction.verify_model_zoo_source.subprocess.run", fake_run
+    )
     result = verify_reference_code_identity(
         {
             "card": {"implementation": {"revision": "abc123"}},

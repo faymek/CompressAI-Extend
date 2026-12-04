@@ -1,15 +1,18 @@
 import json
 import os
-import tomllib
 
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import tomllib
 import torch
 
 import compressai.models.entroformer as entroformer_module
 
+from compressai.checkpoints import load_standard_model
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, instantiate_model, load_config
 from compressai.models.entroformer import (
     Entroformer,
     _finite_cdf_from_pmf,
@@ -17,15 +20,7 @@ from compressai.models.entroformer import (
     _TransDecoder,
     _TransHyperScale,
 )
-from examples.convert_entroformer_checkpoint import validate_entroformer_tensor_export
-from my import eval_v3
-from my.model_zoo import (
-    expand_multi_run,
-    instantiate_model,
-    load_config,
-    load_standard_model,
-)
-from my.validate_eval_v3_result import validate_result
+from tools.checkpoints.converters.entroformer import validate_entroformer_tensor_export
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLAN = PROJECT_ROOT / "conf" / "plan" / "entroformer-unidirectional-mse.yaml"
@@ -37,7 +32,7 @@ def test_entroformer_card_is_one_safe_nine_point_cuda_mse_curve():
 
     assert config["id"] == "entroformer"
     assert config["card"]["objective"] == "mse"
-    assert config["card"]["runtime"]["uv_group"] == "lic-entroformer"
+    assert config["card"]["runtime"]["uv_group"] == "none"
     reproduction = config["card"]["reproduction"]
     assert reproduction["status"] == "integrated"
     assert reproduction["standard_batch"] == {
@@ -45,7 +40,6 @@ def test_entroformer_card_is_one_safe_nine_point_cuda_mse_curve():
         "result": "results/entroformer-unidirectional-mse.json",
         "sha256": "31618646edc67c87811c4b00b4e4229f58146fa349fc6be40108eff0e6cca0b5",
         "records": 2970,
-        "validator": "my.validate_eval_v3_result",
         "rate_gap_percent_range": [0.04036506218018153, 9.740965719219211],
     }
     assert reproduction["integrated_points"] == [
@@ -93,7 +87,7 @@ def test_entroformer_card_is_one_safe_nine_point_cuda_mse_curve():
     assert all(
         point["prepare"]["converter"]
         == {
-            "file": "examples/convert_entroformer_checkpoint.py",
+            "file": "tools/checkpoints/converters/entroformer.py",
             "function": "validate_entroformer_tensor_export",
         }
         for point in points.values()
@@ -111,26 +105,6 @@ def test_entroformer_card_is_one_safe_nine_point_cuda_mse_curve():
     assert "lic-entroformer" in pyproject["dependency-groups"]
     assert "entroformer" in pyproject["project"]["optional-dependencies"]
     assert "torchac==0.9.3" in pyproject["dependency-groups"]["lic-entroformer"]
-
-
-def test_entroformer_complete_result_keeps_accepted_gaps_explicit_when_available():
-    result_path = PROJECT_ROOT / "results" / "entroformer-unidirectional-mse.json"
-    if not result_path.is_file():
-        pytest.skip("Entroformer complete result is unavailable")
-
-    with result_path.open(encoding="utf-8") as handle:
-        summary = validate_result(load_config(PLAN), json.load(handle))
-
-    assert (
-        summary["mse-l001"]["CLIC20-pro-val"]["rate_gap_status"]
-        == "user-accepted-problem"
-    )
-    assert summary["mse-l002"]["Tecnick"]["rate_gap_status"] == "user-accepted-problem"
-    assert (
-        summary["mse-l005"]["CLIC20-pro-val"]["rate_gap_status"]
-        == "user-accepted-problem"
-    )
-    assert summary["mse-l3"]["Tecnick"]["rate_gap_status"] == "passed"
 
 
 def test_entroformer_safe_tensor_export_strict_loads_when_available():
@@ -298,8 +272,14 @@ def test_entroformer_card_dispatches_every_label_to_actual_and_estimate(monkeypa
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

@@ -29,7 +29,6 @@ from compressai.models.utils import update_registered_buffers
 from compressai.ops import LowerBound
 from compressai.registry import register_model
 
-
 __all__ = ["MSINN"]
 
 

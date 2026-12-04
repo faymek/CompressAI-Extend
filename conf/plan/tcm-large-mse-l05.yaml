@@ -11,6 +11,9 @@ card:
   metric: mse
   lambda: 0.05
   implementation: https://github.com/jmliu206/LIC_TCM
+  model_profile:
+    parameters: 77195604
+
   reproduction:
     status: integrated
     validated_points: [mse-l05]
@@ -30,6 +33,10 @@ model:
   max_support_slices: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: CVPR23-TCM/large-mse-l05.caext.pth
   prepare_pretrained: true
   path: weights/tcm/large-mse-l05.caext.pth
   state_dict_key: state_dict
@@ -44,7 +51,7 @@ prepare:
     state_dict_key: state_dict
     weights_only: true
   converter:
-    file: examples/convert_tcm_checkpoint.py
+    file: tools/checkpoints/converters/tcm.py
     function: convert_upstream_tcm_state_dict
   load:
     strict: true

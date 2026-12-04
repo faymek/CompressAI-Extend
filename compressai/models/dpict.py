@@ -35,6 +35,7 @@ _TRIT_RADIX = 3
 _TRIT_MAX_LEVELS = 20
 _TRIT_PARTIAL_LEVELS = 6
 _TRIT_PARTS_PER_LEVEL = 48
+_DPICT_COMMON_PREFIX_COUNT = 163
 # -scipy.stats.norm.ppf(1e-9 / 2), frozen so the runtime has no SciPy
 # dependency.  The source code uses this only to truncate the Gaussian tail.
 _TRIT_GAUSSIAN_MULTIPLIER = 6.1094102048693975
@@ -324,7 +325,7 @@ class _DPICTMain(JointAutoregressiveHierarchicalPriors):
 
     def progressive_parameters(
         self, x: Tensor
-    ) -> tuple[list[bytes], tuple[int, int], Tensor, Tensor, Tensor, float]:
+    ) -> tuple[list[bytes], tuple[int, int], Tensor, Tensor, Tensor, float, int]:
         if x.size(0) != 1:
             raise ValueError(
                 "DPICT progressive coding currently supports batch size 1."
@@ -332,12 +333,29 @@ class _DPICTMain(JointAutoregressiveHierarchicalPriors):
         y = self.g_a(x)
         z = self.h_a(y)
         _, z_likelihoods = self.entropy_bottleneck[0](z)
+        z_likelihood_bits = float((-torch.log2(z_likelihoods)).sum().item())
+        z_rans_estimated_bytes = _entropy_bottleneck_rans_bytes(
+            self.entropy_bottleneck[0], z
+        )
         z_strings = self.entropy_bottleneck[0].compress(z)
+        z_actual_bytes = sum(len(stream) for stream in z_strings)
+        if z_actual_bytes != z_rans_estimated_bytes:
+            raise RuntimeError(
+                "DPICT z rANS length estimator diverged from EntropyBottleneck: "
+                f"estimated={z_rans_estimated_bytes}, actual={z_actual_bytes}."
+            )
         z_shape = tuple(int(value) for value in z.shape[-2:])
         z_hat = self.entropy_bottleneck[0].decompress(z_strings, z_shape)
         scales_hat, means_hat = self.entropy_parameters(self.h_s(z_hat)).chunk(2, 1)
-        z_estimated_bits = float((-torch.log2(z_likelihoods)).sum().item())
-        return z_strings, z_shape, y, means_hat, scales_hat, z_estimated_bits
+        return (
+            z_strings,
+            z_shape,
+            y,
+            means_hat,
+            scales_hat,
+            z_likelihood_bits,
+            z_rans_estimated_bytes,
+        )
 
     def progressive_parameters_from_z(
         self, z_strings: list[bytes], z_shape: tuple[int, int]
@@ -359,7 +377,15 @@ class _DPICTPost(Cheng2020Anchor):
 
 @register_model("dpict-mse-progressive")
 class DPICT(CompressionModel):
-    """DPICT's 164-prefix MSE curve with its fixed post-network schedule."""
+    """DPICT's common 163-prefix MSE curve with standard codec interfaces.
+
+    The author code first emits z and all progressive trit-plane fragments,
+    then selects a reconstruction from that sequence.  A materialized card
+    point represents one such reconstruction.  Its normal ``compress`` method
+    therefore returns only the selected cumulative prefix as ``strings`` and
+    its normal ``decompress`` consumes exactly that prefix, like other
+    CompressAI models.
+    """
 
     def __init__(self, N: int = 192):
         super().__init__()
@@ -368,16 +394,23 @@ class DPICT(CompressionModel):
         self.main = _DPICTMain(N)
         self.post2 = _DPICTPost(N)
         self.post3 = _DPICTPost(N)
-        self._runtime: dict[str, Any] = {}
+        self._runtime: dict[str, Any] = {
+            "prefix_index": _DPICT_COMMON_PREFIX_COUNT - 1,
+            "postprocess": "main",
+        }
 
     def configure_runtime(self, runtime: Mapping[str, Any]) -> None:
         """Validate the card-local prefix metadata without changing weights."""
 
         prefix_index = runtime.get("prefix_index")
         postprocess = runtime.get("postprocess", "main")
-        if not isinstance(prefix_index, int) or prefix_index < 0:
+        if (
+            not isinstance(prefix_index, int)
+            or not 0 <= prefix_index < _DPICT_COMMON_PREFIX_COUNT
+        ):
             raise ValueError(
-                "DPICT runtime.prefix_index must be a non-negative integer."
+                "DPICT runtime.prefix_index must select one common trit-plane "
+                f"prefix in [0, {_DPICT_COMMON_PREFIX_COUNT})."
             )
         if postprocess not in {"main", "post2", "post3"}:
             raise ValueError(f"Unknown DPICT postprocess branch: {postprocess!r}")
@@ -386,11 +419,28 @@ class DPICT(CompressionModel):
             "postprocess": str(postprocess),
         }
 
-    def forward(self, x: Tensor) -> dict[str, Tensor | dict[str, Tensor]]:
-        return self.main(x)
+    def _selected_source_prefix_index(self, source_prefix_count: int) -> int:
+        """Map the card's common prefix index to this image's source sequence."""
 
-    def encode_progressive(self, x: Tensor) -> dict[str, Any]:
-        """Encode every trit-plane prefix once and retain decoder parameters."""
+        source_offset = source_prefix_count - _DPICT_COMMON_PREFIX_COUNT
+        if source_offset not in {0, 1}:
+            raise RuntimeError(
+                "DPICT emitted an unsupported source prefix count: "
+                f"encoded={source_prefix_count}, expected one of "
+                f"{_DPICT_COMMON_PREFIX_COUNT} or "
+                f"{_DPICT_COMMON_PREFIX_COUNT + 1}."
+            )
+        source_prefix_index = int(self._runtime["prefix_index"]) + source_offset
+        if source_prefix_index >= source_prefix_count:
+            raise RuntimeError(
+                "DPICT runtime prefix is unavailable for this source sequence: "
+                f"runtime={self._runtime['prefix_index']}, "
+                f"source={source_prefix_count}."
+            )
+        return source_prefix_index
+
+    def _encode_selected_prefix(self, x: Tensor) -> dict[str, Any]:
+        """Follow the author's representation/bitstream split for one point."""
 
         (
             z_strings,
@@ -398,118 +448,52 @@ class DPICT(CompressionModel):
             y,
             means_hat,
             scales_hat,
-            z_estimated_bits,
+            z_likelihood_bits,
+            z_rans_estimated_bytes,
         ) = self.main.progressive_parameters(x)
-        y_strings, y_ideal_estimated_bits, y_rans_estimated_bytes = (
-            _compress_tritplanes(y, means_hat, scales_hat)
+        (
+            y_strings,
+            y_likelihood_bits,
+            y_rans_estimated_bytes,
+        ) = _compress_tritplanes(y, means_hat, scales_hat)
+        flat_y_strings = [stream for group in y_strings for stream in group]
+        source_prefix_index = self._selected_source_prefix_index(len(flat_y_strings))
+        selected_y_strings = flat_y_strings[: source_prefix_index + 1]
+        continuous_likelihood_bits = z_likelihood_bits + sum(
+            y_likelihood_bits[: source_prefix_index + 1]
+        )
+        coder_exact_bits = 8.0 * (
+            z_rans_estimated_bytes
+            + sum(y_rans_estimated_bytes[: source_prefix_index + 1])
         )
         return {
-            "z_strings": z_strings,
-            "z_shape": z_shape,
-            "y_strings": y_strings,
-            "y_estimated_bits": y_ideal_estimated_bits,
-            "y_rans_estimated_bytes": y_rans_estimated_bytes,
-            "z_estimated_bits": z_estimated_bits,
-            "means_hat": means_hat,
-            "scales_hat": scales_hat,
+            # Match the ordinary CompressAI ``[y_strings, z_strings]`` layout.
+            # The selected list contains real rANS payloads only; its grouping
+            # and the z shape are out-of-band codec syntax.
+            "strings": [selected_y_strings, z_strings],
+            "shape": z_shape,
+            # This is the independent, author-style continuous PMF estimate.
+            # The finite-CDF/rANS simulation below is retained only to assert
+            # coder accounting against the emitted payload, not as the rate
+            # estimate used for actual-versus-estimated validation.
+            "estimated_bits": continuous_likelihood_bits,
+            "coder_exact_bits": coder_exact_bits,
         }
 
-    def decode_progressive(self, encoded: Mapping[str, Any]) -> Iterator[Tensor]:
-        """Yield base reconstructions from low to high cumulative prefixes."""
+    def forward(self, x: Tensor) -> dict[str, Tensor | float]:
+        encoded = self._encode_selected_prefix(x)
+        return {
+            "x_hat": self.decompress(encoded["strings"], encoded["shape"])["x_hat"],
+            "estimated_bits": float(encoded["estimated_bits"]),
+        }
 
-        y_strings = encoded["y_strings"]
-        means_hat = encoded.get("means_hat")
-        scales_hat = encoded.get("scales_hat")
-        if not isinstance(y_strings, list):
-            raise TypeError("DPICT encoded y_strings must be a nested list.")
-        if not isinstance(means_hat, Tensor) or not isinstance(scales_hat, Tensor):
-            z_strings = encoded["z_strings"]
-            z_shape = tuple(int(value) for value in encoded["z_shape"])
-            if not isinstance(z_strings, list):
-                raise TypeError("DPICT encoded z_strings must be a list.")
-            scales_hat, means_hat = self.main.progressive_parameters_from_z(
-                z_strings, z_shape
-            )
-        yield from _decompress_tritplanes(y_strings, means_hat, scales_hat)
-
-    @staticmethod
-    def progressive_prefix_count(encoded: Mapping[str, Any]) -> int:
-        y_strings = encoded["y_strings"]
-        if not isinstance(y_strings, list):
-            raise TypeError("DPICT encoded y_strings must be a nested list.")
-        return sum(len(streams) for streams in y_strings)
-
-    @staticmethod
-    def progressive_payload_bytes(encoded: Mapping[str, Any], prefix_index: int) -> int:
-        z_strings = encoded["z_strings"]
-        y_strings = encoded["y_strings"]
-        if not isinstance(z_strings, list) or not isinstance(y_strings, list):
-            raise TypeError("DPICT encoded streams must be lists.")
-        flat_streams = [stream for group in y_strings for stream in group]
-        if not 0 <= prefix_index < len(flat_streams):
-            raise IndexError(f"Invalid DPICT prefix index: {prefix_index}")
-        # The author evaluator stores two unsigned 32-bit z-shape values before
-        # the z ANS payload and then accumulates each y stream byte-for-byte.
-        return (
-            8
-            + sum(len(stream) for stream in z_strings)
-            + sum(len(stream) for stream in flat_streams[: prefix_index + 1])
-        )
-
-    @staticmethod
-    def progressive_estimated_bits(
-        encoded: Mapping[str, Any], prefix_index: int
-    ) -> float:
-        """Return the pre-flush coder-exact payload rate for one prefix.
-
-        DPICT's published float likelihood remains available through
-        :meth:`progressive_ideal_estimated_bits`. The operational estimate used
-        by the card instead includes the 8-byte z-shape header, the generated
-        z ANS segment, and a pure-Python simulation of every y rANS state
-        transition. It therefore predicts the authored fragmented payload
-        before ``BufferedRansEncoder.flush()`` materializes its bytes.
-        """
-
-        z_strings = encoded["z_strings"]
-        y_bytes = encoded["y_rans_estimated_bytes"]
-        if not isinstance(z_strings, list) or not isinstance(y_bytes, list):
-            raise TypeError("DPICT coder estimate requires stream lists.")
-        if not 0 <= prefix_index < len(y_bytes):
-            raise IndexError(f"Invalid DPICT estimated prefix index: {prefix_index}")
-        return float(
-            8
-            * (
-                8
-                + sum(len(stream) for stream in z_strings)
-                + sum(int(value) for value in y_bytes[: prefix_index + 1])
-            )
-        )
-
-    @staticmethod
-    def progressive_ideal_estimated_bits(
-        encoded: Mapping[str, Any], prefix_index: int
-    ) -> float:
-        """Return the author-style float-PMF likelihood for diagnostics."""
-
-        y_bits = encoded["y_estimated_bits"]
-        if not isinstance(y_bits, list) or not 0 <= prefix_index < len(y_bits):
-            raise IndexError(
-                f"Invalid DPICT ideal estimated prefix index: {prefix_index}"
-            )
-        return float(encoded["z_estimated_bits"]) + sum(
-            float(value) for value in y_bits[: prefix_index + 1]
-        )
-
-    def reconstruct_progressive(
-        self, y_hat: Tensor, postprocess: str = "main"
-    ) -> Tensor:
-        """Apply the card-selected reconstruction network to a decoded prefix."""
+    def _reconstruct_selected_prefix(self, y_hat: Tensor) -> Tensor:
+        """Apply the fixed card-selected reconstruction branch."""
 
         x_hat = self.main.g_s(y_hat).clamp(0, 1)
+        postprocess = str(self._runtime["postprocess"])
         if postprocess == "main":
             return x_hat
-        if postprocess not in {"post2", "post3"}:
-            raise ValueError(f"Unknown DPICT postprocess branch: {postprocess!r}")
         post = getattr(self, postprocess)
         # The author evaluator converted these two networks to fp16 before
         # loading/evaluating them.  Keeping that boundary reproduces the public
@@ -518,28 +502,40 @@ class DPICT(CompressionModel):
         return post(x_hat.half())["x_hat"].float()
 
     def compress(self, x: Tensor) -> dict[str, Any]:
-        encoded = self.encode_progressive(x)
+        encoded = self._encode_selected_prefix(x)
         return {
-            "strings": {"z": encoded["z_strings"], "y": encoded["y_strings"]},
-            "shape": list(encoded["z_shape"]),
+            "strings": encoded["strings"],
+            "shape": encoded["shape"],
         }
 
     def decompress(
-        self, strings: Mapping[str, Any], shape: list[int] | tuple[int, int]
+        self, strings: list[Any] | tuple[Any, ...], shape: list[int] | tuple[int, int]
     ) -> dict[str, Tensor]:
-        if not isinstance(strings, Mapping):
-            raise TypeError("DPICT decompress expects a mapping of z and y streams.")
-        encoded: dict[str, Any] = {
-            "z_strings": strings["z"],
-            "z_shape": tuple(int(value) for value in shape),
-            "y_strings": strings["y"],
-        }
+        if not isinstance(strings, (list, tuple)) or len(strings) != 2:
+            raise TypeError("DPICT strings must be [y_prefix_strings, z_strings].")
+        y_prefix_strings, z_strings = strings
+        if not isinstance(y_prefix_strings, list) or not isinstance(z_strings, list):
+            raise TypeError("DPICT y and z strings must both be lists.")
+        z_shape = tuple(int(value) for value in shape)
+        scales_hat, means_hat = self.main.progressive_parameters_from_z(
+            z_strings, z_shape
+        )
+        _, _, max_l = _progressive_levels(scales_hat)
+        source_prefix_count = _tritplane_prefix_count(max_l)
+        source_prefix_index = self._selected_source_prefix_index(source_prefix_count)
+        if len(y_prefix_strings) != source_prefix_index + 1:
+            raise RuntimeError(
+                "DPICT payload contains the wrong number of cumulative y streams: "
+                f"received={len(y_prefix_strings)}, "
+                f"expected={source_prefix_index + 1}."
+            )
+        grouped_prefix = _group_tritplane_prefix(y_prefix_strings, max_l)
         last_y_hat: Tensor | None = None
-        for last_y_hat in self.decode_progressive(encoded):
+        for last_y_hat in _decompress_tritplanes(grouped_prefix, means_hat, scales_hat):
             pass
         if last_y_hat is None:
             raise RuntimeError("DPICT bitstream did not contain a progressive prefix.")
-        return {"x_hat": self.reconstruct_progressive(last_y_hat)}
+        return {"x_hat": self._reconstruct_selected_prefix(last_y_hat)}
 
 
 def _pmf_to_cdf_tensor(pmf: Tensor, tail_mass: Tensor) -> Tensor:
@@ -667,6 +663,42 @@ def _partial_points(plane: int, max_l: int) -> int:
     return math.ceil(_TRIT_PARTS_PER_LEVEL * fraction)
 
 
+def _tritplane_stream_counts(max_l: int) -> list[int]:
+    """Return the authored number of independently flushed streams per plane."""
+
+    return [
+        1 if plane < max_l - _TRIT_PARTIAL_LEVELS else _partial_points(plane, max_l)
+        for plane in range(max_l)
+    ]
+
+
+def _tritplane_prefix_count(max_l: int) -> int:
+    return sum(_tritplane_stream_counts(max_l))
+
+
+def _group_tritplane_prefix(
+    y_prefix_strings: list[bytes], max_l: int
+) -> list[list[bytes]]:
+    """Recover author plane groups from one cumulative flat string prefix."""
+
+    if not y_prefix_strings:
+        raise ValueError("DPICT requires at least one y entropy string.")
+    groups: list[list[bytes]] = []
+    cursor = 0
+    for expected_count in _tritplane_stream_counts(max_l):
+        remaining = len(y_prefix_strings) - cursor
+        if remaining <= 0:
+            break
+        count = min(expected_count, remaining)
+        groups.append(y_prefix_strings[cursor : cursor + count])
+        cursor += count
+        if count < expected_count:
+            break
+    if cursor != len(y_prefix_strings):
+        raise RuntimeError("DPICT could not group the selected y string prefix.")
+    return groups
+
+
 def _distortion_rate_priority(
     pmfs_list: list[Tensor],
     xpmfs_list: list[Tensor],
@@ -725,45 +757,116 @@ def _reconstruct_trit_prefix(
     return y_hat.view_as(means_hat)
 
 
-def _rans64_stream_bytes(cdfs: list[list[int]], symbols: list[int]) -> int:
-    """Predict a trit rANS flush length without materializing its payload.
+def _rans64_stream_bytes(
+    cdfs: list[list[int]],
+    symbols: list[int],
+    *,
+    offsets: list[int] | None = None,
+    cdf_lengths: list[int] | None = None,
+) -> int:
+    """Predict a local rANS stream length without materializing its payload.
 
-    This mirrors the local ``BufferedRansEncoder`` / ``rans64.h`` path: its
-    64-bit terminal state costs two words and each renormalization writes one
-    32-bit word. DPICT's ternary symbols never use the encoder's bypass branch.
+    This mirrors ``BufferedRansEncoder`` / ``rans64.h``: a 64-bit terminal
+    state costs two words and each renormalization writes one 32-bit word. It
+    also mirrors the standard encoder's 4-bit bypass syntax for an entropy
+    bottleneck tail symbol. DPICT trit planes use the default offset and never
+    enter that branch.
     """
 
     if len(cdfs) != len(symbols):
         raise ValueError("DPICT rANS CDF and symbol counts must agree.")
-    state = 1 << 31  # RANS64_L
-    words = 2  # Rans64EncFlush writes the terminal 64-bit state.
-    for cdf, symbol in zip(reversed(cdfs), reversed(symbols)):
-        value = int(symbol) + 1  # The encoder's declared offset is -1.
-        if not 0 <= value < len(cdf) - 2:
-            raise ValueError(f"DPICT trit symbol is outside the CDF: {symbol}")
+    if offsets is None:
+        offsets = [-1] * len(symbols)
+    if cdf_lengths is None:
+        cdf_lengths = [len(cdf) for cdf in cdfs]
+    if len(offsets) != len(symbols) or len(cdf_lengths) != len(symbols):
+        raise ValueError("DPICT rANS CDF metadata and symbol counts must agree.")
+
+    operations: list[tuple[int, int, int]] = []
+    for cdf, symbol, offset, cdf_length in zip(cdfs, symbols, offsets, cdf_lengths):
+        if not 2 <= cdf_length <= len(cdf):
+            raise ValueError("DPICT rANS received an invalid CDF length.")
+        max_value = cdf_length - 2
+        value = int(symbol) - int(offset)
+        raw_value = 0
+        if value < 0:
+            raw_value = -2 * value - 1
+            value = max_value
+        elif value >= max_value:
+            raw_value = 2 * (value - max_value)
+            value = max_value
+        if not 0 <= value < cdf_length - 1:
+            raise ValueError(f"DPICT symbol is outside the CDF: {symbol}")
         start = int(cdf[value])
         frequency = int(cdf[value + 1]) - start
         if frequency <= 0:
             raise ValueError("DPICT rANS received a non-positive frequency.")
-        x_max = ((1 << (31 - 16)) << 32) * frequency
+        operations.append((16, start, frequency))
+
+        if value == max_value:
+            bypasses = 0
+            while raw_value >> (bypasses * 4):
+                bypasses += 1
+            bypass_count = bypasses
+            while bypass_count >= 15:
+                operations.append((4, 15, 1))
+                bypass_count -= 15
+            operations.append((4, bypass_count, 1))
+            for bypass_index in range(bypasses):
+                operations.append((4, (raw_value >> (bypass_index * 4)) & 15, 1))
+
+    state = 1 << 31  # RANS64_L
+    words = 2  # Rans64EncFlush writes the terminal 64-bit state.
+    for precision, start, frequency in reversed(operations):
+        x_max = ((1 << (31 - precision)) << 32) * frequency
         if state >= x_max:
             words += 1
             state >>= 32
-        state = ((state // frequency) << 16) + (state % frequency) + start
+        if precision == 16:
+            state = ((state // frequency) << 16) + (state % frequency) + start
+        else:
+            state = (state << precision) | start
     return words * 4
+
+
+def _entropy_bottleneck_rans_bytes(
+    entropy_bottleneck: EntropyBottleneck, inputs: Tensor
+) -> int:
+    """Predict one batch-one entropy-bottleneck ANS string from its syntax."""
+
+    if inputs.size(0) != 1:
+        raise ValueError("DPICT entropy-bottleneck coding supports batch size 1.")
+    indexes = entropy_bottleneck._build_indexes(inputs.size()).to(inputs.device)
+    medians = entropy_bottleneck._get_medians().detach()
+    spatial_dims = len(inputs.size()) - 2
+    medians = entropy_bottleneck._extend_ndims(medians, spatial_dims)
+    medians = medians.expand(inputs.size(0), *([-1] * (spatial_dims + 1)))
+    symbols = entropy_bottleneck.quantize(inputs, "symbols", medians)
+
+    cdfs = entropy_bottleneck._quantized_cdf.tolist()
+    cdf_lengths = entropy_bottleneck._cdf_length.reshape(-1).int().tolist()
+    offsets = entropy_bottleneck._offset.reshape(-1).int().tolist()
+    flat_indexes = indexes.reshape(-1).int().tolist()
+    flat_symbols = symbols.reshape(-1).int().tolist()
+    return _rans64_stream_bytes(
+        [cdfs[index] for index in flat_indexes],
+        flat_symbols,
+        offsets=[offsets[index] for index in flat_indexes],
+        cdf_lengths=[cdf_lengths[index] for index in flat_indexes],
+    )
 
 
 def _compress_tritplanes(
     y: Tensor, means_hat: Tensor, scales_hat: Tensor
 ) -> tuple[list[list[bytes]], list[float], list[int]]:
-    """Encode all DPICT trit-plane prefixes and their conditional rate estimate."""
+    """Encode fragments with continuous-PMF and exact-rANS rate diagnostics."""
 
     if y.size(0) != 1:
         raise ValueError("DPICT trit-plane coding supports batch size 1.")
     scales_hat, l_per_ele, max_l = _progressive_levels(scales_hat)
     device = y.device
     y_strings: list[list[bytes]] = [[] for _ in range(max_l)]
-    estimated_bits: list[float] = []
+    likelihood_bits: list[float] = []
     rans_estimated_bytes: list[int] = []
 
     nary_tensor = torch.zeros((*y.shape, max_l), dtype=torch.int32, device=device)
@@ -814,7 +917,7 @@ def _compress_tritplanes(
                 ]
             )
             probabilities = torch.cat(conditional, dim=0)
-            estimated_bits.append(
+            likelihood_bits.append(
                 float(
                     (
                         -torch.log2(
@@ -885,7 +988,7 @@ def _compress_tritplanes(
             stop = None if point == points - 1 else (point + 1) * slice_length
             part_symbols = ordered_symbols[start:stop]
             part_probabilities = ordered_probabilities[start:stop]
-            estimated_bits.append(
+            likelihood_bits.append(
                 float(
                     (
                         -torch.log2(
@@ -929,16 +1032,16 @@ def _compress_tritplanes(
             partial=True,
         )
 
-    return y_strings, estimated_bits, rans_estimated_bytes
+    return y_strings, likelihood_bits, rans_estimated_bytes
 
 
 def _decompress_tritplanes(
     y_strings: list[list[bytes]], means_hat: Tensor, scales_hat: Tensor
 ) -> Iterator[Tensor]:
-    """Decode DPICT's nested streams in their original low-to-high order."""
+    """Decode a complete or cumulative DPICT stream prefix low to high."""
 
     scales_hat, l_per_ele, max_l = _progressive_levels(scales_hat)
-    if len(y_strings) != max_l:
+    if not y_strings or len(y_strings) > max_l:
         raise RuntimeError(
             "DPICT stream-level mismatch: "
             f"encoded={len(y_strings)}, decoder={max_l}."
@@ -952,12 +1055,12 @@ def _decompress_tritplanes(
     )
     flat_levels = l_per_ele.view(-1)
 
-    for plane in range(max_l):
+    for plane, plane_strings in enumerate(y_strings):
         if plane < max_l - _TRIT_PARTIAL_LEVELS:
-            if len(y_strings[plane]) != 1:
+            if len(plane_strings) != 1:
                 raise RuntimeError("DPICT complete trit-plane must have one stream.")
             decoder = RansDecoder()
-            decoder.set_stream(y_strings[plane][0])
+            decoder.set_stream(plane_strings[0])
             conditional = _conditional_ternary_pmfs(
                 pmfs_list[: plane + 1], idx_ts_list[: plane + 1]
             )
@@ -1017,18 +1120,18 @@ def _decompress_tritplanes(
         count = int((flat_levels >= max_l - plane).sum().item())
         offsets = [-(_TRIT_RADIX // 2)] * count
         points = _partial_points(plane, max_l)
-        if len(y_strings[plane]) != points:
+        if not 1 <= len(plane_strings) <= points:
             raise RuntimeError(
                 "DPICT partial stream count mismatch: "
-                f"encoded={len(y_strings[plane])}, expected={points}."
+                f"encoded={len(plane_strings)}, expected at most {points}."
             )
         slice_length = count // points
         decoded_values: list[Tensor] = []
         inverse_order = torch.argsort(torch.argsort(priority, descending=True))
 
-        for point in range(points):
+        for point, stream in enumerate(plane_strings):
             decoder = RansDecoder()
-            decoder.set_stream(y_strings[plane][point])
+            decoder.set_stream(stream)
             start = point * slice_length
             is_last = point == points - 1
             stop = None if is_last else (point + 1) * slice_length
@@ -1102,3 +1205,6 @@ def _decompress_tritplanes(
             yield _reconstruct_trit_prefix(
                 means_hat, l_per_ele, max_l, pmfs_list, xpmfs_list
             )
+
+        if len(plane_strings) < points:
+            return

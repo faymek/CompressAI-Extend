@@ -2,13 +2,13 @@ from pathlib import Path
 
 import torch
 
+from compressai.model_config import load_file_symbol
 from compressai.models.sensetime import Elic2022Chandelier
-from my.model_zoo import load_file_symbol
 
 
 def test_elic_chandelier_converter_matches_current_state_dict() -> None:
     converter = load_file_symbol(
-        "examples/convert_elic_chandelier_checkpoint.py",
+        "tools/checkpoints/converters/elic_chandelier.py",
         "convert_elic_chandelier_state_dict",
     )
     model = Elic2022Chandelier()

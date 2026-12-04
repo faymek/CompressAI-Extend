@@ -24,12 +24,8 @@ card:
     actual_coding: "QRAF's scaled Cheng2020 autoregressive y rANS stream plus entropy-bottleneck z stream."
     device_boundary: "Network transforms, masked-context analysis, and reconstruction run on CUDA; only native CompressAI rANS consumes CPU-side CDF/index lists. The old CompressAI 1.1.5 author source is an optional isolated diagnostic, not a target runtime dependency."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 29631796
+
   reproduction:
     status: integrated
     reference_type: author-repository-kodak-discrete-rd-array-plus-standard-artifact-batch
@@ -48,6 +44,10 @@ model:
   N: 192
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: ICIP23-QVRF/cheng2020-discrete-mse.caext.pth
   prepare_pretrained: true
   default: q0
   state_dict_key: state_dict

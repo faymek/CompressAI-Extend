@@ -13,6 +13,9 @@ card:
     revision: 4aa9d2a512eb9db382172058e6c278fb0d376e17
     license: Apache-2.0
     provenance: author-release-2023-09
+  model_profile:
+    parameters: 116716928
+
   reproduction:
     status: fully-integrated
     validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
@@ -82,21 +85,24 @@ model:
   context_window: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l013
 
 multi_run:
-  mse-l0018: {lambda: 0.0018, standard: weights/mlicpp-2023-old/mse-l0018.caext.pth}
-  mse-l0035: {lambda: 0.0035, standard: weights/mlicpp-2023-old/mse-l0035.caext.pth}
-  mse-l0067: {lambda: 0.0067, standard: weights/mlicpp-2023-old/mse-l0067.caext.pth}
-  mse-l013: {lambda: 0.013, standard: weights/mlicpp-2023-old/mse-l013.caext.pth}
-  mse-l025: {lambda: 0.025, standard: weights/mlicpp-2023-old/mse-l025.caext.pth}
-  mse-l0483: {lambda: 0.0483, standard: weights/mlicpp-2023-old/mse-l0483.caext.pth}
+  mse-l0018: {hub: TOMM25-MLIC++/legacy-2023/mse-l0018.caext.pth, lambda: 0.0018, standard: weights/mlicpp-2023-old/mse-l0018.caext.pth}
+  mse-l0035: {hub: TOMM25-MLIC++/legacy-2023/mse-l0035.caext.pth, lambda: 0.0035, standard: weights/mlicpp-2023-old/mse-l0035.caext.pth}
+  mse-l0067: {hub: TOMM25-MLIC++/legacy-2023/mse-l0067.caext.pth, lambda: 0.0067, standard: weights/mlicpp-2023-old/mse-l0067.caext.pth}
+  mse-l013: {hub: TOMM25-MLIC++/legacy-2023/mse-l013.caext.pth, lambda: 0.013, standard: weights/mlicpp-2023-old/mse-l013.caext.pth}
+  mse-l025: {hub: TOMM25-MLIC++/legacy-2023/mse-l025.caext.pth, lambda: 0.025, standard: weights/mlicpp-2023-old/mse-l025.caext.pth}
+  mse-l0483: {hub: TOMM25-MLIC++/legacy-2023/mse-l0483.caext.pth, lambda: 0.0483, standard: weights/mlicpp-2023-old/mse-l0483.caext.pth}
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_mlic_checkpoint.py
+      file: tools/checkpoints/converters/mlic.py
       function: convert_upstream_mlicpp_state_dict
     load:
       allowed_missing_suffixes: [relative_position_index]

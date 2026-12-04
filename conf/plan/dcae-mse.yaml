@@ -13,6 +13,9 @@ card:
     revision: e2525a00467cbc326045674c7e5e0f1d9964604b
     license: MIT
     provenance: author-release
+  model_profile:
+    parameters: 119400351
+
   reproduction:
     status: fully-integrated
     validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l05]
@@ -46,21 +49,24 @@ model:
   hyper_head_dim: 32
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l013
 
 multi_run:
-  mse-l0018: {lambda: 0.0018, standard: weights/dcae/mse-l0018.caext.pth}
-  mse-l0035: {lambda: 0.0035, standard: weights/dcae/mse-l0035.caext.pth}
-  mse-l0067: {lambda: 0.0067, standard: weights/dcae/mse-l0067.caext.pth}
-  mse-l013: {lambda: 0.013, standard: weights/dcae/mse-l013.caext.pth}
-  mse-l025: {lambda: 0.025, standard: weights/dcae/mse-l025.caext.pth}
-  mse-l05: {lambda: 0.05, standard: weights/dcae/mse-l05.caext.pth}
+  mse-l0018: {hub: CVPR25-DCAE/mse-l0018.caext.pth, lambda: 0.0018, standard: weights/dcae/mse-l0018.caext.pth}
+  mse-l0035: {hub: CVPR25-DCAE/mse-l0035.caext.pth, lambda: 0.0035, standard: weights/dcae/mse-l0035.caext.pth}
+  mse-l0067: {hub: CVPR25-DCAE/mse-l0067.caext.pth, lambda: 0.0067, standard: weights/dcae/mse-l0067.caext.pth}
+  mse-l013: {hub: CVPR25-DCAE/mse-l013.caext.pth, lambda: 0.013, standard: weights/dcae/mse-l013.caext.pth}
+  mse-l025: {hub: CVPR25-DCAE/mse-l025.caext.pth, lambda: 0.025, standard: weights/dcae/mse-l025.caext.pth}
+  mse-l05: {hub: CVPR25-DCAE/mse-l05.caext.pth, lambda: 0.05, standard: weights/dcae/mse-l05.caext.pth}
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_dcae_checkpoint.py
+      file: tools/checkpoints/converters/dcae.py
       function: convert_upstream_dcae_legacy_state_dict
   mse-l0018:
     source:

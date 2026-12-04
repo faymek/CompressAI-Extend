@@ -1,15 +1,14 @@
 import os
-import tomllib
 
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import tomllib
 import torch
 
-from my import eval_v3
-from my.model_zoo import load_config
-
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import load_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 WECONVENE_PLAN = PROJECT_ROOT / "conf" / "plan" / "weconvene-mse.yaml"
@@ -110,8 +109,14 @@ def test_weconvene_card_dispatches_all_labels_to_actual_and_estimate(monkeypatch
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

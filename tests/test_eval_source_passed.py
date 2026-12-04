@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from my.eval_source_passed import main, source_passed_labels
+from tools.reproduction.eval_source_passed import main, source_passed_labels
 
 
 def test_source_passed_labels_preserves_declared_curve_order():
@@ -57,7 +57,8 @@ def test_main_delegates_passed_labels_to_eval_v3(tmp_path, monkeypatch):
         (
             [
                 sys.executable,
-                "my/eval_v3.py",
+                "-m",
+                "compressai.evaluation.batch",
                 "conf/plan/example.yaml",
                 "--labels",
                 "q1",

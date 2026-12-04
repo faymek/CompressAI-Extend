@@ -33,13 +33,8 @@ card:
     status: unavailable
     reason: No executable author MLIC MS-SSIM checkpoint is present in the public release history.
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
-      reason: Deferred inventory metadata; no complexity measurement is run in this pass.
+    parameters: 41885452
+
   reproduction:
     status: waiting-author-assets
     reference_type: unavailable

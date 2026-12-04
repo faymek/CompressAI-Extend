@@ -1,6 +1,6 @@
 import pytest
 
-from my.eval_v3 import (
+from compressai.evaluation.batch import (
     assert_finite_tree,
     card_datasets,
     compact_summary,

@@ -1,107 +1,83 @@
-# LIC runtime environments
+# Model runtime dependencies
 
-Manual LIC integrations may require model-specific native operators or Python
-packages. Keep these requirements out of the base environment and select the
-matching UV dependency group for the card being executed.
+Use Python 3.12. The base evaluation environment includes PyTorch, `timm>=1,<2`,
+YAML, the Hugging Face client and BD metrics. Model-card evaluation reports PSNR
+and MS-SSIM; optional PyIQA metrics use the `perceptual` group.
 
-| Card family | UV group | Extra dependency | Native boundary |
-|---|---|---|---|
-| LALIC | `lic-lalic` | `ninja>=1.11,<2`; `einops` is already a base dependency | JIT-built BiWKV4 forward CUDA operator; inference-only |
-| TinyLIC | `lic-tinylic` | `ninja>=1.11,<2` | The author-compatible NATTEN QK/RPB and AV CUDA sources compile lazily into the UV cache; model transforms run on CUDA and native CompressAI rANS remains on its normal CPU boundary |
-| QARV | `lic-qarv` | `timm` for fixed author-source diagnostics only | The integrated QARV inference graph contains a local parameter-compatible two-linear-layer MLP and has no runtime third-party compute dependency; CUDA runs the model and standard CompressAI rANS retains its normal CPU boundary |
-| GLIC | `lic-glic` | `PyWavelets>=1.4,<2`, `pytorch_wavelets`; `einops` and `numpy` are already base dependencies | No native extension; shared AuxT `WLS` / `iWLS` use the native `DWT2D` / `IDWT2D` wrappers, while model execution stays on CUDA |
-| AuxT | `lic-auxt` | `pytorch_wavelets` for target WLS/iWLS; `PyWavelets` and `timm` only for fixed author-source diagnostics | No native extension; TCM-small+AuxT transforms, Haar layers, context analysis, and reconstruction run on CUDA, while standard CompressAI entropy coding retains its normal CPU boundary |
-| MambaIC | `lic-mambaic` | pinned VMamba `selective-scan` core revision `5cb8c1428e658eac023513f967d9f202a6687b8e`; `ninja>=1.11,<2` | `selective_scan_cuda_core` runs VMamba v2 scans on CUDA; only its independent recurrence states are scheduled sequentially for full-resolution CLIC memory, while grouped projections, parameters, CDFs, and streams retain the source layout |
-| WeConvene | `lic-weconvene` | `PyWavelets>=1.4,<2` | PyWavelets materializes fixed Haar filters; generic grouped-convolution DWT/IDWT, network transforms, and model-local LF→HF three-stream rANS schedule run through the normal CUDA model / CPU entropy-coder boundary |
+Install the evaluator and only the additional runtime group listed for your model:
 
-For LALIC, sync/run with the evaluator and model group together:
+| Model | Additional UV group | Dependencies and native operators |
+| --- | --- | --- |
+| LALIC | `lic-lalic` | Ninja; packaged BiWKV4 inference CUDA sources compile on first use |
+| TinyLIC | `lic-tinylic` | Ninja; packaged author-compatible NATTEN QK/RPB and AV CUDA sources compile on first use |
+| GLIC | `lic-glic` | PyWavelets and pytorch_wavelets for Haar transforms |
+| AuxT | `lic-auxt` | PyWavelets and pytorch_wavelets for WLS/iWLS Haar transforms |
+| CMIC | `lic-cmic` | PyWavelets, mamba-ssm, causal-conv1d and Ninja; Mamba selective scan runs on CUDA |
+| MambaIC | `lic-mambaic` | Ninja and VMamba selective-scan core, pinned to revision `5cb8c1428e658eac023513f967d9f202a6687b8e` |
+| WeConvene | `lic-weconvene` | PyWavelets supplies Haar filters; transforms run through PyTorch grouped convolutions |
+| DeepHQ | `lic-deephq` | torchac 0.9.3 and Ninja; the float-CDF CPU coder compiles on first import and needs a C++ compiler |
+| FTIC / FLIC | None | The default batch range coder is built with the CompressAI-Extend package |
+| QARV, Entroformer, pWave++, EVC and the other released families | None | Base evaluation environment |
 
-```bash
+For example, install LALIC and evaluate one operating point on Kodak:
+
+```sh
+uv sync --locked --no-default-groups --group eval --group lic-lalic
 CUDA_HOME=/usr/local/cuda-12.8 \
-uv run --group eval --group lic-lalic python my/eval_v3.py \
-  conf/plan/lalic-mse.yaml --mode both --result /tmp/lalic-mse.json
+uv run --no-sync python -m compressai.evaluation.batch \
+  conf/plan/lalic-mse.yaml --labels mse-l0018 --datasets Kodak --mode both \
+  --result results/lalic-kodak.json
 ```
 
-The CUDA toolkit must match the major/minor CUDA build reported by PyTorch.
-The current host's PyTorch build is CUDA 12.8, so the command selects
-`/usr/local/cuda-12.8` instead of the system-default CUDA 12.1 toolkit. The
-compiled extension is a cache artifact, not a repository or checkpoint asset.
+Use the same installation pattern with the group in the table. Models with no
+additional group need only `uv sync --locked --no-default-groups --group eval`.
+After installation, use `uv run --no-sync` for loading and evaluation.
 
-For TinyLIC, load only its isolated group before instantiating the model; its
-NATTEN import compiles the author-compatible CUDA kernels on first use:
+For DeepHQ actual coding:
 
-```bash
-CUDA_HOME=/usr/local/cuda-12.8 CUDA_VISIBLE_DEVICES=0 \
-uv run --group eval --group lic-tinylic python my/eval_v3.py \
-  conf/plan/tinylic-mse.yaml --mode both --result /tmp/tinylic-mse.json
+```sh
+uv sync --locked --no-default-groups --group eval --group lic-deephq
+uv run --no-sync python -m compressai.evaluation.batch \
+  conf/plan/deephq-phase3-progressive-mse.yaml --labels q0 --datasets Kodak \
+  --mode both --result results/deephq-kodak.json
 ```
 
-The NATTEN kernels are not a base CompressAI dependency and must not be
-imported through `compressai.layers.__init__`; TinyLIC imports its private
-opt-in layer directly. The model carries tiny state-free DropPath/MLP helpers
-locally rather than adding `timm`; the compiled NATTEN modules remain cache
-artifacts.
+## CUDA extensions
 
-QARV's integrated model uses only the base evaluation environment. The
-separate group exists solely when the fixed author release is invoked for a
-diagnostic, so `timm` does not become a transitive model-import dependency:
+Set `CUDA_HOME` to a toolkit matching `torch.version.cuda` when building the
+LALIC, TinyLIC, CMIC or MambaIC CUDA extensions. For the locked CUDA 12.8 build,
+the usual toolkit path is `/usr/local/cuda-12.8`. Set it during `uv sync` as well
+when installing CMIC or MambaIC, whose extensions build during installation.
+Compiled JIT operators are cache artifacts; they are not checkpoint files.
 
-```bash
-CUDA_VISIBLE_DEVICES=0 uv run --group eval python my/eval_v3.py \
-  conf/plan/qarv-base-mse.yaml --mode both --result /tmp/qarv-base-mse.json
-```
+For full-resolution MambaIC CLIC evaluation, use the allocator setting from its
+accepted protocol:
 
-For the optional author-source diagnostic, add only `lic-qarv` to that
-isolated invocation. It must not be required by `compressai.models.qarv`.
-
-When a later manual model needs an additional compute backend (for example a
-scan or linear-attention package), create a separate `lic-<family>` extra and
-dependency group, document its compiler/runtime boundary in its model card,
-and do not silently add it to the default environment.
-
-For GLIC, use the corresponding isolated group:
-
-```bash
-uv run --group eval --group lic-glic python my/eval_v3.py \
-  conf/plan/glic-mse.yaml --mode both --result /tmp/glic-mse.json
-```
-
-For AuxT, use its separate group even though the target reuses the shared TCM
-and AuxT helpers. This keeps the wavelet runtime and author-source-only
-diagnostics out of the default environment:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 uv run --group eval --group lic-auxt \
-  python my/eval_v3.py conf/plan/auxt-tcm-small-mse.yaml --mode both \
-  --result /tmp/auxt-tcm-small-mse.json
-```
-
-For MambaIC, build the pinned core against the current PyTorch CUDA toolkit,
-then run the card through its isolated group:
-
-```bash
+```sh
 CUDA_HOME=/usr/local/cuda-12.8 \
-uv sync --group eval --group lic-mambaic
-
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 \
-uv run --group eval --group lic-mambaic python my/eval_v3.py \
-  conf/plan/mambaic-mse.yaml --mode both --result /tmp/mambaic-mse.json
+uv sync --locked --no-default-groups --group eval --group lic-mambaic
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+uv run --no-sync python -m compressai.evaluation.batch \
+  conf/plan/mambaic-mse.yaml --mode both --result results/mambaic.json
 ```
 
-`selective_scan_cuda_core` resolves PyTorch shared libraries after Torch is
-loaded; normal MambaIC imports do this before their lazy extension import.
-The allocator setting is a process-wide memory policy for the full-resolution
-CLIC protocol, not a card/quality-specific cuDNN switch or a CPU fallback.
+Networks run on CUDA; entropy coders retain their documented CPU boundaries.
+Card padding and rate-accounting settings remain part of the evaluation protocol.
+GLIC uses trailing edge-replicated padding, as specified in its card.
 
-For WeConvene, only its own group is required; the author source's unused
-``timm`` / ``einops`` imports are not target runtime dependencies:
+## Author-source diagnostics
 
-```bash
-CUDA_VISIBLE_DEVICES=0 uv run --group eval --group lic-weconvene \
-  python my/eval_v3.py conf/plan/weconvene-mse.yaml --mode both \
-  --result /tmp/weconvene-mse.json
-```
+These optional groups support comparisons with author implementations. They are
+not required to load or evaluate the published weights:
 
-The GLIC card uses the author evaluator's trailing, edge-replicated padding
-protocol. `eval.padding_mode: replicate` is a card-level protocol choice; it
-does not change the default constant-padding behavior for existing cards.
+| Diagnostic | UV group | Additional dependencies |
+| --- | --- | --- |
+| Entroformer author `.bin` transport | `lic-entroformer` | torchac and Ninja |
+| FLIC author-stream backend | `lic-flic` | range-coder 1.1 |
+| pWave++ author MLCodec coder | `lic-pwave` | Ninja; timm is already in the base environment |
+| EVC author standalone coder | `lic-evc-legacy` | Ninja; CMake is a host prerequisite |
+
+QARV's author MLP helper uses the base `timm` dependency; no extra installation is
+needed. The retained `lic-qarv` group is a compatibility alias. iWave's historical
+Torch-1.6 source diagnostic needs its separate legacy environment and has no
+current project dependency group.

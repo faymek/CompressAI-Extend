@@ -17,21 +17,17 @@ card:
     license: not-declared-in-author-repository
     provenance: author-release
   runtime:
-    uv_group: lic-flic
-    required_command: "uv run --group eval --group lic-flic"
-    third_party_compute: range-coder==1.1 (author-stream diagnostic backend)
+    uv_group: none
+    required_command: "uv run --no-sync"
+    third_party_compute: "none for the default batch backend; the CPU range coder is bundled with the package. The optional lic-flic group supplies range-coder==1.1 for author-stream diagnostics."
     native_extension: caext_flic_range_batch
     actual_coding: "Default batch backend constructs fixed-precision dynamic CDF rows on CUDA, then consumes them through a bundled CPU range coder; the author file-backed backend retains release-era NumPy rows for diagnostics."
     dynamic_cdf: "CUDA normalization, integer frequency construction, and cumulative sums are adapted from the historical FLIC implementation; terminal mass is fixed at 2^16 for the batch range backend."
     cache: "Experimental TCA predecessor KV cache is retained for diagnostics only. With matching encoder/decoder state, q013 Kodak R-D remained near-identical but aggregate actual coding was slower, so this card keeps it disabled."
     device_boundary: "Network forward, transform analysis/synthesis, and TCA prediction run on CUDA; range-coder itself is a CPU entropy-coding boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 70961036
+
   reproduction:
     status: integrated
     reference_type: author-readme-rd-curves-and-author-eval-protocol
@@ -49,6 +45,9 @@ model:
   range_backend: batch
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   skip_prepare_smoke: true
   default: mse-l013
@@ -72,26 +71,32 @@ eval:
 
 multi_run:
   mse-l0018:
+    hub: ICLR24-FTIC/mse-l0018.caext.pth
     run_id: mse-l0018
     card: {lambda: 0.0018}
     standard: weights/flic/mse-l0018.caext.pth
   mse-l0035:
+    hub: ICLR24-FTIC/mse-l0035.caext.pth
     run_id: mse-l0035
     card: {lambda: 0.0035}
     standard: weights/flic/mse-l0035.caext.pth
   mse-l0067:
+    hub: ICLR24-FTIC/mse-l0067.caext.pth
     run_id: mse-l0067
     card: {lambda: 0.0067}
     standard: weights/flic/mse-l0067.caext.pth
   mse-l013:
+    hub: ICLR24-FTIC/mse-l013.caext.pth
     run_id: mse-l013
     card: {lambda: 0.013}
     standard: weights/flic/mse-l013.caext.pth
   mse-l025:
+    hub: ICLR24-FTIC/mse-l025.caext.pth
     run_id: mse-l025
     card: {lambda: 0.025}
     standard: weights/flic/mse-l025.caext.pth
   mse-l0483:
+    hub: ICLR24-FTIC/mse-l0483.caext.pth
     run_id: mse-l0483
     card: {lambda: 0.0483}
     standard: weights/flic/mse-l0483.caext.pth
@@ -104,7 +109,6 @@ prepare:
   mse-l0018:
     source:
       path: weights/raw/flic/flic-mse-l0018.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0018.pth
       canonical_filename: ckpt_0018.pth
       url: https://drive.google.com/file/d/1Ctikh2P0fLRGJfsiR8JSONZaoAGy-Kha/view
       sha256: 555bd8131d6cfd3fc39354b02976a8382dcf62235aebf00cd37067cb5ced2bf1
@@ -113,7 +117,6 @@ prepare:
   mse-l0035:
     source:
       path: weights/raw/flic/flic-mse-l0035.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0035.pth
       canonical_filename: ckpt_0035.pth
       url: https://drive.google.com/file/d/14wIctJRBhYEfxpnprxP03YP4aWAPodL0/view
       sha256: b71e74a14aecac9dbcb14cc4b7fcf1cccf27c9d7e16242c66907b6966acfe42b
@@ -122,7 +125,6 @@ prepare:
   mse-l0067:
     source:
       path: weights/raw/flic/flic-mse-l0067.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0067.pth
       canonical_filename: ckpt_0067.pth
       url: https://drive.google.com/file/d/15WiSKW-PFnpHaE4nP_IlndiOJHDPS0y8/view
       sha256: 9d393209e3a31e7e8d4c47fce36aa31bf7bab248ea5286596a8de743df5664ef
@@ -131,7 +133,6 @@ prepare:
   mse-l013:
     source:
       path: weights/raw/flic/flic-mse-l013.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0130.pth
       canonical_filename: ckpt_0130.pth
       url: https://drive.google.com/file/d/1Js0F8LLAJI62tsFZBRtSK6j_nnt_eEkZ/view
       sha256: f65f9eb7b7a7403dadd0340b383ade3593bdb9cfd8f832baad6f4de6d70c7e15
@@ -140,7 +141,6 @@ prepare:
   mse-l025:
     source:
       path: weights/raw/flic/flic-mse-l025.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0250.pth
       canonical_filename: ckpt_0250.pth
       url: https://drive.google.com/file/d/1W3Ll1cl8-TMMsuqJWQbALxchOvD32oNj/view
       sha256: eda1aea7cedc01d7686a306434f0c453729b7fe88741c2dd626987ecc352872d
@@ -149,7 +149,6 @@ prepare:
   mse-l0483:
     source:
       path: weights/raw/flic/flic-mse-l0483.pth
-      original_path: /data/cluster/FengDonghui/ckpt/FLIC-ckpts/ckpt_0483.pth
       canonical_filename: ckpt_0483.pth
       url: https://drive.google.com/file/d/1l1vYGo9HOX6_0NR7H1TrVJGW67VgyUV_/view
       sha256: fb1f167423fc36f36c25f3bc1a2443aabae9025ea5114a0a63631022742ee356

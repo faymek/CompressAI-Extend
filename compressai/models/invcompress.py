@@ -25,7 +25,6 @@ from compressai.layers import AttentionBlock
 from compressai.models.waseda import Cheng2020Anchor
 from compressai.registry import register_model
 
-
 __all__ = ["InvCompress"]
 
 

@@ -20,18 +20,14 @@ card:
     license: MIT
     provenance: official-microsoft-dcvc-source-and-backup-checkpoint
   runtime:
-    uv_group: lic-evc-legacy
-    third_party_compute: source-diagnostic-only
+    uv_group: none
+    third_party_compute: "none in the integrated model; it uses native CompressAI rANS. The optional lic-evc-legacy group supplies Ninja for the author-source coder diagnostic."
     native_extension: none
     actual_coding: "One native CompressAI buffered-rANS payload: z, then the two EVC dual-prior checkerboard y schedules."
     device_boundary: "Transforms, hyperprior, dual-prior analysis, and reconstruction run on CUDA; only native rANS receives CPU-side CDF/index lists. Microsoft's standalone C++ coder is reserved for an isolated source diagnostic."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 17381776
+
   reproduction:
     status: integrated
     reference_type: published-kodak-value-plus-author-source-forward-rerun
@@ -54,6 +50,10 @@ model:
   anchor_num: 4
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: ICLR23-EVC/evc-ll-mse-r0-r3.caext.pth
   prepare_pretrained: true
   default: r0
   state_dict_key: state_dict
@@ -87,7 +87,7 @@ prepare:
     source:
       path: weights/raw/evc/EVC_LL.pth.tar
       canonical_filename: EVC_LL.pth.tar
-      url: https://onedrive.live.com/download?cid=2866592D5C55DF8C&resid=2866592D5C55DF8C%211227&authkey=AD8e586WrFlT6IE
+      release_page: https://github.com/microsoft/DCVC/tree/75d9d1a8fe801015d630db8e484682afeb0eee60/DCVC-family/EVC
       sha256: 3af7246474bdb3b5adf294bad2222c727ebae9324d19f483ead9c95a73b920a1
       state_dict_key: state_dict
       weights_only: true

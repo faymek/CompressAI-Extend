@@ -118,7 +118,7 @@ def _infer_slice_num(keys: Iterable[str]) -> int:
     keys of an already-compressai-layout state dict.
 
     Upstream MLIC++ checkpoints use a different root-level layout; convert them
-    first with ``examples/convert_mlic_checkpoint.py`` before calling
+    first with ``tools/checkpoints/converters/mlic.py`` before calling
     :meth:`from_state_dict`.
     """
     indices: List[int] = []
@@ -447,7 +447,7 @@ class MLICPlusPlus(_BaseMLIC):
 
     Upstream MLIC++ checkpoints from JiangWeibeta/MLIC use a different
     root-level key layout; convert them to the compressai layout first with
-    ``examples/convert_mlic_checkpoint.py`` before calling
+    ``tools/checkpoints/converters/mlic.py`` before calling
     :meth:`from_state_dict`.
     """
 

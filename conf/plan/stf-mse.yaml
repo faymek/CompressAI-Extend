@@ -21,6 +21,9 @@ card:
     license: Apache-2.0
     provenance: author-release
 
+  model_profile:
+    parameters: 99855639
+
   reproduction:
     status: fully-integrated
     validated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
@@ -85,33 +88,42 @@ model:
   patch_norm: true
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l013
 
 multi_run:
   mse-l0018:
+    hub: CVPR22-STF/mse-l0018.caext.pth
     lambda: 0.0018
     standard: weights/stf/mse-l0018.caext.pth
   mse-l0035:
+    hub: CVPR22-STF/mse-l0035.caext.pth
     lambda: 0.0035
     standard: weights/stf/mse-l0035.caext.pth
   mse-l0067:
+    hub: CVPR22-STF/mse-l0067.caext.pth
     lambda: 0.0067
     standard: weights/stf/mse-l0067.caext.pth
   mse-l013:
+    hub: CVPR22-STF/mse-l013.caext.pth
     lambda: 0.013
     standard: weights/stf/mse-l013.caext.pth
   mse-l025:
+    hub: CVPR22-STF/mse-l025.caext.pth
     lambda: 0.025
     standard: weights/stf/mse-l025.caext.pth
   mse-l0483:
+    hub: CVPR22-STF/mse-l0483.caext.pth
     lambda: 0.0483
     standard: weights/stf/mse-l0483.caext.pth
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_stf_checkpoint.py
+      file: tools/checkpoints/converters/stf.py
       function: convert_upstream_stf_state_dict
     load:
       allowed_missing_suffixes: [relative_position_index]

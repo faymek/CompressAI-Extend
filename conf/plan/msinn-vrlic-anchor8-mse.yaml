@@ -23,12 +23,8 @@ card:
     actual_coding: "One CompressAI BufferedRansEncoder stream: five low-to-high scale slices, anchor symbols followed by checkerboard non-anchor symbols."
     device_boundary: "Network transforms, context analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 12339317
+
   reproduction:
     status: integrated
     reference_type: author-rd-data-published-values
@@ -53,6 +49,10 @@ model:
   anchor_num: 8
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: TMM25-MSINN/anchor8-mse.caext.pth
   prepare_pretrained: true
   default: q0
   state_dict_key: state_dict

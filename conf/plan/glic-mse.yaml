@@ -17,17 +17,13 @@ card:
     provenance: author-release
   runtime:
     uv_group: lic-glic
-    required_command: "uv run --group eval --group lic-glic"
+    required_command: "uv run --no-sync"
     third_party_compute: PyWavelets, pytorch_wavelets
     native_extension: none
     device_boundary: "pytorch_wavelets materializes fixed Haar filters; network forward and coding run on CUDA."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 69367113
+
   reproduction:
     status: integrated
     reference_type: author-readme-estimated-rd-curves
@@ -111,6 +107,9 @@ model:
   groups: [16, 16, 32, 64, 192]
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   skip_prepare_smoke: true
   default: mse-l013
@@ -134,26 +133,32 @@ eval:
 
 multi_run:
   mse-l0017:
+    hub: CVPR26-GLIC/native-wavelets/mse-l0017.caext.pth
     run_id: mse-l0017
     card: {lambda: 0.0017}
     standard: weights/glic/native-wavelets/mse-l0017.caext.pth
   mse-l0035:
+    hub: CVPR26-GLIC/native-wavelets/mse-l0035.caext.pth
     run_id: mse-l0035
     card: {lambda: 0.0035}
     standard: weights/glic/native-wavelets/mse-l0035.caext.pth
   mse-l0067:
+    hub: CVPR26-GLIC/native-wavelets/mse-l0067.caext.pth
     run_id: mse-l0067
     card: {lambda: 0.0067}
     standard: weights/glic/native-wavelets/mse-l0067.caext.pth
   mse-l013:
+    hub: CVPR26-GLIC/native-wavelets/mse-l013.caext.pth
     run_id: mse-l013
     card: {lambda: 0.013}
     standard: weights/glic/native-wavelets/mse-l013.caext.pth
   mse-l025:
+    hub: CVPR26-GLIC/native-wavelets/mse-l025.caext.pth
     run_id: mse-l025
     card: {lambda: 0.025}
     standard: weights/glic/native-wavelets/mse-l025.caext.pth
   mse-l05:
+    hub: CVPR26-GLIC/native-wavelets/mse-l05.caext.pth
     run_id: mse-l05
     card: {lambda: 0.05}
     standard: weights/glic/native-wavelets/mse-l05.caext.pth
@@ -161,7 +166,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_glic_checkpoint.py
+      file: tools/checkpoints/converters/glic.py
       function: convert_glic_state_dict
     load:
       strict: true

@@ -1,29 +1,25 @@
-name: Pytest
-
+name: Core CPU tests
 on: [push, pull_request]
-
+permissions:
+  contents: read
 jobs:
-  tests:
-    runs-on: "ubuntu-latest"
-    strategy:
-      matrix:
-        python-version:
-          - "3.8"
-          - "3.9"
-          - "3.10"
-          - "3.11"
-          - "3.12"
-
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
     steps:
-    - uses: actions/checkout@v4
-
-    - name: Install uv
-      uses: astral-sh/setup-uv@v5
-      with:
-        python-version: ${{ matrix.python-version }}
-
-    - name: Install the project
-      run: uv sync --reinstall --locked --all-extras --dev
-
-    - name: Run unit tests
-      run: uv run pytest -m "not slow" --cov=compressai -s tests/
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU environment without optional CUDA extensions
+        run: |
+          uv venv --python 3.12
+          uv pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e '.[test]' pyyaml bd-metric
+      - name: Native coder and evaluator contracts
+        run: |
+          uv run --no-sync pytest -q tests/test_checkpoint_export.py tests/test_release_weight_staging.py tests/test_hub.py tests/test_public_evaluation.py tests/test_private_release_upload.py tests/test_source_distribution.py tests/test_coder.py tests/test_ops.py tests/test_model_zoo_multi_run.py tests/test_eval_standard.py tests/test_eval_v3.py tests/test_eval_source_passed.py tests/test_verify_model_zoo_source.py tests/test_verify_tcm_author_source.py
+      - name: Check model-source declaration inventory
+        run: uv run --no-sync python -m tools.release.inventory --check

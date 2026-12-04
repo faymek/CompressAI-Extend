@@ -1,5 +1,23 @@
 include LICENSE
-include requirements.txt
+include uv.lock
+include AGENTS.md
 recursive-include compressai *.cpp *.cu *.cuh *.hpp LICENSE
 recursive-include third_party *.h
 include third_party/glic/LICENSE
+include third_party/range_coder/range_coder_impl.cpp
+recursive-include licenses *
+recursive-include conf *.yaml
+include docs/third-party-notices.md
+include docs/third-party-inventory.json
+include conf/weight-release-layout.json
+include tools/README.md
+include docs/getting-started-extend.md
+include docs/weight-release-layout.md
+include docs/lic-runtime-environments.md
+include docs/public-release-workflow.md
+recursive-include tests *.py
+include results/README.md
+include docs/public-release-acceptance.md
+include docs/model-test-coverage.md
+include docs/model-test-coverage.json
+include docs/model-parameters.md

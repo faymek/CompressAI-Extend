@@ -26,13 +26,10 @@ card:
     actual_coding: "One cumulative progressive payload contains entropy-bottleneck z bytes followed by one floating-CDF torchac y stream for every selected hierarchical quantizer level. The importance-map deconvolutions use the same algebraically equivalent zero-insert-plus-conv2d path in forward, compress, and decompress so discrete masks are stable across preceding image shapes; no cuDNN setting is changed."
     device_boundary: "Transforms, hierarchical-boundary/CDF analysis, masks, and reconstruction run on CUDA; torchac receives detached CPU float-CDF and index tensors as the actual entropy-coding boundary."
     license_boundary: "The DeepHQ extension is research/non-commercial only. Its complete upstream dual-license notice is retained in licenses/DeepHQ-LICENSE; this module must not be represented as a general commercial BSD/MIT component."
+    required_command: "uv run --no-sync"
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 56633204
+
   reproduction:
     status: integrated
     reference_type: author-source-rerun-pre-stability-diagnostic-plus-standard-artifact-operational-batch
@@ -52,6 +49,10 @@ model:
   max_support_slices: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: TOMM25-DeepHQ/deephq-phase3-progressive-mse.caext.pth
   prepare_pretrained: true
   default: q0
   state_dict_key: state_dict

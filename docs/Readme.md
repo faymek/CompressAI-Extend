@@ -1,17 +1,11 @@
 # Building the documentation
 
-Install sphinx and dependencies:
-```
-pip install -r requirements.txt
+From the repository root, install the documentation environment:
+
+```sh
+uv sync --locked --no-default-groups --group doc
+uv run --no-sync make docs
 ```
 
-Then build the html documentation:
-```
-make html
-```
-
-Run `make html` again whenever a change is made in the `source` folder. The
-output html is generated in the `_build/html` folder. Open
-`_build/html/index.html` in your browser to view the locally generated
-documentation.
-
+Open `docs/_build/html/index.html` to preview the generated documentation.
+Dependencies are declared in `pyproject.toml` and resolved in `uv.lock`.

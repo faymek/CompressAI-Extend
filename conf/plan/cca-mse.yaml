@@ -20,6 +20,9 @@ card:
     license: MIT
     provenance: author-release
 
+  model_profile:
+    parameters: 97041043
+
   reproduction:
     status: fully-integrated
     validated_points: [beta-03, beta-085, beta-18, beta-35]
@@ -43,23 +46,30 @@ model:
   cca_training: true
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: beta-03
 
 multi_run:
   beta-03:
+    hub: NeurIPS24-CCA/beta-03.caext.pth
     beta: 0.3
     paper_lambda: 0.3
     standard: weights/cca/beta-03.caext.pth
   beta-085:
+    hub: NeurIPS24-CCA/beta-085.caext.pth
     beta: 0.85
     paper_lambda: 0.85
     standard: weights/cca/beta-085.caext.pth
   beta-18:
+    hub: NeurIPS24-CCA/beta-18.caext.pth
     beta: 1.8
     paper_lambda: 1.8
     standard: weights/cca/beta-18.caext.pth
   beta-35:
+    hub: NeurIPS24-CCA/beta-35.caext.pth
     beta: 3.5
     paper_lambda: 3.5
     standard: weights/cca/beta-35.caext.pth
@@ -67,7 +77,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_cca_checkpoint.py
+      file: tools/checkpoints/converters/cca.py
       function: convert_upstream_cca_state_dict
   beta-03:
     source:

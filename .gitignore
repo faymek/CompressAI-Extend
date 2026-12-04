@@ -146,3 +146,9 @@ dmypy.json
 # Local evaluation assets (never versioned)
 data/
 weights/
+
+# Local standard-weight publication layout (links to ignored artifacts)
+/weight-release/
+
+# Generated image-level evaluation records; keep measured summaries in model cards.
+/results/*.json

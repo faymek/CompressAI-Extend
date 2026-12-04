@@ -60,7 +60,7 @@ _EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
 
 def _load_convert_fn(script_name: str, fn_name: str):
     """Load a ``convert_upstream_*_state_dict`` function from an
-    ``examples/convert_*_checkpoint.py`` script.
+    ``tools/checkpoints/converters/*.py`` script.
 
     The upstream-checkpoint conversion helpers live in the example CLI
     scripts (not in ``compressai.models.*``) so the model modules stay
@@ -804,7 +804,7 @@ class TestDcae:
         assert loaded.dictionary_dim == 32
 
     def test_dcae_legacy_preserves_state_layout_and_marks_wmsa(self):
-        from compressai.models.dcae import DCAE, DCAELegacy, _WMSA
+        from compressai.models.dcae import _WMSA, DCAE, DCAELegacy
 
         standard = DCAE(**self._tiny_kwargs()).eval()
         legacy = DCAELegacy(**self._tiny_kwargs()).eval()
@@ -1319,8 +1319,7 @@ class TestMlic:
         old_keys = set(old.state_dict())
         corrected_keys = set(corrected.state_dict())
         fourth_lrp = (
-            "latent_codec.y.latent_codec.y0."
-            "lrp_anchor.lrp_transform.6.weight"
+            "latent_codec.y.latent_codec.y0." "lrp_anchor.lrp_transform.6.weight"
         )
         assert fourth_lrp in old_keys
         assert fourth_lrp not in corrected_keys
@@ -1493,9 +1492,8 @@ class TestCca:
         mean = probe.mean(dim=1, keepdim=True)
         variance = (probe - mean).pow(2).mean(dim=1, keepdim=True)
         expected = (probe - mean) / (variance + norm.eps).sqrt()
-        expected = (
-            expected * norm.weight.view(1, -1, 1, 1)
-            + norm.bias.view(1, -1, 1, 1)
+        expected = expected * norm.weight.view(1, -1, 1, 1) + norm.bias.view(
+            1, -1, 1, 1
         )
         assert torch.equal(norm(probe), expected)
 

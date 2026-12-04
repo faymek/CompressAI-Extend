@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from my.eval_standard import (
+from compressai.evaluation.image import (
     evaluate_image,
     measure_quality,
     pad_to_multiple,
@@ -90,6 +90,55 @@ def test_file_container_actual_coding_counts_the_complete_container():
 
     assert result["payload_bpp"] == len(b"full-container") * 8.0 / (161 * 163)
     assert result["psnr"] == 100.0
+
+
+def test_file_container_can_report_model_local_estimated_rate():
+    class FileContainerEstimateModel(torch.nn.Module):
+        def estimate_file_container(self, image, original_size):
+            reconstruction = image[..., : original_size[0], : original_size[1]]
+            return reconstruction, 123.5
+
+    image = torch.rand(3, 161, 163)
+    result = evaluate_image(
+        FileContainerEstimateModel(),
+        image,
+        multiple=4,
+        padding="trailing",
+        padding_mode="replicate",
+        actual_coding_protocol="file-container",
+        mode="estimate",
+        device=torch.device("cpu"),
+    )
+
+    assert result["payload_bpp"] == 123.5 / (161 * 163)
+    assert result["psnr"] == 100.0
+
+
+def test_standard_actual_rate_counts_only_the_strings_tree():
+    class StandardModel(torch.nn.Module):
+        def compress(self, image):
+            self.reconstruction = image
+            return {
+                "strings": [[b"y"], [b"zz"]],
+                "shape": [1, 1],
+                "container_note": b"not-counted",
+            }
+
+        def decompress(self, strings, shape):
+            assert strings == [[b"y"], [b"zz"]]
+            assert shape == [1, 1]
+            return {"x_hat": self.reconstruction}
+
+    image = torch.rand(3, 161, 163)
+    result = evaluate_image(
+        StandardModel(),
+        image,
+        multiple=1,
+        mode="actual",
+        device=torch.device("cpu"),
+    )
+
+    assert result["payload_bpp"] == 3 * 8.0 / (161 * 163)
 
 
 def test_standard_estimated_bits_is_a_generic_forward_contract():

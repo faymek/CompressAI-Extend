@@ -21,18 +21,14 @@ card:
     provenance: official-author-code-and-google-drive-retrained-mse-release
   runtime:
     uv_group: lic-auxt
-    required_command: "uv run --group eval --group lic-auxt"
-    third_party_compute: "pytorch_wavelets materializes target Haar filters; PyWavelets and timm are isolated source-diagnostic dependencies."
+    required_command: "uv run --no-sync"
+    third_party_compute: "pytorch_wavelets and PyWavelets construct the target Haar filters and transforms; timm is already a base dependency."
     native_extension: none
     actual_coding: "Target uses current CompressAI's standard TCM channel-group rANS streams plus entropy-bottleneck z; author source packs its sequential y symbols into one stream, so stream grouping is an explicit protocol boundary."
     device_boundary: "Network transforms, target Haar layers, context analysis, and reconstruction run on CUDA; CompressAI entropy coding retains its normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 46184116
+
   reproduction:
     status: integrated
     reference_type: author-reorganized-retrained-release-protocol-and-published-paper
@@ -43,7 +39,6 @@ card:
       result: results/auxt-tcm-small-mse.json
       sha256: 69c3dac0dde9019b4a0b63fc1f1e3e0c3e2aa6585e3b9803ef52905ed727e2d7
       records: 1980
-      validator: my.validate_eval_v3_result
       rate_gap_percent_range: [0.16663324084537412, 1.0611182805717092]
     integrated_points: [mse-l0018, mse-l0035, mse-l0067, mse-l013, mse-l025, mse-l0483]
     remaining_points: []
@@ -60,6 +55,9 @@ model:
   use_auxt: true
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l025
   state_dict_key: state_dict
@@ -83,17 +81,17 @@ eval:
     Tecnick: data/Tecnick
 
 multi_run:
-  mse-l0018: {run_id: mse-l0018, card: {lambda: 0.0018}, standard: weights/auxt/tcm-small-mse-l0018.caext.pth}
-  mse-l0035: {run_id: mse-l0035, card: {lambda: 0.0035}, standard: weights/auxt/tcm-small-mse-l0035.caext.pth}
-  mse-l0067: {run_id: mse-l0067, card: {lambda: 0.0067}, standard: weights/auxt/tcm-small-mse-l0067.caext.pth}
-  mse-l013: {run_id: mse-l013, card: {lambda: 0.0130}, standard: weights/auxt/tcm-small-mse-l013.caext.pth}
-  mse-l025: {run_id: mse-l025, card: {lambda: 0.0250}, standard: weights/auxt/tcm-small-mse-l025.caext.pth}
-  mse-l0483: {run_id: mse-l0483, card: {lambda: 0.0483}, standard: weights/auxt/tcm-small-mse-l0483.caext.pth}
+  mse-l0018: {hub: ICLR25-AuxT/tcm-small-mse-l0018.caext.pth, run_id: mse-l0018, card: {lambda: 0.0018}, standard: weights/auxt/tcm-small-mse-l0018.caext.pth}
+  mse-l0035: {hub: ICLR25-AuxT/tcm-small-mse-l0035.caext.pth, run_id: mse-l0035, card: {lambda: 0.0035}, standard: weights/auxt/tcm-small-mse-l0035.caext.pth}
+  mse-l0067: {hub: ICLR25-AuxT/tcm-small-mse-l0067.caext.pth, run_id: mse-l0067, card: {lambda: 0.0067}, standard: weights/auxt/tcm-small-mse-l0067.caext.pth}
+  mse-l013: {hub: ICLR25-AuxT/tcm-small-mse-l013.caext.pth, run_id: mse-l013, card: {lambda: 0.0130}, standard: weights/auxt/tcm-small-mse-l013.caext.pth}
+  mse-l025: {hub: ICLR25-AuxT/tcm-small-mse-l025.caext.pth, run_id: mse-l025, card: {lambda: 0.0250}, standard: weights/auxt/tcm-small-mse-l025.caext.pth}
+  mse-l0483: {hub: ICLR25-AuxT/tcm-small-mse-l0483.caext.pth, run_id: mse-l0483, card: {lambda: 0.0483}, standard: weights/auxt/tcm-small-mse-l0483.caext.pth}
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_tcm_checkpoint.py
+      file: tools/checkpoints/converters/tcm.py
       function: convert_upstream_tcm_state_dict
     load:
       strict: true

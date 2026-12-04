@@ -55,7 +55,7 @@ from compressai.layers import (
     conv3x3,
     subpel_conv3x3,
 )
-from compressai.layers.attn import ConvTransBlock, SWAtten, WMSA
+from compressai.layers.attn import WMSA, ConvTransBlock, SWAtten
 from compressai.models._helpers.auxt import (
     AuxTTransform,
     build_iwls_branch,

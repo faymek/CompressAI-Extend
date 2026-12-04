@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from my.verify_tcm_author_source import canonical_likelihoods
+from tools.reproduction.verify_tcm_author_source import canonical_likelihoods
 
 
 def test_canonical_likelihoods_accepts_native_keys() -> None:

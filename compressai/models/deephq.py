@@ -384,9 +384,7 @@ class _ImportanceMap(nn.Module):
         return torch.sigmoid(torch.clamp(value, -20.0, 20.0))
 
 
-def _coding_conv_transpose2d(
-    module: nn.ConvTranspose2d, value: Tensor
-) -> Tensor:
+def _coding_conv_transpose2d(module: nn.ConvTranspose2d, value: Tensor) -> Tensor:
     """Evaluate a coding deconvolution through zero insertion and ``conv2d``.
 
     CUDA's transposed-convolution implementation can retain tiny

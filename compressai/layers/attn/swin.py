@@ -267,17 +267,25 @@ class WMSA(nn.Module):
         num_heads = self.attn.num_heads
         head_dim = channels // num_heads
         qkv = self.attn.qkv(output)
-        q, k, v = qkv.reshape(
-            batch_size,
-            window_height * window_width,
-            token_count,
-            3 * num_heads,
-            head_dim,
-        ).permute(3, 0, 1, 2, 4).chunk(3, dim=0)
+        q, k, v = (
+            qkv.reshape(
+                batch_size,
+                window_height * window_width,
+                token_count,
+                3 * num_heads,
+                head_dim,
+            )
+            .permute(3, 0, 1, 2, 4)
+            .chunk(3, dim=0)
+        )
         similarity = torch.einsum("hbwpc,hbwqc->hbwpq", q, k) * self.attn.scale
-        relative_bias = self.attn.relative_position_bias_table[
-            self.attn.relative_position_index.reshape(-1)
-        ].reshape(token_count, token_count, num_heads).permute(2, 0, 1)
+        relative_bias = (
+            self.attn.relative_position_bias_table[
+                self.attn.relative_position_index.reshape(-1)
+            ]
+            .reshape(token_count, token_count, num_heads)
+            .permute(2, 0, 1)
+        )
         similarity = similarity + relative_bias[:, None, None]
 
         if self.shift_size > 0:

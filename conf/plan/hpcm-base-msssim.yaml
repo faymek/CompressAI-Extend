@@ -16,16 +16,12 @@ card:
     license: MIT
     provenance: author-code-and-author-released-checkpoints
   runtime:
-    required_command: "uv run --group eval"
+    required_command: "uv run --no-sync"
     third_party_compute: "None at runtime. The integration uses CompressAI's native rANS binding; the author entropy extension is retained only as a source-equivalence diagnostic."
     device_boundary: "Network analysis, context modeling, synthesis, and reconstruction run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 68505299
+
   reproduction:
     status: integrated
     reference_type: author-released-raw-checkpoints-plus-standard-artifact-batch
@@ -45,6 +41,9 @@ model:
   N: 256
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: msssim-l873
   state_dict_key: state_dict
@@ -67,26 +66,32 @@ eval:
 
 multi_run:
   msssim-l24:
+    hub: ICCV25-HPCM/base-msssim-l24.caext.pth
     run_id: msssim-l24
     card: {lambda: 2.4}
     standard: weights/hpcm/base-msssim-l24.caext.pth
   msssim-l458:
+    hub: ICCV25-HPCM/base-msssim-l458.caext.pth
     run_id: msssim-l458
     card: {lambda: 4.58}
     standard: weights/hpcm/base-msssim-l458.caext.pth
   msssim-l873:
+    hub: ICCV25-HPCM/base-msssim-l873.caext.pth
     run_id: msssim-l873
     card: {lambda: 8.73}
     standard: weights/hpcm/base-msssim-l873.caext.pth
   msssim-l1664:
+    hub: ICCV25-HPCM/base-msssim-l1664.caext.pth
     run_id: msssim-l1664
     card: {lambda: 16.64}
     standard: weights/hpcm/base-msssim-l1664.caext.pth
   msssim-l3173:
+    hub: ICCV25-HPCM/base-msssim-l3173.caext.pth
     run_id: msssim-l3173
     card: {lambda: 31.73}
     standard: weights/hpcm/base-msssim-l3173.caext.pth
   msssim-l605:
+    hub: ICCV25-HPCM/base-msssim-l605.caext.pth
     run_id: msssim-l605
     card: {lambda: 60.5}
     standard: weights/hpcm/base-msssim-l605.caext.pth
@@ -94,7 +99,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_hpcm_checkpoint.py
+      file: tools/checkpoints/converters/hpcm.py
       function: convert_upstream_hpcm_base_state_dict
     load: {strict: true}
     update: {force: true}

@@ -11,22 +11,22 @@ The AuxT-specific :class:`compressai.models._helpers.auxt.WLS` /
 :class:`~compressai.models._helpers.auxt.iWLS` blocks (Li et al., ICLR
 2025) are built on top of these wrappers but live alongside their
 model-integration helpers in :mod:`compressai.models._helpers.auxt`.
-Install the optional extras with ``pip install compressai[wavelet]``.
+Install the optional extras with ``uv sync --locked --extra wavelet``.
 """
 
 from __future__ import annotations
 
+from .pywavelets import (
+    PyWaveletsDWT2D,
+    PyWaveletsIDWT2D,
+    is_pywavelets_available,
+)
 from .wavelet import (
     DWT2D,
     DWT_2D,
     IDWT2D,
     IDWT_2D,
     is_pytorch_wavelets_available,
-)
-from .pywavelets import (
-    PyWaveletsDWT2D,
-    PyWaveletsIDWT2D,
-    is_pywavelets_available,
 )
 
 __all__ = [

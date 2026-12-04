@@ -1,17 +1,17 @@
 import hashlib
 import math
 import os
-import tomllib
 
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import tomllib
 import torch
 
-from my import eval_v3
-from my.model_zoo import expand_multi_run, load_config, load_standard_model
-
+from compressai.checkpoints import load_standard_model
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, load_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 QARV_PLAN = PROJECT_ROOT / "conf" / "plan" / "qarv-base-mse.yaml"
@@ -19,13 +19,13 @@ QARV_RAW = PROJECT_ROOT / "weights" / "raw" / "qarv" / "qarv_base-2022-dec-12.pt
 QARV_STANDARD = PROJECT_ROOT / "weights" / "qarv" / "qarv-base.caext.pth"
 
 
-def test_qarv_card_is_one_complete_cuda_variable_rate_curve_with_an_isolated_uv_group():
+def test_qarv_card_is_one_complete_cuda_variable_rate_curve_with_base_runtime():
     config = load_config(QARV_PLAN)
     points = dict(expand_multi_run(config))
 
     assert config["id"] == "qarv"
     assert config["card"]["objective"] == "mse"
-    assert config["card"]["runtime"]["uv_group"] == "lic-qarv"
+    assert config["card"]["runtime"]["uv_group"] == "none"
     assert config["eval"]["required_device"] == "cuda"
     assert config["eval"]["input_multiple"] == 64
     assert config["eval"]["padding"] == "trailing"
@@ -171,8 +171,14 @@ def test_qarv_card_dispatches_every_label_to_actual_and_estimate(monkeypatch):
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

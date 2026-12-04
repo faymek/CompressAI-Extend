@@ -1,28 +1,26 @@
-import tomllib
-
 from collections import OrderedDict
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import tomllib
 import torch
 
-from my import eval_v3
-from my.model_zoo import expand_multi_run, load_config
-
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, load_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FLIC_PLAN = PROJECT_ROOT / "conf" / "plan" / "flic-mse.yaml"
 
 
-def test_flic_card_is_one_complete_cuda_mse_curve_with_isolated_uv_group():
+def test_flic_card_is_one_complete_cuda_mse_curve_with_bundled_coder():
     config = load_config(FLIC_PLAN)
     points = dict(expand_multi_run(config))
 
     assert config["id"] == "flic"
     assert config["card"]["objective"] == "mse"
-    assert config["card"]["runtime"]["uv_group"] == "lic-flic"
+    assert config["card"]["runtime"]["uv_group"] == "none"
     assert config["eval"]["required_device"] == "cuda"
     assert config["eval"]["input_multiple"] == 256
     assert config["eval"]["padding"] == "symmetric"
@@ -202,8 +200,14 @@ def test_flic_card_dispatches_every_label_to_actual_and_estimate(monkeypatch):
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

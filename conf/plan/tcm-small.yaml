@@ -25,19 +25,6 @@ card:
 
   model_profile:
     parameters: 45585872
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
-
-  rd_summary:
-    bd_rate:
-      status: pending
-      value_percent: null
-      anchor: null
-      dataset: Kodak
-      metric: psnr
 
   reproduction:
     status: integrated
@@ -60,33 +47,42 @@ model:
   max_support_slices: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l025
 
 multi_run:
   mse-l0025:
+    hub: CVPR23-TCM/small-mse-l0025.caext.pth
     lambda: 0.0025
     standard: weights/tcm/small-mse-l0025.caext.pth
   mse-l0035:
+    hub: CVPR23-TCM/small-mse-l0035.caext.pth
     lambda: 0.0035
     standard: weights/tcm/small-mse-l0035.caext.pth
   mse-l0067:
+    hub: CVPR23-TCM/small-mse-l0067.caext.pth
     lambda: 0.0067
     standard: weights/tcm/small-mse-l0067.caext.pth
   mse-l013:
+    hub: CVPR23-TCM/small-mse-l013.caext.pth
     lambda: 0.013
     standard: weights/tcm/small-mse-l013.caext.pth
   mse-l025:
+    hub: CVPR23-TCM/small-mse-l025.caext.pth
     lambda: 0.025
     standard: weights/tcm/small-mse-l025.caext.pth
   mse-l05:
+    hub: CVPR23-TCM/small-mse-l05.caext.pth
     lambda: 0.05
     standard: weights/tcm/small-mse-l05.caext.pth
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_tcm_checkpoint.py
+      file: tools/checkpoints/converters/tcm.py
       function: convert_upstream_tcm_state_dict
     load:
       allowed_missing_suffixes: [relative_position_index]

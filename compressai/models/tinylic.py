@@ -804,7 +804,6 @@ class TinyLIC(CompressionModel):
         y_likelihood = []
 
         for slice_index, y_slice in enumerate(y_slices):
-
             if slice_index == 0:
                 support_slices = torch.cat([params] + y_hat_slices, dim=1)
                 cc_params = self.cc_transforms[slice_index](support_slices)
@@ -992,7 +991,6 @@ class TinyLIC(CompressionModel):
         y_strings = []
 
         for slice_index, y_slice in enumerate(y_slices):
-
             if slice_index == 0:
                 cc_params = self.cc_transforms[slice_index](params)
 
@@ -1280,7 +1278,6 @@ class TinyLIC(CompressionModel):
         decoder.set_stream(y_string)
 
         for slice_index in range(self.num_iters):
-
             if slice_index == 0:
                 cc_params = self.cc_transforms[slice_index](params)
 

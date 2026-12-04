@@ -25,21 +25,14 @@ card:
 
   model_profile:
     parameters:
-      q1-q5: 5075843
-      q6-q8: 11816323
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
-
-  rd_summary:
-    bd_rate:
-      status: pending
-      value_percent: null
-      anchor: null
-      dataset: Kodak
-      metric: ms-ssim
+      q1: 5075843
+      q2: 5075843
+      q3: 5075843
+      q4: 5075843
+      q5: 5075843
+      q6: 11816323
+      q7: 11816323
+      q8: 11816323
 
   reproduction:
     status: fully-integrated
@@ -113,34 +106,45 @@ model:
   M: 192
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: q1
 
 multi_run:
   q1:
+    hub: ICLR18-ScaleHyperprior/msssim-q1.caext.pth
     quality: 1
     standard: weights/bmshj2018-hyperprior/msssim-q1.caext.pth
   q2:
+    hub: ICLR18-ScaleHyperprior/msssim-q2.caext.pth
     quality: 2
     standard: weights/bmshj2018-hyperprior/msssim-q2.caext.pth
   q3:
+    hub: ICLR18-ScaleHyperprior/msssim-q3.caext.pth
     quality: 3
     standard: weights/bmshj2018-hyperprior/msssim-q3.caext.pth
   q4:
+    hub: ICLR18-ScaleHyperprior/msssim-q4.caext.pth
     quality: 4
     standard: weights/bmshj2018-hyperprior/msssim-q4.caext.pth
   q5:
+    hub: ICLR18-ScaleHyperprior/msssim-q5.caext.pth
     quality: 5
     standard: weights/bmshj2018-hyperprior/msssim-q5.caext.pth
   q6:
+    hub: ICLR18-ScaleHyperprior/msssim-q6.caext.pth
     quality: 6
     model: {N: 192, M: 320}
     standard: weights/bmshj2018-hyperprior/msssim-q6.caext.pth
   q7:
+    hub: ICLR18-ScaleHyperprior/msssim-q7.caext.pth
     quality: 7
     model: {N: 192, M: 320}
     standard: weights/bmshj2018-hyperprior/msssim-q7.caext.pth
   q8:
+    hub: ICLR18-ScaleHyperprior/msssim-q8.caext.pth
     quality: 8
     model: {N: 192, M: 320}
     standard: weights/bmshj2018-hyperprior/msssim-q8.caext.pth
@@ -148,7 +152,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_bmshj2018_checkpoint.py
+      file: tools/checkpoints/converters/bmshj2018.py
       function: convert_bmshj2018_state_dict
   q1:
     source:

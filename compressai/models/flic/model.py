@@ -381,8 +381,8 @@ def _range_coder_types() -> tuple[type, type]:
         from range_coder import RangeDecoder, RangeEncoder
     except ModuleNotFoundError as error:
         raise ModuleNotFoundError(
-            "FLIC actual coding requires range-coder==1.1. "
-            "Run `uv sync --group lic-flic` (or `uv run --group lic-flic ...`)."
+            "FLIC's author-stream diagnostic backend requires range-coder==1.1. "
+            "Run `uv sync --locked --no-default-groups --group eval --group lic-flic`."
         ) from error
     return RangeEncoder, RangeDecoder
 

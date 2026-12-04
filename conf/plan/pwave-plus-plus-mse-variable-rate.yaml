@@ -1,0 +1,127 @@
+# One self-contained MSE / PSNR card for the released pWave++ image checkpoint.
+id: pwave-plus-plus
+run_id: mse-variable-rate
+
+card:
+  name: "pWave++: Efficient Learned Wavelet Image Coding"
+  family: pwave-plus-plus
+  aliases: [pWave, pWave++, Learned-pMCTF]
+  release: author-maintained-pmctf-image-checkpoint-2025-12
+  variant: four-level-learned-lifting-parallel-context-variable-rate
+  objective: mse
+  curve_metric: psnr
+  paper: https://arxiv.org/abs/2405.12631
+  implementation:
+    url: https://github.com/FAU-LMS/Learned-pMCTF
+    revision: 829d3ad8bbcab72a1791994928ad3afc3806dd9b
+    license: BSD-3-Clause-FAU-LMS-2024
+    provenance: author-maintained-pmctf-code-and-public-pwave-epoch30-image-checkpoint
+  runtime:
+    uv_group: none
+    required_command: "uv run --no-sync"
+    third_party_compute: "none in the integrated model; it uses native CompressAI rANS. The optional lic-pwave group supplies Ninja for the author MLCodec diagnostic; timm is already a base dependency."
+    native_extension: none
+    actual_coding: "One native CompressAI buffered-rANS payload: autoregressive LL symbols followed by four parallel checkerboard passes for each LH/HL/HH subband in source coding order. shape={height,width,channels,q_index} is research syntax metadata, excluded from payload bpp."
+    device_boundary: "Learned lifting, context analysis, CDF-index selection and reconstruction run on CUDA; CompressAI rANS operates at its normal CPU entropy-coder boundary."
+    compatibility_boundary: "The author container writes 16 bytes of H/W/channel/stream-length syntax around its C++ rANS payload. This card measures only standard strings; the raw checkpoint and architecture are direct, but author-container byte identity is not claimed."
+  model_profile:
+    parameters: 31490468
+
+  reproduction:
+    status: candidate
+    reference_type: author-source-fixed-cuda-forward-diagnostic-and-paper-protocol
+    reference_protocol: "The author image path uses RGB channels as a batch of independent 0–255 single-channel transforms, right/bottom zero pads to 64, applies four learned lifting levels, and uses a 16-byte author container header. Its published pWave++ discussion reports a speed/RD trade-off against iWave++; target standard bpp excludes header syntax under this repository's research convention."
+    source_equivalence: "Diagnostic only: fixed CUDA 64×64 q10 source/target released-forward graph matches x_hat and bpp exactly after direct raw strict load. Standard estimate uses decoder-equivalent LL materialization so actual/estimate quality is tested under one target coding contract."
+    standard_batch: {status: pending, result: null, sha256: null, records: null}
+    integrated_points: []
+    remaining_points: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20]
+
+model:
+  type: compressai.models.pwave.PWavePlusPlus
+  bitdepth: 8
+  decomp_levels: 4
+  lossy: true
+
+load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: ICIP24-pWave++/pwave-plus-plus-mse-variable-rate.caext.pth
+  prepare_pretrained: true
+  default: q0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 64
+  min_input_size: 64
+  padding: trailing
+  padding_mode: constant
+  metric_round_to_8bit: false
+  actual_coding_protocol: standard
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q0:  {run_id: mse-variable-rate, runtime: {q_index: 0},  card: {q_index: 0},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q1:  {run_id: mse-variable-rate, runtime: {q_index: 1},  card: {q_index: 1},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q2:  {run_id: mse-variable-rate, runtime: {q_index: 2},  card: {q_index: 2},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q3:  {run_id: mse-variable-rate, runtime: {q_index: 3},  card: {q_index: 3},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q4:  {run_id: mse-variable-rate, runtime: {q_index: 4},  card: {q_index: 4},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q5:  {run_id: mse-variable-rate, runtime: {q_index: 5},  card: {q_index: 5},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q6:  {run_id: mse-variable-rate, runtime: {q_index: 6},  card: {q_index: 6},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q7:  {run_id: mse-variable-rate, runtime: {q_index: 7},  card: {q_index: 7},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q8:  {run_id: mse-variable-rate, runtime: {q_index: 8},  card: {q_index: 8},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q9:  {run_id: mse-variable-rate, runtime: {q_index: 9},  card: {q_index: 9},  standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q10: {run_id: mse-variable-rate, runtime: {q_index: 10}, card: {q_index: 10}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q11: {run_id: mse-variable-rate, runtime: {q_index: 11}, card: {q_index: 11}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q12: {run_id: mse-variable-rate, runtime: {q_index: 12}, card: {q_index: 12}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q13: {run_id: mse-variable-rate, runtime: {q_index: 13}, card: {q_index: 13}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q14: {run_id: mse-variable-rate, runtime: {q_index: 14}, card: {q_index: 14}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q15: {run_id: mse-variable-rate, runtime: {q_index: 15}, card: {q_index: 15}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q16: {run_id: mse-variable-rate, runtime: {q_index: 16}, card: {q_index: 16}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q17: {run_id: mse-variable-rate, runtime: {q_index: 17}, card: {q_index: 17}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q18: {run_id: mse-variable-rate, runtime: {q_index: 18}, card: {q_index: 18}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q19: {run_id: mse-variable-rate, runtime: {q_index: 19}, card: {q_index: 19}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+  q20: {run_id: mse-variable-rate, runtime: {q_index: 20}, card: {q_index: 20}, standard: weights/pwave/pwave-plus-plus-mse-variable-rate.caext.pth}
+
+prepare:
+  _defaults:
+    source:
+      path: weights/raw/pwave/pWave_epoch30.pth.tar
+      canonical_filename: pWave_epoch30.pth.tar
+      url: https://drive.google.com/uc?id=1kKZ3unWUJyAvalMF3KoRN5ZshVAtNwdf
+      sha256: fc3268f66e099b554373b02cad2edb795ded8d94ac4ebb4a7007bb59b5571be3
+      state_dict_key: null
+      weights_only: true
+    load: {strict: true}
+    update: {force: true}
+    smoke: {size: 64}
+  q0: {}
+  q1: {}
+  q2: {}
+  q3: {}
+  q4: {}
+  q5: {}
+  q6: {}
+  q7: {}
+  q8: {}
+  q9: {}
+  q10: {}
+  q11: {}
+  q12: {}
+  q13: {}
+  q14: {}
+  q15: {}
+  q16: {}
+  q17: {}
+  q18: {}
+  q19: {}
+  q20: {}

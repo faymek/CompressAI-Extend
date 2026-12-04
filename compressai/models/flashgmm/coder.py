@@ -7,7 +7,6 @@ from typing import Final
 import numpy as np
 import torch
 
-
 APPROXIMATION_MODES: Final = {
     "polya": 0,
     "a-and-s": 1,

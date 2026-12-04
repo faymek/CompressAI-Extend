@@ -6,9 +6,8 @@ from types import SimpleNamespace
 import pytest
 import torch
 
-from my import eval_v3
-from my.model_zoo import load_config
-
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import load_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 HPCM_PLAN = PROJECT_ROOT / "conf" / "plan" / "hpcm-base-mse.yaml"
@@ -55,7 +54,7 @@ def test_hpcm_card_is_one_complete_mse_curve():
         assert point["prepare"]["source"]["sha256"]
         assert point["prepare"]["source"]["state_dict_key"] is None
         assert point["prepare"]["converter"] == {
-            "file": "examples/convert_hpcm_checkpoint.py",
+            "file": "tools/checkpoints/converters/hpcm.py",
             "function": "convert_upstream_hpcm_base_state_dict",
         }
         assert point["prepare"]["load"]["strict"] is True
@@ -81,8 +80,14 @@ def test_hpcm_card_dispatches_every_label_to_actual_and_estimate(monkeypatch):
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]
@@ -123,7 +128,7 @@ def test_hpcm_msssim_card_is_an_independent_complete_curve():
         assert point["prepare"]["source"]["sha256"]
         assert point["prepare"]["source"]["state_dict_key"] is None
         assert point["prepare"]["converter"] == {
-            "file": "examples/convert_hpcm_checkpoint.py",
+            "file": "tools/checkpoints/converters/hpcm.py",
             "function": "convert_upstream_hpcm_base_state_dict",
         }
         assert point["prepare"]["load"]["strict"] is True
@@ -149,8 +154,14 @@ def test_hpcm_msssim_card_dispatches_every_label_to_actual_and_estimate(monkeypa
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]
@@ -176,7 +187,7 @@ def test_hpcm_raw_converter_strict_loads_and_actual_roundtrips_when_enabled():
         pytest.skip("released HPCM raw checkpoint is not available")
 
     from compressai.models.hpcm import HPCMBase
-    from examples.convert_hpcm_checkpoint import convert_upstream_hpcm_base_state_dict
+    from tools.checkpoints.converters.hpcm import convert_upstream_hpcm_base_state_dict
 
     raw = torch.load(HPCM_RAW_L013, map_location="cpu", weights_only=True)
     model = HPCMBase().cuda().eval()

@@ -17,17 +17,13 @@ card:
     provenance: author-release
   runtime:
     uv_group: lic-cmic
-    required_command: "uv run --group eval --group lic-cmic"
+    required_command: "uv run --no-sync"
     third_party_compute: "mamba-ssm selective_scan CUDA extension; PyWavelets fixed Haar filters"
     native_extension: mamba-ssm selective_scan
     device_boundary: "Network transforms and selective scan run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 69797801
+
   reproduction:
     status: integrated
     reference_type: author-readme-rd-values-with-actual-estimate-protocol-qualification
@@ -43,6 +39,9 @@ model:
   groups: [16, 16, 32, 64, 192]
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   skip_prepare_smoke: true
   default: mse-l013
@@ -66,30 +65,37 @@ eval:
 
 multi_run:
   mse-l0017:
+    hub: ICLR26-CMIC/mse-l0017.caext.pth
     run_id: mse-l0017
     card: {lambda: 0.0017}
     standard: weights/cmic/mse-l0017.caext.pth
   mse-l0025:
+    hub: ICLR26-CMIC/mse-l0025.caext.pth
     run_id: mse-l0025
     card: {lambda: 0.0025}
     standard: weights/cmic/mse-l0025.caext.pth
   mse-l0035:
+    hub: ICLR26-CMIC/mse-l0035.caext.pth
     run_id: mse-l0035
     card: {lambda: 0.0035}
     standard: weights/cmic/mse-l0035.caext.pth
   mse-l0067:
+    hub: ICLR26-CMIC/mse-l0067.caext.pth
     run_id: mse-l0067
     card: {lambda: 0.0067}
     standard: weights/cmic/mse-l0067.caext.pth
   mse-l013:
+    hub: ICLR26-CMIC/mse-l013.caext.pth
     run_id: mse-l013
     card: {lambda: 0.013}
     standard: weights/cmic/mse-l013.caext.pth
   mse-l025:
+    hub: ICLR26-CMIC/mse-l025.caext.pth
     run_id: mse-l025
     card: {lambda: 0.025}
     standard: weights/cmic/mse-l025.caext.pth
   mse-l05:
+    hub: ICLR26-CMIC/mse-l05.caext.pth
     run_id: mse-l05
     card: {lambda: 0.05}
     standard: weights/cmic/mse-l05.caext.pth

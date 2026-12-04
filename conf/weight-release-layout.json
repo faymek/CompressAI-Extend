@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "description": "Local standard-checkpoint naming layout; not a redistribution approval. Journal years follow the cited issue or author bibliography; release variants remain separate.",
+  "folders": {
+    "auxt": {
+      "destination": "ICLR25-AuxT",
+      "evidence": "https://arxiv.org/abs/2501.13751"
+    },
+    "bmshj2018-hyperprior": {
+      "destination": "ICLR18-ScaleHyperprior",
+      "evidence": "conf/plan/bmshj2018-hyperprior.yaml"
+    },
+    "cca": {
+      "destination": "NeurIPS24-CCA",
+      "evidence": "conf/plan/cca-mse.yaml"
+    },
+    "cheng2020-attn": {
+      "destination": "CVPR20-Cheng2020-Attention",
+      "evidence": "conf/plan/cheng2020-attn.yaml"
+    },
+    "cmic": {
+      "destination": "ICLR26-CMIC",
+      "evidence": "conf/plan/cmic-mse.yaml"
+    },
+    "dcae": {
+      "destination": "CVPR25-DCAE",
+      "evidence": "https://openaccess.thecvf.com/content/CVPR2025/html/Lu_Learned_Image_Compression_with_Dictionary-based_Entropy_Model_CVPR_2025_paper.html"
+    },
+    "dcvc-uf": {
+      "destination": "CVPR26-DCVC-UF-Intra",
+      "evidence": "conf/plan/dcvc-uf-intra-mse.yaml"
+    },
+    "deephq": {
+      "destination": "TOMM25-DeepHQ",
+      "evidence": "https://github.com/JooyoungLeeETRI/DeepHQ",
+      "note": "2025 follows the author's bibliography; journal issue metadata can differ."
+    },
+    "dpict": {
+      "destination": "CVPR22-DPICT",
+      "evidence": "conf/plan/dpict-mse-progressive.yaml"
+    },
+    "efficient-pic": {
+      "destination": "WACV25-EfficientPIC",
+      "evidence": "conf/plan/efficient-pic-progressive-mse.yaml"
+    },
+    "elic-chandelier": {
+      "destination": "CVPR22-ELIC/chandelier",
+      "evidence": "conf/plan/elic-chandelier.yaml",
+      "note": "Keep the third-party Chandelier variant explicit."
+    },
+    "entroformer": {
+      "destination": "ICLR22-Entroformer",
+      "evidence": "conf/plan/entroformer-unidirectional-mse.yaml"
+    },
+    "evc": {
+      "destination": "ICLR23-EVC",
+      "evidence": "conf/plan/evc-ll-mse.yaml"
+    },
+    "flashgmm": {
+      "destination": "VCIP25-FlashGMM",
+      "evidence": "conf/plan/flashgmm-cheng2020-gmmv2-mse.yaml"
+    },
+    "flic": {
+      "destination": "ICLR24-FTIC",
+      "evidence": "conf/plan/flic-mse.yaml",
+      "note": "The local compatibility name FLIC refers to FTIC."
+    },
+    "glic": {
+      "destination": "CVPR26-GLIC",
+      "evidence": "conf/plan/glic-mse.yaml"
+    },
+    "hpcm": {
+      "destination": "ICCV25-HPCM",
+      "evidence": "conf/plan/hpcm-base-mse.yaml"
+    },
+    "invcompress": {
+      "destination": "MM21-InvCompress",
+      "evidence": "https://arxiv.org/abs/2108.03690"
+    },
+    "iwave": {
+      "destination": "TPAMI22-iWave++",
+      "evidence": "https://doi.org/10.1109/TPAMI.2020.3026003",
+      "note": "2022 issue year, distinct from 2020 early publication; files are reference-software variants."
+    },
+    "lalic": {
+      "destination": "CVPR25-LALIC",
+      "evidence": "conf/plan/lalic-mse.yaml"
+    },
+    "mambaic": {
+      "destination": "CVPR25-MambaIC",
+      "evidence": "conf/plan/mambaic-mse.yaml"
+    },
+    "mbt2018": {
+      "destination": "NeurIPS18-JointAutoregressiveHyperprior",
+      "evidence": "conf/plan/mbt2018.yaml"
+    },
+    "mlicpp-2023-old": {
+      "destination": "TOMM25-MLIC++/legacy-2023",
+      "evidence": "conf/plan/mlicpp-mse-l025.yaml",
+      "note": "2023 author-release snapshot; grouped under the later journal family, not claimed to be the 2025 checkpoint."
+    },
+    "mlicpp": {
+      "destination": "TOMM25-MLIC++/updated",
+      "evidence": "conf/plan/mlicpp-mse-l025.yaml"
+    },
+    "msinn": {
+      "destination": "TMM25-MSINN",
+      "evidence": "https://arxiv.org/abs/2503.21284"
+    },
+    "pwave": {
+      "destination": "ICIP24-pWave++",
+      "evidence": "https://arxiv.org/abs/2405.12631"
+    },
+    "qarv": {
+      "destination": "TPAMI24-QARV",
+      "evidence": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10757761/",
+      "note": "January 2024 journal issue; not the 2023 DOI year."
+    },
+    "qvrf": {
+      "destination": "ICIP23-QVRF",
+      "evidence": "https://rc.signalprocessingsociety.org/conferences/icip-2023/spsicip23vid0266"
+    },
+    "stf": {
+      "destination": "CVPR22-STF",
+      "evidence": "conf/plan/stf-mse.yaml"
+    },
+    "tcm": {
+      "destination": "CVPR23-TCM",
+      "evidence": "conf/plan/tcm-small.yaml"
+    },
+    "tinylic": {
+      "destination": "arXiv22-TinyLIC",
+      "evidence": "https://github.com/lumingzzz/TinyLIC",
+      "note": "Author repository cites arXiv:2204.11448; no unverified conference assigned."
+    },
+    "weconvene": {
+      "destination": "ECCV24-WeConvene",
+      "evidence": "conf/plan/weconvene-mse.yaml"
+    }
+  },
+  "excluded_sources": {
+    "weights/tcm/mse-l025.caext.pth": {
+      "reason": "Superseded TCM artifact: legacy model_id=tcm, no current model definition; same raw source as current Small artifact.",
+      "replaced_by": "weights/tcm/small-mse-l025.caext.pth",
+      "evidence": "build/release-exclusions-review.json"
+    },
+    "weights/glic/mse-l0017.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l0017.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    },
+    "weights/glic/mse-l0035.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l0035.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    },
+    "weights/glic/mse-l0067.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l0067.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    },
+    "weights/glic/mse-l013.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l013.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    },
+    "weights/glic/mse-l025.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l025.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    },
+    "weights/glic/mse-l05.caext.pth": {
+      "reason": "Historical exact-backend artifact superseded by native-wavelet conversion; retained for audit, not a byte-identical duplicate.",
+      "replaced_by": "weights/glic/native-wavelets/mse-l05.caext.pth",
+      "evidence": "docs/reproduction-results.md#2026-07-20--glic-mse-q1q6"
+    }
+  }
+}

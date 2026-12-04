@@ -1,12 +1,6 @@
 .DEFAULT_GOAL := help
 
-PYTORCH_DOCKER_IMAGE = pytorch/pytorch:1.8.1-cuda11.1-cudnn8
-PYTHON_DOCKER_IMAGE = python:3.8-buster
-
-GIT_DESCRIBE = $(shell git describe --first-parent)
-ARCHIVE = compressai.tar.gz
-
-src_dirs := compressai tests examples docs
+src_dirs := compressai tests examples docs tools
 
 .PHONY: help
 help: ## Show this message
@@ -15,7 +9,7 @@ help: ## Show this message
 
 
 # Check style and linting
-.PHONY: check-ruff-format check-ruff-organize-imports check-ruff-lint check-mypy static-analysis
+.PHONY: check-ruff-format check-ruff-organize-imports check-ruff-lint static-analysis
 
 check-ruff-format: ## Run ruff format checks
 	@echo "--> Running ruff format checks"
@@ -29,11 +23,7 @@ check-ruff-lint: ## Run ruff lint checks
 	@echo "--> Running ruff lint checks"
 	@ruff check $(src_dirs)
 
-check-mypy: ## Run mypy checks
-	@echo "--> Running mypy checks"
-	@mypy
-
-static-analysis: check-ruff-format check-ruff-organize-imports check-ruff-lint # check-mypy ## Run all static checks
+static-analysis: check-ruff-format check-ruff-organize-imports check-ruff-lint ## Run all static checks
 
 
 # Apply styling
@@ -65,27 +55,3 @@ coverage: ## Run coverage
 docs: ## Build docs
 	@echo "--> Building docs"
 	@cd docs && SPHINXOPTS="-W" make html
-
-
-# Docker images
-.PHONY: docker docker-cpu
-docker: ## Build docker image
-	@git archive --format=tar.gz HEAD > docker/${ARCHIVE}
-	@cd docker && \
-		docker build \
-		--build-arg PYTORCH_IMAGE=${PYTORCH_DOCKER_IMAGE} \
-		--build-arg WITH_JUPYTER=0 \
-		--progress=auto \
-		-t compressai:${GIT_DESCRIBE} .
-	@rm docker/${ARCHIVE}
-
-docker-cpu: ## Build docker image (cpu only)
-	@git archive --format=tar.gz HEAD > docker/${ARCHIVE}
-	@cd docker && \
-		docker build \
-		-f Dockerfile.cpu \
-		--build-arg BASE_IMAGE=${PYTHON_DOCKER_IMAGE} \
-		--build-arg WITH_JUPYTER=0 \
-		--progress=auto \
-		-t compressai:${GIT_DESCRIBE}-cpu .
-	@rm docker/${ARCHIVE}

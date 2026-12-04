@@ -30,13 +30,8 @@ card:
     status: unavailable
     reason: No paper-author checkpoint for the reported MS-SSIM curve is publicly available.
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
-      reason: Deferred inventory metadata; no complexity measurement is run in this pass.
+    parameters: 32074200
+
   reproduction:
     status: waiting-weight
     reference_type: unavailable

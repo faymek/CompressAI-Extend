@@ -7,10 +7,9 @@ from pathlib import Path
 import pytest
 import torch
 
+from compressai.model_config import expand_multi_run, load_config
 from compressai.models.flashgmm import FlashGMMCheng2020AnchorCheckerboardGMMv2
 from compressai.models.flashgmm import coder as flashgmm_coder
-from my.model_zoo import expand_multi_run, load_config
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLAN_PATH = PROJECT_ROOT / "conf/plan/flashgmm-cheng2020-gmmv2-mse.yaml"

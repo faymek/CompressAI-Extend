@@ -54,7 +54,7 @@ def _require_pytorch_wavelets() -> None:
         return
     raise ModuleNotFoundError(
         "Wavelet layers require the optional dependency `pytorch_wavelets`. "
-        "Install it via `pip install compressai[wavelet]`."
+        "Install it via `uv sync --locked --extra wavelet`."
     ) from _PYTORCH_WAVELETS_IMPORT_ERROR
 
 

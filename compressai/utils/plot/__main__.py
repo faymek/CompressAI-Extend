@@ -128,7 +128,7 @@ def plotly_plt(
         import plotly.io as pio
     except ImportError:
         raise SystemExit(
-            "Unable to import plotly, install with: pip install pandas plotly"
+            "Unable to import plotly, install with: uv pip install pandas plotly"
         )
 
     fig = go.Figure()

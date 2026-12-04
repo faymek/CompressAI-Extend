@@ -1,6 +1,5 @@
 import hashlib
 import os
-import tomllib
 
 from math import log10
 from pathlib import Path
@@ -8,12 +7,14 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import tomllib
 import torch
 
 from PIL import Image
 
-from my import eval_v3
-from my.model_zoo import expand_multi_run, load_config, load_standard_model
+from compressai.checkpoints import load_standard_model
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, load_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TINYLIC_PLAN = PROJECT_ROOT / "conf" / "plan" / "tinylic-mse.yaml"
@@ -22,12 +23,7 @@ TINYLIC_Q1 = (
     PROJECT_ROOT / "weights" / "raw" / "tinylic" / "mse" / "checkpoint_q1.pth.tar"
 )
 TINYLIC_MSSSIM_Q1 = (
-    PROJECT_ROOT
-    / "weights"
-    / "raw"
-    / "tinylic"
-    / "msssim"
-    / "checkpoint_q1.pth.tar"
+    PROJECT_ROOT / "weights" / "raw" / "tinylic" / "msssim" / "checkpoint_q1.pth.tar"
 )
 TINYLIC_KODIM01 = PROJECT_ROOT / "data" / "Kodak" / "kodim01.png"
 TINYLIC_KODIM04 = PROJECT_ROOT / "data" / "Kodak" / "kodim04.png"
@@ -257,9 +253,9 @@ def test_tinylic_msssim_portrait_actual_roundtrip_matches_forward_when_enabled()
     with torch.no_grad():
         forward = model(tensor)["x_hat"].clamp_(0, 1)
         encoded = model.compress(tensor)
-        decoded = model.decompress(encoded["strings"], encoded["shape"])["x_hat"].clamp_(
-            0, 1
-        )
+        decoded = model.decompress(encoded["strings"], encoded["shape"])[
+            "x_hat"
+        ].clamp_(0, 1)
     torch.cuda.synchronize()
 
     def psnr(value):
@@ -315,8 +311,14 @@ def test_tinylic_card_dispatches_every_label_to_actual_and_estimate(monkeypatch)
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]
@@ -349,8 +351,14 @@ def test_tinylic_msssim_card_dispatches_every_label_to_actual_and_estimate(
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

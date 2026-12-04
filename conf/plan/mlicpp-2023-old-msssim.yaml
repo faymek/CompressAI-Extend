@@ -13,6 +13,9 @@ card:
     revision: 4aa9d2a512eb9db382172058e6c278fb0d376e17
     license: Apache-2.0
     provenance: author-release-2023-09
+  model_profile:
+    parameters: 116716928
+
   reproduction:
     status: fully-integrated
     validated_points: [msssim-l24, msssim-l458, msssim-l873, msssim-l1664, msssim-l3173, msssim-l605]
@@ -64,21 +67,24 @@ model:
   context_window: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: msssim-l1664
 
 multi_run:
-  msssim-l24: {lambda: 2.4, standard: weights/mlicpp-2023-old/msssim-l24.caext.pth}
-  msssim-l458: {lambda: 4.58, standard: weights/mlicpp-2023-old/msssim-l458.caext.pth}
-  msssim-l873: {lambda: 8.73, standard: weights/mlicpp-2023-old/msssim-l873.caext.pth}
-  msssim-l1664: {lambda: 16.64, standard: weights/mlicpp-2023-old/msssim-l1664.caext.pth}
-  msssim-l3173: {lambda: 31.73, standard: weights/mlicpp-2023-old/msssim-l3173.caext.pth}
-  msssim-l605: {lambda: 60.5, standard: weights/mlicpp-2023-old/msssim-l605.caext.pth}
+  msssim-l24: {hub: TOMM25-MLIC++/legacy-2023/msssim-l24.caext.pth, lambda: 2.4, standard: weights/mlicpp-2023-old/msssim-l24.caext.pth}
+  msssim-l458: {hub: TOMM25-MLIC++/legacy-2023/msssim-l458.caext.pth, lambda: 4.58, standard: weights/mlicpp-2023-old/msssim-l458.caext.pth}
+  msssim-l873: {hub: TOMM25-MLIC++/legacy-2023/msssim-l873.caext.pth, lambda: 8.73, standard: weights/mlicpp-2023-old/msssim-l873.caext.pth}
+  msssim-l1664: {hub: TOMM25-MLIC++/legacy-2023/msssim-l1664.caext.pth, lambda: 16.64, standard: weights/mlicpp-2023-old/msssim-l1664.caext.pth}
+  msssim-l3173: {hub: TOMM25-MLIC++/legacy-2023/msssim-l3173.caext.pth, lambda: 31.73, standard: weights/mlicpp-2023-old/msssim-l3173.caext.pth}
+  msssim-l605: {hub: TOMM25-MLIC++/legacy-2023/msssim-l605.caext.pth, lambda: 60.5, standard: weights/mlicpp-2023-old/msssim-l605.caext.pth}
 
 prepare:
   _defaults:
     converter:
-      file: examples/convert_mlic_checkpoint.py
+      file: tools/checkpoints/converters/mlic.py
       function: convert_upstream_mlicpp_state_dict
     load:
       allowed_missing_suffixes: [relative_position_index]

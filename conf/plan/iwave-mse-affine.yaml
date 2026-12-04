@@ -1,0 +1,206 @@
+# One self-contained iWave++ MSE curve for the published affine q3–q12
+# checkpoints. The non-affine q0–q2 topology is deliberately another card.
+id: iwave
+run_id: mse-affine
+
+card:
+  name: "iWave++: IEEE 1857.11 learned-wavelet reference MSE (affine)"
+  family: iwave
+  aliases: [iWave, iWave++, IEEE-1857.11]
+  release: author-github-reference-software
+  variant: lossy-rgb-mse-affine-wavelet-q3-q12
+  objective: mse
+  curve_metric: psnr
+  paper: https://doi.org/10.1109/TPAMI.2020.3026003
+  implementation:
+    url: https://github.com/iWave/iwave
+    revision: 8a5387fedddbd4418df7b57051918e6ced0f0b9c
+    license: BSD-style-reference-software-third-party-and-patent-notice-retained
+    provenance: official-author-reference-software-in-repository-mse-checkpoints
+  runtime:
+    uv_group: none
+    required_command: "uv run --no-sync"
+    third_party_compute: "none in the target graph; the author-source Torch-1.6-era diagnostic uses a separate legacy environment."
+    native_extension: none
+    actual_coding: "Reference IEEE 1857.11 lossy container: dynamic per-subband 1e6-quantized PixelCNN frequencies and the embedded Nayuki arithmetic coder."
+    device_boundary: "Wavelet transforms, PixelCNN probability analysis, post-processing, and reconstruction run on CUDA. The model-local arithmetic coder and dynamic frequency-table bookkeeping are the intentional CPU boundary; no native CompressAI rANS substitute is used."
+  model_profile:
+    parameters: 19608665
+
+  reproduction:
+    status: in-progress
+    reference_type: author-reference-container-and-published-rd-curve
+    reference_protocol: "Default source qp_shift=0 only. The model owns replicate padding to a multiple of 16, carries original H/W and dynamic coefficient bounds in its arithmetic container, reports complete-file bpp over original pixels, and rounds RGB reconstruction to 8-bit before PSNR. The seven-shift variable-rate grid is a different protocol/card."
+    source_equivalence: "Pending optional diagnostic for q3 only; standard-artifact CUDA actual+estimate results are the integration gate."
+    standard_batch:
+      status: pending
+      result: results/iwave-mse-affine.json
+      records: 3300
+    integrated_points: []
+    remaining_points: [q3, q4, q5, q6, q7, q8, q9, q10, q11, q12]
+
+model:
+  type: compressai.models.iwave.IWaveMSE
+  initial_scale: 16.0
+  affine: true
+  model_qp: 3
+  qp_scales: [16.0, 15.0, 17.0, 14.0, 18.0, 13.0, 19.0]
+
+load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+  prepare_pretrained: true
+  skip_prepare_smoke: true
+  default: q3
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  input_multiple: 1
+  padding: trailing
+  padding_mode: replicate
+  min_input_size: 0
+  metric_round_to_8bit: true
+  actual_coding_protocol: file-container
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels-including-reference-container-header
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q3:
+    hub: TPAMI22-iWave++/mse-affine-q3.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 3, lambda: 0.1, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q3.caext.pth
+    model: {initial_scale: 16.0, affine: true, model_qp: 3, qp_scales: [16.0, 15.0, 17.0, 14.0, 18.0, 13.0, 19.0]}
+  q4:
+    hub: TPAMI22-iWave++/mse-affine-q4.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 4, lambda: 0.0625, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q4.caext.pth
+    model: {initial_scale: 16.0, affine: true, model_qp: 4, qp_scales: [16.0, 15.0, 17.0, 14.0, 18.0, 13.0, 19.0]}
+  q5:
+    hub: TPAMI22-iWave++/mse-affine-q5.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 5, lambda: 0.039, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q5.caext.pth
+    model: {initial_scale: 16.0, affine: true, model_qp: 5, qp_scales: [16.0, 15.0, 18.0, 14.0, 20.0, 13.0, 22.0]}
+  q6:
+    hub: TPAMI22-iWave++/mse-affine-q6.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 6, lambda: 0.024, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q6.caext.pth
+    model: {initial_scale: 32.0, affine: true, model_qp: 6, qp_scales: [32.0, 30.0, 33.0, 34.0, 35.0, 36.0, 37.0]}
+  q7:
+    hub: TPAMI22-iWave++/mse-affine-q7.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 7, lambda: 0.015, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q7.caext.pth
+    model: {initial_scale: 32.0, affine: true, model_qp: 7, qp_scales: [32.0, 31.0, 34.0, 30.0, 36.0, 29.0, 38.0]}
+  q8:
+    hub: TPAMI22-iWave++/mse-affine-q8.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 8, lambda: 0.0095, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q8.caext.pth
+    model: {initial_scale: 32.0, affine: true, model_qp: 8, qp_scales: [32.0, 30.0, 36.0, 28.0, 40.0, 26.0, 44.0]}
+  q9:
+    hub: TPAMI22-iWave++/mse-affine-q9.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 9, lambda: 0.006, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q9.caext.pth
+    model: {initial_scale: 64.0, affine: true, model_qp: 9, qp_scales: [64.0, 60.0, 66.0, 56.0, 68.0, 70.0, 72.0]}
+  q10:
+    hub: TPAMI22-iWave++/mse-affine-q10.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 10, lambda: 0.0037, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q10.caext.pth
+    model: {initial_scale: 64.0, affine: true, model_qp: 10, qp_scales: [64.0, 62.0, 70.0, 58.0, 76.0, 54.0, 82.0]}
+  q11:
+    hub: TPAMI22-iWave++/mse-affine-q11.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 11, lambda: 0.002, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q11.caext.pth
+    model: {initial_scale: 64.0, affine: true, model_qp: 11, qp_scales: [64.0, 58.0, 72.0, 52.0, 80.0, 46.0, 88.0]}
+  q12:
+    hub: TPAMI22-iWave++/mse-affine-q12.caext.pth
+    run_id: mse-affine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 12, lambda: 0.0012, qp_shift: 0}
+    standard: weights/iwave/mse-affine-q12.caext.pth
+    model: {initial_scale: 64.0, affine: true, model_qp: 12, qp_scales: [64.0, 56.0, 72.0, 48.0, 80.0, 40.0, 88.0]}
+
+prepare:
+  _defaults:
+    source:
+      url: https://github.com/iWave/iwave/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model
+      state_dict_key: state_dict
+      weights_only: true
+    load: {strict: true}
+    update: {force: false}
+    smoke: {size: 32}
+  q3:
+    source:
+      path: weights/raw/iwave/0.1_mse.pth
+      canonical_filename: 0.1_mse.pth
+      sha256: c1de2e736a10e6d64ac4f9c389ae8a1063b5928f4cdbde36d1daae45d5bd5091
+  q4:
+    source:
+      path: weights/raw/iwave/0.0625_mse.pth
+      canonical_filename: 0.0625_mse.pth
+      sha256: ea9b4f5a362b4f58131b79560e8d069e417872afe6b676c3a3a6d36f97c830a2
+  q5:
+    source:
+      path: weights/raw/iwave/0.039_mse.pth
+      canonical_filename: 0.039_mse.pth
+      sha256: b9251057c8efcd531b556207456dd459450432b0fbf866bec046caf3fb3c6643
+  q6:
+    source:
+      path: weights/raw/iwave/0.024_mse.pth
+      canonical_filename: 0.024_mse.pth
+      sha256: 8311d45173cb20e378481ea489537e291e62caf1be1aa7838bf8dc0be667007c
+  q7:
+    source:
+      path: weights/raw/iwave/0.015_mse.pth
+      canonical_filename: 0.015_mse.pth
+      sha256: 99cd5d01d09c0997bb4983fb37f1619e233bcfe8106cc182daf77b6d802ceec9
+  q8:
+    source:
+      path: weights/raw/iwave/0.0095_mse.pth
+      canonical_filename: 0.0095_mse.pth
+      sha256: 8caea5e9d0ce30a1bf37882e374f2da3ee0211af92cd553a17fae8dcdb4782c6
+  q9:
+    source:
+      path: weights/raw/iwave/0.006_mse.pth
+      canonical_filename: 0.006_mse.pth
+      sha256: e156266f560156db883c0f23d8ee1d998db92cec9bf38e49df9921bcb99930bb
+  q10:
+    source:
+      path: weights/raw/iwave/0.0037_mse.pth
+      canonical_filename: 0.0037_mse.pth
+      sha256: 42ece4b9d18c7dfce695beae152aaf074c5a50f8886eee95d8ce170dd29ef4bb
+  q11:
+    source:
+      path: weights/raw/iwave/0.002_mse.pth
+      canonical_filename: 0.002_mse.pth
+      sha256: 757f881747a2cc03ae3d1298383c4292e78e99ff35ffd1da865abf10ebc5bf16
+  q12:
+    source:
+      path: weights/raw/iwave/0.0012_mse.pth
+      canonical_filename: 0.0012_mse.pth
+      sha256: e13c093bcee080270537f7d78fa84aeb9060d764c360027d06ad958b44024a98

@@ -4,5 +4,5 @@
 
 To run the jupyter notebooks:
 
-* `pip install -U ipython jupyter ipywidgets matplotlib`
+* `uv sync --locked --no-default-groups --group tutorials`
 * `jupyter notebook`

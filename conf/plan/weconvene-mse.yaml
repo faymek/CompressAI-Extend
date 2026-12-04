@@ -17,16 +17,12 @@ card:
     provenance: author-code-and-user-provided-author-checkpoints
   runtime:
     uv_group: lic-weconvene
-    required_command: "uv run --group eval --group lic-weconvene"
+    required_command: "uv run --no-sync"
     third_party_compute: "PyWavelets materializes fixed Haar filters; all DWT/IDWT execution uses PyTorch grouped convolutions."
     device_boundary: "Network transforms and grouped-convolution Haar execution run on CUDA; CompressAI entropy coding and rANS list handling remain on their normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 107147148
+
   reproduction:
     status: integrated
     reference_type: author-readme-rd-arrays-and-source-rerun-l013
@@ -48,6 +44,9 @@ model:
   wavelet: haar
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l013
   state_dict_key: state_dict
@@ -70,26 +69,32 @@ eval:
 
 multi_run:
   mse-l0025:
+    hub: ECCV24-WeConvene/mse-l0025.caext.pth
     run_id: mse-l0025
     card: {lambda: 0.0025}
     standard: weights/weconvene/mse-l0025.caext.pth
   mse-l0035:
+    hub: ECCV24-WeConvene/mse-l0035.caext.pth
     run_id: mse-l0035
     card: {lambda: 0.0035}
     standard: weights/weconvene/mse-l0035.caext.pth
   mse-l0067:
+    hub: ECCV24-WeConvene/mse-l0067.caext.pth
     run_id: mse-l0067
     card: {lambda: 0.0067}
     standard: weights/weconvene/mse-l0067.caext.pth
   mse-l013:
+    hub: ECCV24-WeConvene/mse-l013.caext.pth
     run_id: mse-l013
     card: {lambda: 0.013}
     standard: weights/weconvene/mse-l013.caext.pth
   mse-l025:
+    hub: ECCV24-WeConvene/mse-l025.caext.pth
     run_id: mse-l025
     card: {lambda: 0.025}
     standard: weights/weconvene/mse-l025.caext.pth
   mse-l05:
+    hub: ECCV24-WeConvene/mse-l05.caext.pth
     run_id: mse-l05
     card: {lambda: 0.05}
     standard: weights/weconvene/mse-l05.caext.pth

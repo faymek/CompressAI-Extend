@@ -190,9 +190,7 @@ class _ResidualBlockUpsample(nn.Module):
         force_bias: bool = False,
     ) -> None:
         super().__init__()
-        self.up = _SubpelConv2x(
-            in_channels, out_channels, 1, force_bias=force_bias
-        )
+        self.up = _SubpelConv2x(in_channels, out_channels, 1, force_bias=force_bias)
         self.conv = _DepthConvBlock(
             out_channels, out_channels, dcb2=dcb2, shortcut=shortcut
         )
@@ -225,10 +223,7 @@ class _IntraDecoder(nn.Module):
         super().__init__()
         self.dec_1 = nn.Sequential(
             _ResidualBlockUpsample(_Y_CHANNELS, _ENC_DEC_CHANNELS),
-            *(
-                _DepthConvBlock(_ENC_DEC_CHANNELS, _ENC_DEC_CHANNELS)
-                for _ in range(12)
-            ),
+            *(_DepthConvBlock(_ENC_DEC_CHANNELS, _ENC_DEC_CHANNELS) for _ in range(12)),
         )
         self.dec_2 = _DepthConvBlock(_ENC_DEC_CHANNELS, 3 * 8 * 8)
 
@@ -242,10 +237,7 @@ class _IntraEncoder(nn.Module):
         super().__init__()
         self.enc_1 = _DepthConvBlock(3 * 8 * 8, _ENC_DEC_CHANNELS)
         self.enc_2 = nn.Sequential(
-            *(
-                _DepthConvBlock(_ENC_DEC_CHANNELS, _ENC_DEC_CHANNELS)
-                for _ in range(6)
-            ),
+            *(_DepthConvBlock(_ENC_DEC_CHANNELS, _ENC_DEC_CHANNELS) for _ in range(6)),
             nn.Conv2d(_ENC_DEC_CHANNELS, _Y_CHANNELS, 3, stride=2, padding=1),
         )
 
@@ -284,10 +276,7 @@ class _IntraSpatialPrior(nn.Module):
     def __init__(self) -> None:
         super().__init__()
         self.conv = nn.Sequential(
-            *(
-                _DepthConvBlock(_Y_CHANNELS * 2, _Y_CHANNELS * 2)
-                for _ in range(3)
-            ),
+            *(_DepthConvBlock(_Y_CHANNELS * 2, _Y_CHANNELS * 2) for _ in range(3)),
             nn.Conv2d(_Y_CHANNELS * 2, _Y_CHANNELS * 2, 1),
         )
 
@@ -300,10 +289,7 @@ class _IntraYPriorFusion(nn.Module):
         super().__init__()
         self.conv = nn.Sequential(
             _DepthConvBlock(_Y_CHANNELS, _Y_CHANNELS * 2),
-            *(
-                _DepthConvBlock(_Y_CHANNELS * 2, _Y_CHANNELS * 2)
-                for _ in range(2)
-            ),
+            *(_DepthConvBlock(_Y_CHANNELS * 2, _Y_CHANNELS * 2) for _ in range(2)),
             nn.Conv2d(_Y_CHANNELS * 2, _Y_CHANNELS * 2, 1),
         )
 
@@ -434,7 +420,9 @@ class DCVCUFIntra(CompressionModel):
         value: Tensor, h: Tensor, b: Tensor, a: Tensor
     ) -> Tensor:
         for index in range(4):
-            value = value * F.softplus(h[:, index : index + 1]) + b[:, index : index + 1]
+            value = (
+                value * F.softplus(h[:, index : index + 1]) + b[:, index : index + 1]
+            )
             if index != 3:
                 value = value + torch.tanh(value) * torch.tanh(a[:, index : index + 1])
         return torch.sigmoid(value)
@@ -459,11 +447,15 @@ class DCVCUFIntra(CompressionModel):
             )
 
         max_length = _MAX_CODING_VALUE * 2 + 1
-        samples = torch.arange(max_length, dtype=torch.float32)[None] - symbol_range[:, None]
+        samples = (
+            torch.arange(max_length, dtype=torch.float32)[None] - symbol_range[:, None]
+        )
         lower = self._bit_estimator_cumulative(samples - 0.5, h, b, a)
         upper = self._bit_estimator_cumulative(samples + 0.5, h, b, a)
         pmf = upper - lower
-        upper_edge = self._bit_estimator_cumulative(symbol_range[:, None].float(), h, b, a)
+        upper_edge = self._bit_estimator_cumulative(
+            symbol_range[:, None].float(), h, b, a
+        )
         tail_mass = lower[:, :1] + (1.0 - upper_edge)
         pmf_length = symbol_range * 2 + 1
         return (
@@ -475,7 +467,9 @@ class DCVCUFIntra(CompressionModel):
     def _build_gaussian_cdf(self) -> tuple[Tensor, Tensor, Tensor]:
         scale_table = self._scale_table.detach().float().cpu()
         zeros = torch.zeros_like(scale_table)
-        symbol_range = torch.full_like(scale_table, _MAX_CODING_VALUE, dtype=torch.int64)
+        symbol_range = torch.full_like(
+            scale_table, _MAX_CODING_VALUE, dtype=torch.int64
+        )
         normal = torch.distributions.normal.Normal(zeros, scale_table)
         for value in range(_MAX_CODING_VALUE, 1, -1):
             probability = normal.cdf(zeros + value)
@@ -485,7 +479,9 @@ class DCVCUFIntra(CompressionModel):
                 symbol_range,
             )
         max_length = _MAX_CODING_VALUE * 2 + 1
-        samples = torch.arange(max_length, dtype=torch.float32)[None] - symbol_range[:, None]
+        samples = (
+            torch.arange(max_length, dtype=torch.float32)[None] - symbol_range[:, None]
+        )
         normal = torch.distributions.normal.Normal(
             torch.zeros_like(samples), scale_table[:, None].expand_as(samples)
         )
@@ -604,7 +600,9 @@ class DCVCUFIntra(CompressionModel):
             (rows.remainder(2) == 1) & (columns.remainder(2) == 0),
             (rows.remainder(2) == 1) & (columns.remainder(2) == 1),
         )
-        base = torch.ones((1, _Y_CHANNELS // 4, height, width), dtype=torch.bool, device=device)
+        base = torch.ones(
+            (1, _Y_CHANNELS // 4, height, width), dtype=torch.bool, device=device
+        )
 
         def grouped(order: tuple[int, int, int, int]) -> Tensor:
             return torch.cat(tuple(base & positions[index] for index in order), dim=1)
@@ -643,9 +641,9 @@ class DCVCUFIntra(CompressionModel):
             self.y_spatial_prior_adaptor_2,
             self.y_spatial_prior_adaptor_3,
         )[stage - 1]
-        return self.y_spatial_prior(adaptor(torch.cat((y_hat_so_far, common), dim=1))).chunk(
-            2, dim=1
-        )
+        return self.y_spatial_prior(
+            adaptor(torch.cat((y_hat_so_far, common), dim=1))
+        ).chunk(2, dim=1)
 
     def _quantize_y(
         self, y: Tensor, parameters: Tensor, y_q_enc: Tensor, y_q_dec: Tensor
@@ -658,7 +656,9 @@ class DCVCUFIntra(CompressionModel):
         y_hat_so_far = torch.zeros_like(y_scaled)
         coded: list[tuple[Tensor, Tensor]] = []
         for stage, mask in enumerate(masks):
-            scales, means = self._spatial_parameters(stage, initial, common, y_hat_so_far)
+            scales, means = self._spatial_parameters(
+                stage, initial, common, y_hat_so_far
+            )
             symbols = torch.round(y_scaled - means)
             y_hat_so_far = y_hat_so_far + (symbols + means) * mask
             coded.append((symbols.masked_select(mask), scales.masked_select(mask)))
@@ -690,9 +690,9 @@ class DCVCUFIntra(CompressionModel):
         return torch.tensor(values, dtype=dtype, device=device)
 
     def _z_indexes(self, z_hat: Tensor) -> list[int]:
-        indexes = torch.arange(_Z_CHANNELS, device=z_hat.device, dtype=torch.int32).view(
-            1, _Z_CHANNELS, 1, 1
-        )
+        indexes = torch.arange(
+            _Z_CHANNELS, device=z_hat.device, dtype=torch.int32
+        ).view(1, _Z_CHANNELS, 1, 1)
         indexes = indexes.expand_as(z_hat) + self.q_index * _Z_CHANNELS
         return indexes.reshape(-1).detach().cpu().tolist()
 
@@ -751,7 +751,9 @@ class DCVCUFIntra(CompressionModel):
         }
 
     @staticmethod
-    def _payload_shape(shape: object) -> tuple[tuple[int, int], tuple[int, int], tuple[int, int]]:
+    def _payload_shape(
+        shape: object,
+    ) -> tuple[tuple[int, int], tuple[int, int], tuple[int, int]]:
         if not isinstance(shape, Mapping):
             raise TypeError("DCVC-UF payload shape must be a mapping.")
 
@@ -762,7 +764,9 @@ class DCVCUFIntra(CompressionModel):
                     f"DCVC-UF payload shape[{name!r}] must be a two-item sequence."
                 )
             if len(values) != 2:
-                raise ValueError(f"DCVC-UF payload shape[{name!r}] must have length two.")
+                raise ValueError(
+                    f"DCVC-UF payload shape[{name!r}] must have length two."
+                )
             result = tuple(int(value) for value in values)
             if min(result) <= 0:
                 raise ValueError(f"DCVC-UF payload shape[{name!r}] must be positive.")
@@ -781,12 +785,15 @@ class DCVCUFIntra(CompressionModel):
             image_shape[0] % 16
             or image_shape[1] % 16
             or y_shape != (image_shape[0] // 16, image_shape[1] // 16)
-            or z_shape != (
+            or z_shape
+            != (
                 math.ceil(y_shape[0] / 4),
                 math.ceil(y_shape[1] / 4),
             )
         ):
-            raise ValueError("DCVC-UF payload shapes violate the fixed transform geometry.")
+            raise ValueError(
+                "DCVC-UF payload shapes violate the fixed transform geometry."
+            )
 
         device = self.q_scale_enc.device
         dtype = self.q_scale_enc.dtype
@@ -805,9 +812,13 @@ class DCVCUFIntra(CompressionModel):
             dtype=dtype,
             device=device,
         ).reshape(1, _Z_CHANNELS, *z_shape)
-        parameters = self.y_prior_fusion(self.hyper_dec(z_hat))[..., : y_shape[0], : y_shape[1]]
+        parameters = self.y_prior_fusion(self.hyper_dec(z_hat))[
+            ..., : y_shape[0], : y_shape[1]
+        ]
         common = self.y_spatial_prior_reduction(parameters)
-        y_hat_so_far = torch.zeros((1, _Y_CHANNELS, *y_shape), dtype=dtype, device=device)
+        y_hat_so_far = torch.zeros(
+            (1, _Y_CHANNELS, *y_shape), dtype=dtype, device=device
+        )
         for stage, mask in enumerate(self._masks(*y_shape, device=device)):
             scales, means = self._spatial_parameters(
                 stage, parameters, common, y_hat_so_far

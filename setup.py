@@ -27,6 +27,7 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+import ast
 import os
 import subprocess
 
@@ -49,14 +50,28 @@ cwd = Path(__file__).resolve().parent
 package_name = "compressai"
 version = pyproject["project"]["version"]
 git_hash = "unknown"
+version_path = cwd / package_name / "version.py"
+if version_path.is_file():
+    for statement in ast.parse(version_path.read_text()).body:
+        if isinstance(statement, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "git_version"
+            for target in statement.targets
+        ):
+            git_hash = ast.literal_eval(statement.value)
 
-
-try:
-    git_hash = (
-        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=cwd).decode().strip()
-    )
-except (FileNotFoundError, subprocess.CalledProcessError):
-    pass
+# A source archive may be extracted inside an unrelated repository. Only use
+# Git when this directory itself is a checkout (including a worktree .git file).
+if (cwd / ".git").exists():
+    try:
+        git_hash = (
+            subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=cwd, stderr=subprocess.DEVNULL
+            )
+            .decode()
+            .strip()
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        pass
 
 
 def write_version_file():

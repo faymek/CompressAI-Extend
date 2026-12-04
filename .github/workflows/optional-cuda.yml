@@ -1,0 +1,55 @@
+name: Published CUDA smoke
+on:
+  workflow_dispatch:
+    inputs:
+      family:
+        description: Model family for actual coding and rate estimation
+        required: true
+        type: choice
+        options: [tcm, tinylic, lalic]
+      revision:
+        description: Weights commit or tag to verify
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: [self-hosted, linux, gpu]
+    timeout-minutes: 30
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+      - name: Install selected runtime
+        env:
+          FAMILY: ${{ inputs.family }}
+        run: |
+          case "$FAMILY" in
+            tcm) uv sync --locked --group eval --group test ;;
+            *) uv sync --locked --group eval --group test --group "lic-$FAMILY" ;;
+          esac
+      - name: Check public weight loading contracts
+        run: uv run --no-sync pytest -q tests/test_public_evaluation.py tests/test_hub.py
+      - name: Run actual coding and likelihood estimation
+        env:
+          FAMILY: ${{ inputs.family }}
+          WEIGHTS_REVISION: ${{ inputs.revision }}
+        run: |
+          case "$FAMILY" in
+            tcm) card=conf/plan/tcm-small.yaml; point=mse-l025 ;;
+            tinylic) card=conf/plan/tinylic-mse.yaml; point=mse-q1 ;;
+            lalic) card=conf/plan/lalic-mse.yaml; point=mse-l0018 ;;
+          esac
+          uv run --no-sync python -m compressai.evaluation.batch "$card" \
+            --labels "$point" --datasets Kodak --mode both --max-images 1 \
+            --weights hub --revision "$WEIGHTS_REVISION" --result published-smoke.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-cuda-smoke
+          path: published-smoke.json

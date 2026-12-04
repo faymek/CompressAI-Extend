@@ -13,11 +13,13 @@ upstream MIT notice is retained in ``third_party/glic/LICENSE``.
 from __future__ import annotations
 
 import math
+
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, cast
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
 from einops import rearrange
 from torch import Tensor
 
@@ -33,7 +35,8 @@ from compressai.layers import (
     sequential_channel_ramp,
     subpel_conv3x3,
 )
-from compressai.models._helpers.auxt import OLP as _OLP, WLS, iWLS
+from compressai.models._helpers.auxt import OLP as _OLP
+from compressai.models._helpers.auxt import WLS, iWLS
 from compressai.models.sensetime import Elic2022Official
 from compressai.models.utils import conv
 from compressai.ops import quantize_ste

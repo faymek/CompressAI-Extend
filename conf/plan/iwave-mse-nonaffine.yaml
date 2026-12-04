@@ -1,0 +1,125 @@
+# One self-contained iWave++ MSE curve for the published non-affine q0–q2
+# checkpoints. The affine q3–q12 architecture is deliberately another card.
+id: iwave
+run_id: mse-nonaffine
+
+card:
+  name: "iWave++: IEEE 1857.11 learned-wavelet reference MSE (non-affine)"
+  family: iwave
+  aliases: [iWave, iWave++, IEEE-1857.11]
+  release: author-github-reference-software
+  variant: lossy-rgb-mse-nonaffine-wavelet-q0-q2
+  objective: mse
+  curve_metric: psnr
+  paper: https://doi.org/10.1109/TPAMI.2020.3026003
+  implementation:
+    url: https://github.com/iWave/iwave
+    revision: 8a5387fedddbd4418df7b57051918e6ced0f0b9c
+    license: BSD-style-reference-software-third-party-and-patent-notice-retained
+    provenance: official-author-reference-software-in-repository-mse-checkpoints
+  runtime:
+    uv_group: none
+    required_command: "uv run --no-sync"
+    third_party_compute: "none in the target graph; the author-source Torch-1.6-era diagnostic uses a separate legacy environment."
+    native_extension: none
+    actual_coding: "Reference IEEE 1857.11 lossy container: dynamic per-subband 1e6-quantized PixelCNN frequencies and the embedded Nayuki arithmetic coder."
+    device_boundary: "Wavelet transforms, PixelCNN probability analysis, post-processing, and reconstruction run on CUDA. The model-local arithmetic coder and dynamic frequency-table bookkeeping are the intentional CPU boundary; no native CompressAI rANS substitute is used."
+  model_profile:
+    parameters: 19179833
+
+  reproduction:
+    status: in-progress
+    reference_type: author-reference-container-and-published-rd-curve
+    reference_protocol: "Default source qp_shift=0 only. The model owns replicate padding to a multiple of 16, carries original H/W and dynamic coefficient bounds in its arithmetic container, reports complete-file bpp over original pixels, and rounds RGB reconstruction to 8-bit before PSNR. The seven-shift variable-rate grid is a different protocol/card."
+    source_equivalence: "Pending optional diagnostic for q0 only; standard-artifact CUDA actual+estimate results are the integration gate."
+    standard_batch:
+      status: pending
+      result: results/iwave-mse-nonaffine.json
+      records: 990
+    integrated_points: []
+    remaining_points: [q0, q1, q2]
+
+model:
+  type: compressai.models.iwave.IWaveMSE
+  initial_scale: 8.0
+  affine: false
+  model_qp: 0
+  qp_scales: [8.0, 7.5, 8.5, 7.0, 9.0, 6.5, 9.5]
+
+load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+  prepare_pretrained: true
+  skip_prepare_smoke: true
+  default: q0
+  state_dict_key: state_dict
+  weights_only: true
+  strict: true
+
+eval:
+  required_device: cuda
+  # The reference container must observe the unpadded source image and applies
+  # its own replicate-to-16 padding before serializing original H/W.
+  input_multiple: 1
+  padding: trailing
+  padding_mode: replicate
+  min_input_size: 0
+  metric_round_to_8bit: true
+  actual_coding_protocol: file-container
+  aggregation: per-image-macro-average
+  payload_denominator: original-pixels-including-reference-container-header
+  estimated_actual_rate_gap_tolerance_percent: 3.0
+  datasets:
+    Kodak: data/Kodak
+    CLIC20-pro-val: data/CLIC20-pro-val
+    Tecnick: data/Tecnick
+
+multi_run:
+  q0:
+    hub: TPAMI22-iWave++/mse-nonaffine-q0.caext.pth
+    run_id: mse-nonaffine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 0, lambda: 0.4, qp_shift: 0}
+    standard: weights/iwave/mse-nonaffine-q0.caext.pth
+    model: {initial_scale: 8.0, affine: false, model_qp: 0, qp_scales: [8.0, 7.5, 8.5, 7.0, 9.0, 6.5, 9.5]}
+  q1:
+    hub: TPAMI22-iWave++/mse-nonaffine-q1.caext.pth
+    run_id: mse-nonaffine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 1, lambda: 0.25, qp_shift: 0}
+    standard: weights/iwave/mse-nonaffine-q1.caext.pth
+    model: {initial_scale: 8.0, affine: false, model_qp: 1, qp_scales: [8.0, 7.5, 8.5, 7.0, 9.0, 6.5, 9.5]}
+  q2:
+    hub: TPAMI22-iWave++/mse-nonaffine-q2.caext.pth
+    run_id: mse-nonaffine
+    runtime: {qp_shift: 0}
+    card: {model_qp: 2, lambda: 0.16, qp_shift: 0}
+    standard: weights/iwave/mse-nonaffine-q2.caext.pth
+    model: {initial_scale: 8.0, affine: false, model_qp: 2, qp_scales: [8.0, 7.5, 8.5, 7.0, 9.0, 6.5, 9.5]}
+
+prepare:
+  _defaults:
+    source:
+      url: https://github.com/iWave/iwave/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model
+      state_dict_key: state_dict
+      weights_only: true
+    load: {strict: true}
+    # Dynamic per-image frequency tables are not serialized CDF buffers.
+    update: {force: false}
+    smoke: {size: 32}
+  q0:
+    source:
+      path: weights/raw/iwave/0.4_mse.pth
+      canonical_filename: 0.4_mse.pth
+      sha256: 60084138cf785bc4aa0d3487ba8e34d177c91664c54666ebd516091381716923
+  q1:
+    source:
+      path: weights/raw/iwave/0.25_mse.pth
+      canonical_filename: 0.25_mse.pth
+      sha256: 8eed07926e89b480ca2a2498c155b17c329917464fb7d644c799b4545091f47a
+  q2:
+    source:
+      path: weights/raw/iwave/0.16_mse.pth
+      canonical_filename: 0.16_mse.pth
+      sha256: 45d188631773452852485cc7a2ef1ffb920561d74ac8f2cbf3e323e798d1a47b

@@ -6,15 +6,11 @@ from types import SimpleNamespace
 import pytest
 import torch
 
+from compressai.checkpoints import load_standard_model
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, instantiate_model, load_config
 from compressai.models import DCVCUFIntra as PublicDCVCUFIntra
 from compressai.models.dcvc_uf import DCVCUFIntra
-from my import eval_v3
-from my.model_zoo import (
-    expand_multi_run,
-    instantiate_model,
-    load_config,
-    load_standard_model,
-)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLAN = PROJECT_ROOT / "conf" / "plan" / "dcvc-uf-intra-mse.yaml"
@@ -112,8 +108,18 @@ def test_dcvc_uf_internal_hyper_padding_replicates_author_proxy_edges():
     assert padded.shape == (1, 1, 4, 4)
     assert torch.equal(
         padded,
-        torch.tensor([[[[1.0, 2.0, 3.0, 3.0], [4.0, 5.0, 6.0, 6.0],
-                        [4.0, 5.0, 6.0, 6.0], [4.0, 5.0, 6.0, 6.0]]]]),
+        torch.tensor(
+            [
+                [
+                    [
+                        [1.0, 2.0, 3.0, 3.0],
+                        [4.0, 5.0, 6.0, 6.0],
+                        [4.0, 5.0, 6.0, 6.0],
+                        [4.0, 5.0, 6.0, 6.0],
+                    ]
+                ]
+            ]
+        ),
     )
 
 
@@ -130,7 +136,9 @@ def test_dcvc_uf_standard_artifact_fresh_strict_load_when_available():
     assert q63.q_index == 63
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="DCVC-UF coding requires CUDA")
+@pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="DCVC-UF coding requires CUDA"
+)
 def test_dcvc_uf_actual_rans_round_trip_when_explicitly_enabled():
     if os.environ.get("DCVC_UF_INTEGRATION") != "1":
         pytest.skip("set DCVC_UF_INTEGRATION=1 to run the CUDA coding probe")
@@ -168,8 +176,14 @@ def test_dcvc_uf_card_dispatches_every_label_to_actual_and_estimate(monkeypatch)
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

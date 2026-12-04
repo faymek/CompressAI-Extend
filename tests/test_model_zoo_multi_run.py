@@ -5,17 +5,15 @@ import pytest
 import torch
 import yaml
 
-from my.model_zoo import (
+from compressai.checkpoints import STANDARD_CHECKPOINT_FORMAT, load_standard_model
+from compressai.model_config import (
     NON_EXECUTABLE_PLAN_STATUSES,
-    STANDARD_CHECKPOINT_FORMAT,
     expand_multi_run,
     load_config,
-    load_standard_model,
     model_definition,
     select_multi_run,
 )
-from my.prepare_checkpoint import prepare_config
-
+from tools.checkpoints.prepare import prepare_config
 
 NATIVE_PLAN_NAMES = (
     "bmshj2018-hyperprior.yaml",
@@ -57,6 +55,7 @@ NON_EXECUTABLE_NATIVE_PLAN_NAMES = (
     "tcm-base.yaml",
 )
 
+
 def test_native_cards_do_not_use_thin_model_group_configs():
     project_root = Path(__file__).resolve().parents[1]
     model_group = project_root / "conf" / "model"
@@ -97,13 +96,6 @@ def test_non_executable_native_card_has_inventory_metadata(plan_name):
     assert raw["status"] in NON_EXECUTABLE_PLAN_STATUSES
     assert not {"load", "multi_run", "prepare"} & set(raw)
     assert card["checkpoint"]["status"] == "unavailable"
-
-    profile = card["model_profile"]
-    assert profile["parameters"] == {"status": "pending", "value": None}
-    assert profile["complexity"]["status"] == "pending"
-    assert profile["complexity"]["input"] == [1, 3, 256, 256]
-    assert profile["complexity"]["macs"] is None
-    assert profile["complexity"]["flops"] is None
 
     reproduction = card["reproduction"]
     assert reproduction["status"] == raw["status"]
@@ -293,7 +285,7 @@ def test_load_standard_model_prepares_missing_artifact(monkeypatch, tmp_path):
             standard_path,
         )
 
-    monkeypatch.setattr("my.prepare_checkpoint.prepare_config", fake_prepare_config)
+    monkeypatch.setattr("tools.checkpoints.prepare.prepare_config", fake_prepare_config)
 
     model = load_standard_model(config)
 
@@ -400,7 +392,7 @@ def test_load_standard_model_uses_existing_artifact_without_prepare(
     def forbidden_prepare(*args, **kwargs):
         raise AssertionError("prepare must not run for an existing standard artifact")
 
-    monkeypatch.setattr("my.prepare_checkpoint.prepare_config", forbidden_prepare)
+    monkeypatch.setattr("tools.checkpoints.prepare.prepare_config", forbidden_prepare)
 
     model = load_standard_model(config)
 
@@ -448,7 +440,27 @@ def test_existing_standard_still_enforces_strict_state_load(monkeypatch, tmp_pat
     def forbidden_prepare(*args, **kwargs):
         raise AssertionError("prepare must not run for an existing standard artifact")
 
-    monkeypatch.setattr("my.prepare_checkpoint.prepare_config", forbidden_prepare)
+    monkeypatch.setattr("tools.checkpoints.prepare.prepare_config", forbidden_prepare)
 
     with pytest.raises(RuntimeError, match=r"unexpected=\['unexpected'\]"):
         load_standard_model(config)
+
+
+def test_published_card_points_all_have_materialized_hub_filenames():
+    root = Path(__file__).resolve().parents[1]
+    count = 0
+    for path in (root / "conf/plan").glob("*.yaml"):
+        config = load_config(path)
+        if not config.get("load", {}).get("hub"):
+            continue
+        for label, point in (
+            expand_multi_run(config)
+            if config.get("multi_run")
+            else [(config.get("run_id", "default"), config)]
+        ):
+            hub = point["load"]["hub"]
+            assert hub["filename"].endswith(".caext.pth"), (path.name, label)
+            assert hub.get("operating_point", label) == label
+            assert not point.get("prepare", {}).get("hub"), (path.name, label)
+            count += 1
+    assert count >= 441

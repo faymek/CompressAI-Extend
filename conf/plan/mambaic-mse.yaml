@@ -17,17 +17,13 @@ card:
     provenance: author-reimplementation-not-original-training-code
   runtime:
     uv_group: lic-mambaic
-    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --group eval --group lic-mambaic"
+    required_command: "CUDA_HOME=/usr/local/cuda-12.8 uv run --no-sync"
     third_party_compute: "VMamba selective_scan_cuda_core from the pinned VMamba source revision"
     native_extension: selective_scan_cuda_core
     device_boundary: "Network transforms and VMamba scan run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 123805667
+
   reproduction:
     status: integrated
     reference_type: author-reimplementation-source-rerun
@@ -60,6 +56,10 @@ model:
   max_support_slices: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: CVPR25-MambaIC/mse-l025.caext.pth
   prepare_pretrained: true
   default: mse-l025
   state_dict_key: state_dict

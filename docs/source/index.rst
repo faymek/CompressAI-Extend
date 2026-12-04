@@ -1,8 +1,8 @@
-CompressAI
-==========
+CompressAI-Extend
+=================
 
-CompressAI (*compress-ay*) is a PyTorch library and evaluation platform for
-end-to-end compression research.
+CompressAI-Extend builds on CompressAI for learned image compression,
+pretrained model integration and actual-coding evaluation.
 
 .. image:: ../../assets/kodak-psnr.png
 

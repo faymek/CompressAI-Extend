@@ -25,21 +25,14 @@ card:
 
   model_profile:
     parameters:
-      q1-q4: 14130467
-      q5-q8: 25504596
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
-
-  rd_summary:
-    bd_rate:
-      status: pending
-      value_percent: null
-      anchor: null
-      dataset: Kodak
-      metric: ms-ssim
+      q1: 14130467
+      q2: 14130467
+      q3: 14130467
+      q4: 14130467
+      q5: 25504596
+      q6: 25504596
+      q7: 25504596
+      q8: 25504596
 
   reproduction:
     status: fully-integrated
@@ -95,35 +88,46 @@ model:
   M: 192
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: q1
 
 multi_run:
   q1:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q1.caext.pth
     quality: 1
     standard: weights/mbt2018/msssim-q1.caext.pth
   q2:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q2.caext.pth
     quality: 2
     standard: weights/mbt2018/msssim-q2.caext.pth
   q3:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q3.caext.pth
     quality: 3
     standard: weights/mbt2018/msssim-q3.caext.pth
   q4:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q4.caext.pth
     quality: 4
     standard: weights/mbt2018/msssim-q4.caext.pth
   q5:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q5.caext.pth
     quality: 5
     model: {M: 320}
     standard: weights/mbt2018/msssim-q5.caext.pth
   q6:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q6.caext.pth
     quality: 6
     model: {M: 320}
     standard: weights/mbt2018/msssim-q6.caext.pth
   q7:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q7.caext.pth
     quality: 7
     model: {M: 320}
     standard: weights/mbt2018/msssim-q7.caext.pth
   q8:
+    hub: NeurIPS18-JointAutoregressiveHyperprior/msssim-q8.caext.pth
     quality: 8
     model: {M: 320}
     standard: weights/mbt2018/msssim-q8.caext.pth
@@ -131,7 +135,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_mbt2018_checkpoint.py
+      file: tools/checkpoints/converters/mbt2018.py
       function: convert_mbt2018_state_dict
   q1:
     source:

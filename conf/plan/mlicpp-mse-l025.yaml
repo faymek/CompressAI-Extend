@@ -12,6 +12,9 @@ card:
   lambda: 0.025
   implementation: https://github.com/JiangWeibeta/MLIC
 
+  model_profile:
+    parameters: 83501408
+
 model:
   type: compressai.models.mlic.MLICPlusPlusLegacy
   N: 192
@@ -20,6 +23,10 @@ model:
   context_window: 5
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: TOMM25-MLIC++/updated/mse-l025-updated.caext.pth
   prepare_pretrained: true
   path: weights/mlicpp/mse-l025-updated.caext.pth
   state_dict_key: state_dict
@@ -34,7 +41,7 @@ prepare:
     state_dict_key: state_dict
     weights_only: false
   converter:
-    file: examples/convert_mlic_checkpoint.py
+    file: tools/checkpoints/converters/mlic.py
     function: convert_upstream_mlicpp_state_dict
   load:
     strict: true

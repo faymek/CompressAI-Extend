@@ -6,15 +6,11 @@ from types import SimpleNamespace
 import pytest
 import torch
 
+from compressai.checkpoints import load_standard_model
+from compressai.evaluation import batch as eval_v3
+from compressai.model_config import expand_multi_run, instantiate_model, load_config
 from compressai.models import EVC as PublicEVC
 from compressai.models.evc import EVC
-from my import eval_v3
-from my.model_zoo import (
-    expand_multi_run,
-    instantiate_model,
-    load_config,
-    load_standard_model,
-)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PLAN = PROJECT_ROOT / "conf" / "plan" / "evc-ll-mse.yaml"
@@ -28,8 +24,8 @@ def test_evc_card_is_one_four_anchor_mse_curve_with_an_isolated_source_group():
     assert config["id"] == "evc-ll"
     assert config["run_id"] == "mse-r0-r3"
     assert config["card"]["objective"] == "mse"
-    assert config["card"]["runtime"]["uv_group"] == "lic-evc-legacy"
-    assert config["card"]["runtime"]["third_party_compute"] == "source-diagnostic-only"
+    assert config["card"]["runtime"]["uv_group"] == "none"
+    assert config["card"]["runtime"]["third_party_compute"].startswith("none")
     assert config["card"]["reproduction"]["status"] == "integrated"
     assert config["card"]["reproduction"]["standard_batch"] == {
         "status": "complete",
@@ -152,8 +148,14 @@ def test_evc_card_dispatches_every_anchor_to_actual_and_estimate(monkeypatch):
     monkeypatch.setattr(
         eval_v3, "resolve_eval_device", lambda requested, config: torch.device("cuda")
     )
-    monkeypatch.setattr(eval_v3, "load_standard_model", lambda config: NoopModel())
-    monkeypatch.setattr(eval_v3, "sha256_file", lambda path: "test-artifact")
+    monkeypatch.setattr(
+        eval_v3,
+        "load_evaluation_model",
+        lambda config, **kwargs: (
+            NoopModel(),
+            {"path": config["load"]["path"], "sha256": "test-artifact"},
+        ),
+    )
     monkeypatch.setattr(eval_v3, "evaluate_dataset_mode", fake_evaluate_dataset_mode)
     args = SimpleNamespace(device="cuda", max_images=None, verbose=False)
     datasets = ["Kodak", "CLIC20-pro-val", "Tecnick"]

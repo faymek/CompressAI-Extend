@@ -211,7 +211,7 @@ class _NAFBlock(nn.Module):
     (``norm1`` / ``pointwise_depthwise`` / ``channel_attention`` /
     ``project`` / ``feed_forward`` / ``beta`` / ``gamma``) match upstream
     after ``convert_upstream_cca_state_dict`` (in
-    ``examples/convert_cca_checkpoint.py``) so released checkpoints load 1:1.
+    ``tools/checkpoints/converters/cca.py``) so released checkpoints load 1:1.
     """
 
     def __init__(self, channels: int) -> None:
@@ -268,10 +268,7 @@ class _SourceLayerNorm2d(nn.Module):
         mean = input_tensor.mean(dim=1, keepdim=True)
         variance = (input_tensor - mean).pow(2).mean(dim=1, keepdim=True)
         normalized = (input_tensor - mean) / (variance + self.eps).sqrt()
-        return (
-            normalized * self.weight.view(1, -1, 1, 1)
-            + self.bias.view(1, -1, 1, 1)
-        )
+        return normalized * self.weight.view(1, -1, 1, 1) + self.bias.view(1, -1, 1, 1)
 
 
 class _NAFTransform(nn.Module):

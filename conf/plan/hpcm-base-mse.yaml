@@ -16,16 +16,12 @@ card:
     license: MIT
     provenance: author-code-and-author-released-checkpoints
   runtime:
-    required_command: "uv run --group eval"
+    required_command: "uv run --no-sync"
     third_party_compute: "None at runtime. The integration uses CompressAI's native rANS binding; the author entropy extension is retained only as a source-equivalence diagnostic."
     device_boundary: "Network analysis, context modeling, synthesis, and reconstruction run on CUDA; CompressAI entropy coding remains on its normal CPU boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 68505299
+
   reproduction:
     status: integrated
     reference_type: official-source-rerun-l013-plus-standard-artifact-batch
@@ -45,6 +41,9 @@ model:
   N: 256
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
   prepare_pretrained: true
   default: mse-l013
   state_dict_key: state_dict
@@ -67,26 +66,32 @@ eval:
 
 multi_run:
   mse-l0018:
+    hub: ICCV25-HPCM/base-mse-l0018.caext.pth
     run_id: mse-l0018
     card: {lambda: 0.0018}
     standard: weights/hpcm/base-mse-l0018.caext.pth
   mse-l0035:
+    hub: ICCV25-HPCM/base-mse-l0035.caext.pth
     run_id: mse-l0035
     card: {lambda: 0.0035}
     standard: weights/hpcm/base-mse-l0035.caext.pth
   mse-l0067:
+    hub: ICCV25-HPCM/base-mse-l0067.caext.pth
     run_id: mse-l0067
     card: {lambda: 0.0067}
     standard: weights/hpcm/base-mse-l0067.caext.pth
   mse-l013:
+    hub: ICCV25-HPCM/base-mse-l013.caext.pth
     run_id: mse-l013
     card: {lambda: 0.013}
     standard: weights/hpcm/base-mse-l013.caext.pth
   mse-l025:
+    hub: ICCV25-HPCM/base-mse-l025.caext.pth
     run_id: mse-l025
     card: {lambda: 0.025}
     standard: weights/hpcm/base-mse-l025.caext.pth
   mse-l0483:
+    hub: ICCV25-HPCM/base-mse-l0483.caext.pth
     run_id: mse-l0483
     card: {lambda: 0.0483}
     standard: weights/hpcm/base-mse-l0483.caext.pth
@@ -94,7 +99,7 @@ multi_run:
 prepare:
   _defaults:
     converter:
-      file: examples/convert_hpcm_checkpoint.py
+      file: tools/checkpoints/converters/hpcm.py
       function: convert_upstream_hpcm_base_state_dict
     load: {strict: true}
     update: {force: true}

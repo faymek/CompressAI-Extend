@@ -17,20 +17,15 @@ card:
     license: author-release-non-commercial-use
     provenance: author-code-and-hugging-face-released-checkpoint
   runtime:
-    uv_group: lic-qarv
-    required_command: "uv run --group eval"
-    source_diagnostic_command: "uv run --group lic-qarv"
-    third_party_compute: "timm is isolated to author-source diagnostics; the integrated inference graph has a local parameter-compatible MLP and imports no third-party compute package."
+    uv_group: none
+    required_command: "uv run --no-sync"
+    third_party_compute: "none in the integrated model; it uses a local MLP. The author-source diagnostic uses timm, which is already a base dependency."
     native_extension: none
     actual_coding: "Author file container: uint16 original H/W outer header, float32 lambda plus uint16 batch/latent H/W body header, then a uint8 latent count, nine uint32 stream lengths, and nine CompressAI Gaussian streams."
     device_boundary: "Network transforms, CDF/index analysis, and reconstruction run on CUDA; CompressAI rANS remains on its normal CPU entropy-coder boundary."
   model_profile:
-    parameters: {status: pending, value: null}
-    complexity:
-      status: pending
-      input: [1, 3, 256, 256]
-      macs: null
-      flops: null
+    parameters: 93433400
+
   reproduction:
     status: integrated
     reference_type: author-repository-file-bpp-rgb-psnr-json
@@ -49,6 +44,10 @@ model:
   lmb_range: [16.0, 2048.0]
 
 load:
+  hub:
+    repo_id: faymek/CompressAI-Extend
+    revision: weights-v0.1.0-rc1
+    filename: TPAMI24-QARV/qarv-base.caext.pth
   prepare_pretrained: true
   default: l16
   state_dict_key: state_dict

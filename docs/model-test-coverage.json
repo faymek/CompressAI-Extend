@@ -1,0 +1,2382 @@
+{
+  "schema": "compressai-extend/test-coverage-v1",
+  "reviewed_on": "2026-11-26",
+  "publication": {
+    "checkpoint_count": 202,
+    "checkpoint_bytes": 46188504927,
+    "configuration_count": 41,
+    "operating_point_count": 441,
+    "strict_load": "passed",
+    "sha256": "passed",
+    "hf_download": "not-run"
+  },
+  "dataset_image_counts": {
+    "Kodak": 24,
+    "CLIC20-pro-val": 41,
+    "Tecnick": 100
+  },
+  "scope": "Existing evidence reviewed for a local candidate. Full-dataset results use preparation artifacts; publication-weight coding has the separately listed single-image scope.",
+  "public_format_cuda_checks": [
+    {
+      "file": "ICLR18-ScaleHyperprior/mse-q1.caext.pth",
+      "export_original_comparison": [
+        "q1"
+      ],
+      "regular_evaluator": [],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "ICLR25-AuxT/tcm-small-mse-l0018.caext.pth",
+      "export_original_comparison": [
+        "mse-l0018"
+      ],
+      "regular_evaluator": [],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "CVPR22-DPICT/dpict-mse-progressive.caext.pth",
+      "export_original_comparison": [
+        "q00_048",
+        "q05_001"
+      ],
+      "regular_evaluator": [],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "ICLR23-EVC/evc-ll-mse-r0-r3.caext.pth",
+      "export_original_comparison": [
+        "r0",
+        "r3"
+      ],
+      "regular_evaluator": [],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "CVPR26-GLIC/native-wavelets/mse-l0017.caext.pth",
+      "export_original_comparison": [
+        "mse-l0017"
+      ],
+      "regular_evaluator": [
+        "mse-l0017"
+      ],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "CVPR25-LALIC/mse-l0018.caext.pth",
+      "export_original_comparison": [
+        "mse-l0018"
+      ],
+      "regular_evaluator": [
+        "mse-l0018"
+      ],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "TPAMI24-QARV/qarv-base.caext.pth",
+      "export_original_comparison": [
+        "l16",
+        "l2048"
+      ],
+      "regular_evaluator": [
+        "l16",
+        "l2048"
+      ],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "CVPR23-TCM/small-mse-l025.caext.pth",
+      "export_original_comparison": [
+        "mse-l025"
+      ],
+      "regular_evaluator": [
+        "mse-l025"
+      ],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "arXiv22-TinyLIC/mse-q1.caext.pth",
+      "export_original_comparison": [
+        "mse-q1"
+      ],
+      "regular_evaluator": [
+        "mse-q1"
+      ],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    },
+    {
+      "file": "ICLR26-CMIC/mse-l0017.caext.pth",
+      "export_original_comparison": [
+        "mse-l0017"
+      ],
+      "regular_evaluator": [],
+      "dataset": "Kodak",
+      "images": 1,
+      "device": "cuda"
+    }
+  ],
+  "clean_environment": {
+    "configuration": "conf/plan/tcm-small.yaml",
+    "label": "mse-l025",
+    "dataset": "Kodak",
+    "images": 1,
+    "device": "cuda",
+    "modes": [
+      "actual",
+      "estimate"
+    ],
+    "weight_source": "local-publication-snapshot",
+    "installation": "installed-wheel-in-separate-virtual-environment",
+    "hf_download": false
+  },
+  "local_evidence_receipts": [
+    {
+      "artifact": "state-dict-export-validation.json",
+      "sha256": "539932d40c57589dd61481072d1ec1a156877b3816405de7d751e328da832c8d"
+    },
+    {
+      "artifact": "release-coding-validation.json",
+      "sha256": "122d1941d564ec734e66a920f133bd978711baad91fb7c6ba27b20278f0c0168"
+    },
+    {
+      "artifact": "public-clean-acceptance-e8f1641.json",
+      "sha256": "676133ec6dc504630292e8e1bf28cff1e6e821d9b460cea2a9a72c0130dad4ba"
+    }
+  ],
+  "configurations": [
+    {
+      "method": "AuxT / TCM Small MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — AuxT TCM-small MSE λ=0.0018–0.0483",
+          "anchor": "2026-07-21--auxt-tcm-small-mse-λ0001800483"
+        }
+      },
+      "official_comparison": "Published/protocol reference; no whole-curve source-equivalence claim.",
+      "notes": "",
+      "config": "conf/plan/auxt-tcm-small-mse.yaml",
+      "checkpoint_files": [
+        "ICLR25-AuxT/tcm-small-mse-l0018.caext.pth",
+        "ICLR25-AuxT/tcm-small-mse-l0035.caext.pth",
+        "ICLR25-AuxT/tcm-small-mse-l0067.caext.pth",
+        "ICLR25-AuxT/tcm-small-mse-l013.caext.pth",
+        "ICLR25-AuxT/tcm-small-mse-l025.caext.pth",
+        "ICLR25-AuxT/tcm-small-mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "Scale Hyperprior MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — Scale Hyperprior MS-SSIM operational full curve",
+          "anchor": "2026-07-19--scale-hyperprior-ms-ssim-operational-full-curve"
+        }
+      },
+      "official_comparison": "Pointwise diagnostics; source mismatches/non-finite references remain recorded.",
+      "notes": "",
+      "config": "conf/plan/bmshj2018-hyperprior-msssim.yaml",
+      "checkpoint_files": [
+        "ICLR18-ScaleHyperprior/msssim-q1.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q2.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q3.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q4.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q5.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q6.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q7.caext.pth",
+        "ICLR18-ScaleHyperprior/msssim-q8.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "Scale Hyperprior MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `bmshj2018-hyperprior/q3` through `q8`",
+          "anchor": "2026-07-18--bmshj2018-hyperpriorq3-through-q8"
+        }
+      },
+      "official_comparison": "All eight points compared with the locked official model-zoo implementation.",
+      "notes": "No separate paper-author implementation claim.",
+      "config": "conf/plan/bmshj2018-hyperprior.yaml",
+      "checkpoint_files": [
+        "ICLR18-ScaleHyperprior/mse-q1.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q2.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q3.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q4.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q5.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q6.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q7.caext.pth",
+        "ICLR18-ScaleHyperprior/mse-q8.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "CCA MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "beta-03",
+          "beta-085",
+          "beta-18",
+          "beta-35"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+        }
+      },
+      "official_comparison": "Current-protocol source mismatch; operational batch recorded separately.",
+      "notes": "Earlier cuDNN-off source agreement is a historical protocol.",
+      "config": "conf/plan/cca-mse.yaml",
+      "checkpoint_files": [
+        "NeurIPS24-CCA/beta-03.caext.pth",
+        "NeurIPS24-CCA/beta-085.caext.pth",
+        "NeurIPS24-CCA/beta-18.caext.pth",
+        "NeurIPS24-CCA/beta-35.caext.pth"
+      ],
+      "operating_points": [
+        "beta-03",
+        "beta-085",
+        "beta-18",
+        "beta-35"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "Cheng2020 Attention MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+        }
+      },
+      "official_comparison": "Exact source-equivalence recorded for all six points.",
+      "notes": "",
+      "config": "conf/plan/cheng2020-attn-msssim.yaml",
+      "checkpoint_files": [
+        "CVPR20-Cheng2020-Attention/msssim-q1.caext.pth",
+        "CVPR20-Cheng2020-Attention/msssim-q2.caext.pth",
+        "CVPR20-Cheng2020-Attention/msssim-q3.caext.pth",
+        "CVPR20-Cheng2020-Attention/msssim-q4.caext.pth",
+        "CVPR20-Cheng2020-Attention/msssim-q5.caext.pth",
+        "CVPR20-Cheng2020-Attention/msssim-q6.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "Cheng2020 Attention MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+        }
+      },
+      "official_comparison": "Exact source-equivalence recorded for all six points.",
+      "notes": "",
+      "config": "conf/plan/cheng2020-attn.yaml",
+      "checkpoint_files": [
+        "CVPR20-Cheng2020-Attention/mse-q1.caext.pth",
+        "CVPR20-Cheng2020-Attention/mse-q2.caext.pth",
+        "CVPR20-Cheng2020-Attention/mse-q3.caext.pth",
+        "CVPR20-Cheng2020-Attention/mse-q4.caext.pth",
+        "CVPR20-Cheng2020-Attention/mse-q5.caext.pth",
+        "CVPR20-Cheng2020-Attention/mse-q6.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "CMIC MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0017",
+          "mse-l0025",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — CMIC MSE q1–q7",
+          "anchor": "2026-07-20--cmic-mse-q1q7"
+        }
+      },
+      "official_comparison": "Patched-source single-image diagnostic at mse-l013 only; published curves qualified by protocol.",
+      "notes": "",
+      "config": "conf/plan/cmic-mse.yaml",
+      "checkpoint_files": [
+        "ICLR26-CMIC/mse-l0017.caext.pth",
+        "ICLR26-CMIC/mse-l0025.caext.pth",
+        "ICLR26-CMIC/mse-l0035.caext.pth",
+        "ICLR26-CMIC/mse-l0067.caext.pth",
+        "ICLR26-CMIC/mse-l013.caext.pth",
+        "ICLR26-CMIC/mse-l025.caext.pth",
+        "ICLR26-CMIC/mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0017",
+        "mse-l0025",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "DCAE MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+        }
+      },
+      "official_comparison": "Source mismatches remain diagnostics; no exact-source curve claim.",
+      "notes": "",
+      "config": "conf/plan/dcae-mse.yaml",
+      "checkpoint_files": [
+        "CVPR25-DCAE/mse-l0018.caext.pth",
+        "CVPR25-DCAE/mse-l0035.caext.pth",
+        "CVPR25-DCAE/mse-l0067.caext.pth",
+        "CVPR25-DCAE/mse-l013.caext.pth",
+        "CVPR25-DCAE/mse-l025.caext.pth",
+        "CVPR25-DCAE/mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "DCAE MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "msssim-l24",
+          "msssim-l458",
+          "msssim-l873",
+          "msssim-l1664",
+          "msssim-l3173",
+          "msssim-l605"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+        }
+      },
+      "official_comparison": "Source mismatches remain diagnostics; no exact-source curve claim.",
+      "notes": "",
+      "config": "conf/plan/dcae-msssim.yaml",
+      "checkpoint_files": [
+        "CVPR25-DCAE/msssim-l1664.caext.pth",
+        "CVPR25-DCAE/msssim-l24.caext.pth",
+        "CVPR25-DCAE/msssim-l3173.caext.pth",
+        "CVPR25-DCAE/msssim-l458.caext.pth",
+        "CVPR25-DCAE/msssim-l605.caext.pth",
+        "CVPR25-DCAE/msssim-l873.caext.pth"
+      ],
+      "operating_points": [
+        "msssim-l24",
+        "msssim-l458",
+        "msssim-l873",
+        "msssim-l1664",
+        "msssim-l3173",
+        "msssim-l605"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "DCVC-UF Intra MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q00",
+          "q21",
+          "q42",
+          "q63"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-27 — `dcvc-uf-intra/mse-q00-q63` MSE / PSNR curve (integrated)",
+          "anchor": "2026-07-27--dcvc-uf-intramse-q00-q63-mse--psnr-curve-integrated"
+        }
+      },
+      "official_comparison": "Published/default-QP protocol reference; no author CUDA codec equivalence claim.",
+      "notes": "Research payload excludes author container syntax.",
+      "config": "conf/plan/dcvc-uf-intra-mse.yaml",
+      "checkpoint_files": [
+        "CVPR26-DCVC-UF-Intra/dcvc-uf-intra-mse-q00-q63.caext.pth"
+      ],
+      "operating_points": [
+        "q00",
+        "q21",
+        "q42",
+        "q63"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "DeepHQ phase 3 MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-25 — DeepHQ `deephq/phase3-progressive-mse` MSE / PSNR curve",
+          "anchor": "2026-07-25--deephq-deephqphase3-progressive-mse-mse--psnr-curve"
+        }
+      },
+      "official_comparison": "Pre-stability patched-source stream diagnostic only.",
+      "notes": "Final stable-mask runtime has its own operational batch; old exact streams do not transfer.",
+      "config": "conf/plan/deephq-phase3-progressive-mse.yaml",
+      "checkpoint_files": [
+        "TOMM25-DeepHQ/deephq-phase3-progressive-mse.caext.pth"
+      ],
+      "operating_points": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "DPICT progressive MSE",
+      "full_dataset_evaluation": {
+        "status": "diagnostic-only",
+        "labels": [
+          "q03_001"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-22 — DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (protocol/interface correction running)",
+          "anchor": "2026-07-22--dpict-dpict-mse-progressivecvpr2022-mse-progressive-mse--psnr-curve-protocolinterface-correction-running"
+        }
+      },
+      "official_comparison": "Latent-stream and published-CSV diagnostics; no whole-card equivalence.",
+      "notes": "Corrected q03_001 Kodak rate gap 9.373032% is not accepted; prior zero-gap result is superseded.",
+      "config": "conf/plan/dpict-mse-progressive.yaml",
+      "checkpoint_files": [
+        "CVPR22-DPICT/dpict-mse-progressive.caext.pth"
+      ],
+      "operating_points": [
+        "q00_048",
+        "q00_047",
+        "q00_046",
+        "q00_045",
+        "q00_044",
+        "q00_043",
+        "q00_042",
+        "q00_041",
+        "q00_040",
+        "q00_039",
+        "q00_038",
+        "q00_037",
+        "q00_036",
+        "q00_035",
+        "q00_034",
+        "q00_033",
+        "q00_032",
+        "q00_031",
+        "q00_030",
+        "q00_029",
+        "q00_028",
+        "q00_027",
+        "q00_026",
+        "q00_025",
+        "q00_024",
+        "q00_023",
+        "q00_022",
+        "q00_021",
+        "q00_020",
+        "q00_019",
+        "q00_018",
+        "q00_017",
+        "q00_016",
+        "q00_015",
+        "q00_014",
+        "q00_013",
+        "q00_012",
+        "q00_011",
+        "q00_010",
+        "q00_009",
+        "q00_008",
+        "q00_007",
+        "q00_006",
+        "q00_005",
+        "q00_004",
+        "q00_003",
+        "q00_002",
+        "q00_001",
+        "q01_048",
+        "q01_047",
+        "q01_046",
+        "q01_045",
+        "q01_044",
+        "q01_043",
+        "q01_042",
+        "q01_041",
+        "q01_040",
+        "q01_039",
+        "q01_038",
+        "q01_037",
+        "q01_036",
+        "q01_035",
+        "q01_034",
+        "q01_033",
+        "q01_032",
+        "q01_031",
+        "q01_030",
+        "q01_029",
+        "q01_028",
+        "q01_027",
+        "q01_026",
+        "q01_025",
+        "q01_024",
+        "q01_023",
+        "q01_022",
+        "q01_021",
+        "q01_020",
+        "q01_019",
+        "q01_018",
+        "q01_017",
+        "q01_016",
+        "q01_015",
+        "q01_014",
+        "q01_013",
+        "q01_012",
+        "q01_011",
+        "q01_010",
+        "q01_009",
+        "q01_008",
+        "q01_007",
+        "q01_006",
+        "q01_005",
+        "q01_004",
+        "q01_003",
+        "q01_002",
+        "q01_001",
+        "q02_032",
+        "q02_031",
+        "q02_030",
+        "q02_029",
+        "q02_028",
+        "q02_027",
+        "q02_026",
+        "q02_025",
+        "q02_024",
+        "q02_023",
+        "q02_022",
+        "q02_021",
+        "q02_020",
+        "q02_019",
+        "q02_018",
+        "q02_017",
+        "q02_016",
+        "q02_015",
+        "q02_014",
+        "q02_013",
+        "q02_012",
+        "q02_011",
+        "q02_010",
+        "q02_009",
+        "q02_008",
+        "q02_007",
+        "q02_006",
+        "q02_005",
+        "q02_004",
+        "q02_003",
+        "q02_002",
+        "q02_001",
+        "q03_016",
+        "q03_015",
+        "q03_014",
+        "q03_013",
+        "q03_012",
+        "q03_011",
+        "q03_010",
+        "q03_009",
+        "q03_008",
+        "q03_007",
+        "q03_006",
+        "q03_005",
+        "q03_004",
+        "q03_003",
+        "q03_002",
+        "q03_001",
+        "q04_016",
+        "q04_015",
+        "q04_014",
+        "q04_013",
+        "q04_012",
+        "q04_011",
+        "q04_010",
+        "q04_009",
+        "q04_008",
+        "q04_007",
+        "q04_006",
+        "q04_005",
+        "q04_004",
+        "q04_003",
+        "q04_002",
+        "q04_001",
+        "q05_003",
+        "q05_002",
+        "q05_001"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "protocol-accounting-correction-running"
+    },
+    {
+      "method": "Efficient-PIC progressive MSE",
+      "full_dataset_evaluation": {
+        "status": "complete-with-rate-exceptions",
+        "labels": [
+          "base",
+          "q001",
+          "q005",
+          "q01",
+          "q025",
+          "q05",
+          "q06",
+          "q07",
+          "q08",
+          "q09",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q45",
+          "q10"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-22 — Efficient-PIC efficient-pic/progressive-mse MSE / PSNR curve (integrated with user-accepted rate-boundary problem)",
+          "anchor": "2026-07-22--efficient-pic-efficient-picprogressive-mse-mse--psnr-curve-integrated-with-user-accepted-rate-boundary-problem"
+        }
+      },
+      "official_comparison": "q001/q10 source reconstruction diagnostics; q001 payload agrees.",
+      "notes": "Explicit per-point Kodak rate-gap exceptions remain recorded (up to 4.189428%).",
+      "config": "conf/plan/efficient-pic-progressive-mse.yaml",
+      "checkpoint_files": [
+        "WACV25-EfficientPIC/efficient-pic-progressive-mse.caext.pth"
+      ],
+      "operating_points": [
+        "base",
+        "q001",
+        "q005",
+        "q01",
+        "q025",
+        "q05",
+        "q06",
+        "q07",
+        "q08",
+        "q09",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q45",
+        "q10"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "ELIC Chandelier MSE",
+      "full_dataset_evaluation": {
+        "status": "complete-with-rate-exceptions",
+        "labels": [
+          "l004",
+          "l008",
+          "l016",
+          "l032",
+          "l15",
+          "l45"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — explicit acceptance of near-threshold rate gaps",
+          "anchor": "2026-07-19--explicit-acceptance-of-near-threshold-rate-gaps"
+        }
+      },
+      "official_comparison": "Third-party Chandelier diagnostics; paper-author ELIC is a separate unavailable card.",
+      "notes": "l004 Kodak gap 3.349719% has explicit acceptance.",
+      "config": "conf/plan/elic-chandelier.yaml",
+      "checkpoint_files": [
+        "CVPR22-ELIC/chandelier/mse-l004.caext.pth",
+        "CVPR22-ELIC/chandelier/mse-l008.caext.pth",
+        "CVPR22-ELIC/chandelier/mse-l016.caext.pth",
+        "CVPR22-ELIC/chandelier/mse-l032.caext.pth",
+        "CVPR22-ELIC/chandelier/mse-l15.caext.pth",
+        "CVPR22-ELIC/chandelier/mse-l45.caext.pth"
+      ],
+      "operating_points": [
+        "l004",
+        "l008",
+        "l016",
+        "l032",
+        "l15",
+        "l45"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "Entroformer unidirectional MSE",
+      "full_dataset_evaluation": {
+        "status": "complete-with-rate-exceptions",
+        "labels": [
+          "mse-l001",
+          "mse-l002",
+          "mse-l005",
+          "mse-l01",
+          "mse-l02",
+          "mse-l05",
+          "mse-l1",
+          "mse-l2",
+          "mse-l3"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-25 — Entroformer `entroformer/unidirectional-mse-l001-l03` MSE / PSNR candidate",
+          "anchor": "2026-07-25--entroformer-entroformerunidirectional-mse-l001-l03-mse--psnr-candidate"
+        }
+      },
+      "official_comparison": "Fixed small-input source diagnostic at lambda=0.001 only.",
+      "notes": "Seven low-rate label/dataset gaps have explicit acceptance (3.591977%–9.740966%).",
+      "config": "conf/plan/entroformer-unidirectional-mse.yaml",
+      "checkpoint_files": [
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l001.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l002.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l005.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l01.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l02.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l05.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l1.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l2.caext.pth",
+        "ICLR22-Entroformer/entroformer-unidirectional-mse-l3.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l001",
+        "mse-l002",
+        "mse-l005",
+        "mse-l01",
+        "mse-l02",
+        "mse-l05",
+        "mse-l1",
+        "mse-l2",
+        "mse-l3"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "EVC LL MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "r0",
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-23 — EVC LL `evc-ll/mse-r0-r3` MSE / PSNR curve",
+          "anchor": "2026-07-23--evc-ll-evc-llmse-r0-r3-mse--psnr-curve"
+        }
+      },
+      "official_comparison": "r0 fixed-input source-forward diagnostic; no whole-curve author-coder equivalence.",
+      "notes": "",
+      "config": "conf/plan/evc-ll-mse.yaml",
+      "checkpoint_files": [
+        "ICLR23-EVC/evc-ll-mse-r0-r3.caext.pth"
+      ],
+      "operating_points": [
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "FlashGMM Cheng2020 GMMv2 MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — FlashGMM Cheng2020 GMMv2 MSE λ=0.0018–0.025",
+          "anchor": "2026-07-20--flashgmm-cheng2020-gmmv2-mse-λ000180025"
+        }
+      },
+      "official_comparison": "No source-equivalence run recorded; operational batch is the evidence.",
+      "notes": "",
+      "config": "conf/plan/flashgmm-cheng2020-gmmv2-mse.yaml",
+      "checkpoint_files": [
+        "VCIP25-FlashGMM/mse-l0018.caext.pth",
+        "VCIP25-FlashGMM/mse-l0035.caext.pth",
+        "VCIP25-FlashGMM/mse-l0067.caext.pth",
+        "VCIP25-FlashGMM/mse-l013.caext.pth",
+        "VCIP25-FlashGMM/mse-l025.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "FTIC / FLIC MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — FLIC / FTIC MSE λ=0.0018–0.0483",
+          "anchor": "2026-07-20--flic--ftic-mse-λ0001800483"
+        }
+      },
+      "official_comparison": "No source-equivalence run recorded; published/protocol comparison only.",
+      "notes": "",
+      "config": "conf/plan/flic-mse.yaml",
+      "checkpoint_files": [
+        "ICLR24-FTIC/mse-l0018.caext.pth",
+        "ICLR24-FTIC/mse-l0035.caext.pth",
+        "ICLR24-FTIC/mse-l0067.caext.pth",
+        "ICLR24-FTIC/mse-l013.caext.pth",
+        "ICLR24-FTIC/mse-l025.caext.pth",
+        "ICLR24-FTIC/mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "GLIC native-wavelets MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0017",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — GLIC MSE q1–q6",
+          "anchor": "2026-07-20--glic-mse-q1q6"
+        }
+      },
+      "official_comparison": "Native-backend comparison with retained exact backend; no author byte-identity claim.",
+      "notes": "Current native backend: full Kodak only. Older backend CLIC/Tecnick results are not inherited.",
+      "config": "conf/plan/glic-mse.yaml",
+      "checkpoint_files": [
+        "CVPR26-GLIC/native-wavelets/mse-l0017.caext.pth",
+        "CVPR26-GLIC/native-wavelets/mse-l0035.caext.pth",
+        "CVPR26-GLIC/native-wavelets/mse-l0067.caext.pth",
+        "CVPR26-GLIC/native-wavelets/mse-l013.caext.pth",
+        "CVPR26-GLIC/native-wavelets/mse-l025.caext.pth",
+        "CVPR26-GLIC/native-wavelets/mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0017",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "HPCM Base MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `hpcm-base/mse-l013`",
+          "anchor": "2026-07-18--hpcm-basemse-l013"
+        }
+      },
+      "official_comparison": "mse-l013 full-Kodak payload diagnostic only; no whole-curve equivalence claim.",
+      "notes": "",
+      "config": "conf/plan/hpcm-base-mse.yaml",
+      "checkpoint_files": [
+        "ICCV25-HPCM/base-mse-l0018.caext.pth",
+        "ICCV25-HPCM/base-mse-l0035.caext.pth",
+        "ICCV25-HPCM/base-mse-l0067.caext.pth",
+        "ICCV25-HPCM/base-mse-l013.caext.pth",
+        "ICCV25-HPCM/base-mse-l025.caext.pth",
+        "ICCV25-HPCM/base-mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "HPCM Base MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "msssim-l24",
+          "msssim-l458",
+          "msssim-l873",
+          "msssim-l1664",
+          "msssim-l3173",
+          "msssim-l605"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `hpcm-base/mse-l013`",
+          "anchor": "2026-07-18--hpcm-basemse-l013"
+        }
+      },
+      "official_comparison": "No author-source equivalence run recorded for this MS-SSIM curve.",
+      "notes": "Independent six-point MS-SSIM batch; no MSE verdict inheritance.",
+      "config": "conf/plan/hpcm-base-msssim.yaml",
+      "checkpoint_files": [
+        "ICCV25-HPCM/base-msssim-l1664.caext.pth",
+        "ICCV25-HPCM/base-msssim-l24.caext.pth",
+        "ICCV25-HPCM/base-msssim-l3173.caext.pth",
+        "ICCV25-HPCM/base-msssim-l458.caext.pth",
+        "ICCV25-HPCM/base-msssim-l605.caext.pth",
+        "ICCV25-HPCM/base-msssim-l873.caext.pth"
+      ],
+      "operating_points": [
+        "msssim-l24",
+        "msssim-l458",
+        "msssim-l873",
+        "msssim-l1664",
+        "msssim-l3173",
+        "msssim-l605"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "InvCompress MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-22 — InvCompress `invcompress/mse-q1-q8` MSE / PSNR curve",
+          "anchor": "2026-07-22--invcompress-invcompressmse-q1-q8-mse--psnr-curve"
+        }
+      },
+      "official_comparison": "Published RD values; no author-source bitstream rerun claim.",
+      "notes": "",
+      "config": "conf/plan/invcompress-mse.yaml",
+      "checkpoint_files": [
+        "MM21-InvCompress/mse-q1.caext.pth",
+        "MM21-InvCompress/mse-q2.caext.pth",
+        "MM21-InvCompress/mse-q3.caext.pth",
+        "MM21-InvCompress/mse-q4.caext.pth",
+        "MM21-InvCompress/mse-q5.caext.pth",
+        "MM21-InvCompress/mse-q6.caext.pth",
+        "MM21-InvCompress/mse-q7.caext.pth",
+        "MM21-InvCompress/mse-q8.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "iWave++ affine MSE",
+      "full_dataset_evaluation": {
+        "status": "partial-card",
+        "labels": [
+          "q3",
+          "q4"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-26 — `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
+          "anchor": "2026-07-26--iwavenonaffine-mse-and-iwaveaffine-mse-paused-candidates"
+        }
+      },
+      "official_comparison": "No completed source-equivalence diagnostic recorded.",
+      "notes": "Paused. q5–q12 have no complete dataset verdict.",
+      "config": "conf/plan/iwave-mse-affine.yaml",
+      "checkpoint_files": [
+        "TPAMI22-iWave++/mse-affine-q3.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q4.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q5.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q6.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q7.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q8.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q9.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q10.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q11.caext.pth",
+        "TPAMI22-iWave++/mse-affine-q12.caext.pth"
+      ],
+      "operating_points": [
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "in-progress"
+    },
+    {
+      "method": "iWave++ non-affine MSE",
+      "full_dataset_evaluation": {
+        "status": "partial-card",
+        "labels": [
+          "q0",
+          "q1"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-26 — `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
+          "anchor": "2026-07-26--iwavenonaffine-mse-and-iwaveaffine-mse-paused-candidates"
+        }
+      },
+      "official_comparison": "No completed source-equivalence diagnostic recorded.",
+      "notes": "Paused. q2 has no complete dataset verdict.",
+      "config": "conf/plan/iwave-mse-nonaffine.yaml",
+      "checkpoint_files": [
+        "TPAMI22-iWave++/mse-nonaffine-q0.caext.pth",
+        "TPAMI22-iWave++/mse-nonaffine-q1.caext.pth",
+        "TPAMI22-iWave++/mse-nonaffine-q2.caext.pth"
+      ],
+      "operating_points": [
+        "q0",
+        "q1",
+        "q2"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "in-progress"
+    },
+    {
+      "method": "LALIC MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — LALIC MSE q1–q6",
+          "anchor": "2026-07-20--lalic-mse-q1q6"
+        }
+      },
+      "official_comparison": "Pre-integration/published-protocol reference; no exact author-source claim.",
+      "notes": "",
+      "config": "conf/plan/lalic-mse.yaml",
+      "checkpoint_files": [
+        "CVPR25-LALIC/mse-l0018.caext.pth",
+        "CVPR25-LALIC/mse-l0035.caext.pth",
+        "CVPR25-LALIC/mse-l0067.caext.pth",
+        "CVPR25-LALIC/mse-l013.caext.pth",
+        "CVPR25-LALIC/mse-l025.caext.pth",
+        "CVPR25-LALIC/mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "MambaIC MSE",
+      "full_dataset_evaluation": {
+        "status": "complete-with-rate-exceptions",
+        "labels": [
+          "mse-l025"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — `mambaic/mse-l025` (integrated; accepted known rate-consistency problem)",
+          "anchor": "2026-07-21--mambaicmse-l025-integrated-accepted-known-rate-consistency-problem"
+        }
+      },
+      "official_comparison": "Fixed kodim01 source state/payload diagnostic.",
+      "notes": "CLIC gap 8.950450% and Tecnick gap 4.181856% have explicit acceptance.",
+      "config": "conf/plan/mambaic-mse.yaml",
+      "checkpoint_files": [
+        "CVPR25-MambaIC/mse-l025.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l025"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "Joint Autoregressive Hyperprior MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+        }
+      },
+      "official_comparison": "Pointwise source diagnostics; no exact whole-curve equivalence claim.",
+      "notes": "",
+      "config": "conf/plan/mbt2018-msssim.yaml",
+      "checkpoint_files": [
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q1.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q2.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q3.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q4.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q5.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q6.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q7.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/msssim-q8.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "Joint Autoregressive Hyperprior MSE",
+      "full_dataset_evaluation": {
+        "status": "complete-with-rate-exceptions",
+        "labels": [
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+        }
+      },
+      "official_comparison": "Pointwise diagnostics; source failures do not establish exact equivalence.",
+      "notes": "q2 Kodak gap 4.275600% has explicit acceptance.",
+      "config": "conf/plan/mbt2018.yaml",
+      "checkpoint_files": [
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q1.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q2.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q3.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q4.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q5.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q6.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q7.caext.pth",
+        "NeurIPS18-JointAutoregressiveHyperprior/mse-q8.caext.pth"
+      ],
+      "operating_points": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "MLIC++ September 2023 MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "msssim-l24",
+          "msssim-l458",
+          "msssim-l873",
+          "msssim-l1664",
+          "msssim-l3173",
+          "msssim-l605"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — `mlicpp-2023-old/ms-ssim`",
+          "anchor": "2026-07-19--mlicpp-2023-oldms-ssim"
+        }
+      },
+      "official_comparison": "All six points source-equivalent with native stream-grouping boundary.",
+      "notes": "",
+      "config": "conf/plan/mlicpp-2023-old-msssim.yaml",
+      "checkpoint_files": [
+        "TOMM25-MLIC++/legacy-2023/msssim-l1664.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/msssim-l24.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/msssim-l3173.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/msssim-l458.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/msssim-l605.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/msssim-l873.caext.pth"
+      ],
+      "operating_points": [
+        "msssim-l24",
+        "msssim-l458",
+        "msssim-l873",
+        "msssim-l1664",
+        "msssim-l3173",
+        "msssim-l605"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "MLIC++ September 2023 MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-19 — `mlicpp-2023-old/mse-l0483`",
+          "anchor": "2026-07-19--mlicpp-2023-oldmse-l0483"
+        }
+      },
+      "official_comparison": "All six points source-equivalent with native stream-grouping boundary.",
+      "notes": "",
+      "config": "conf/plan/mlicpp-2023-old.yaml",
+      "checkpoint_files": [
+        "TOMM25-MLIC++/legacy-2023/mse-l0018.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/mse-l0035.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/mse-l0067.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/mse-l013.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/mse-l025.caext.pth",
+        "TOMM25-MLIC++/legacy-2023/mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "MLIC++ updated MSE",
+      "full_dataset_evaluation": {
+        "status": "actual-only",
+        "labels": [
+          "mse-l025-updated"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `mlicpp/mse-l025-updated`",
+          "anchor": "2026-07-18--mlicppmse-l025-updated"
+        }
+      },
+      "official_comparison": "Full-Kodak source semantics match; native stream grouping differs.",
+      "notes": "Three-dataset actual coding and Kodak likelihood/source comparison recorded; no complete three-dataset estimate claim.",
+      "config": "conf/plan/mlicpp-mse-l025.yaml",
+      "checkpoint_files": [
+        "TOMM25-MLIC++/updated/mse-l025-updated.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l025-updated"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "not-recorded"
+    },
+    {
+      "method": "MSINN-VRLIC anchor8 MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — MSINN-VRLIC msinn-vrlic/anchor8-mse MSE / PSNR curve",
+          "anchor": "2026-07-21--msinn-vrlic-msinn-vrlicanchor8-mse-mse--psnr-curve"
+        }
+      },
+      "official_comparison": "Published author RD arrays; no whole-curve source-equivalence run.",
+      "notes": "",
+      "config": "conf/plan/msinn-vrlic-anchor8-mse.yaml",
+      "checkpoint_files": [
+        "TMM25-MSINN/anchor8-mse.caext.pth"
+      ],
+      "operating_points": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "pWave++ MSE",
+      "full_dataset_evaluation": {
+        "status": "pending",
+        "labels": [],
+        "datasets": [],
+        "modes": [],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-26 — `pwave-plus-plus/mse-variable-rate` candidate",
+          "anchor": "2026-07-26--pwave-plus-plusmse-variable-rate-candidate"
+        }
+      },
+      "official_comparison": "Fixed q10 forward diagnostic only; author container differs.",
+      "notes": "q0/q10/q20 Kodak first-image coding recorded; full q0–q20 result is not signed off.",
+      "config": "conf/plan/pwave-plus-plus-mse-variable-rate.yaml",
+      "checkpoint_files": [
+        "ICIP24-pWave++/pwave-plus-plus-mse-variable-rate.caext.pth"
+      ],
+      "operating_points": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11",
+        "q12",
+        "q13",
+        "q14",
+        "q15",
+        "q16",
+        "q17",
+        "q18",
+        "q19",
+        "q20"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "candidate"
+    },
+    {
+      "method": "QARV Base MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "l16",
+          "l22",
+          "l31",
+          "l42",
+          "l58",
+          "l81",
+          "l111",
+          "l154",
+          "l213",
+          "l294",
+          "l406",
+          "l562",
+          "l776",
+          "l1072",
+          "l1482",
+          "l2048"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — QARV qarv/qarv-base MSE / PSNR variable-rate curve",
+          "anchor": "2026-07-21--qarv-qarvqarv-base-mse--psnr-variable-rate-curve"
+        }
+      },
+      "official_comparison": "l16 fixed-image source/container diagnostic only.",
+      "notes": "File-container rate; current CLIC20-pro-val is not the author CLIC 2022 test set.",
+      "config": "conf/plan/qarv-base-mse.yaml",
+      "checkpoint_files": [
+        "TPAMI24-QARV/qarv-base.caext.pth"
+      ],
+      "operating_points": [
+        "l16",
+        "l22",
+        "l31",
+        "l42",
+        "l58",
+        "l81",
+        "l111",
+        "l154",
+        "l213",
+        "l294",
+        "l406",
+        "l562",
+        "l776",
+        "l1072",
+        "l1482",
+        "l2048"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "QVRF Cheng2020 discrete MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-23 — QVRF Cheng2020 discrete MSE q0–q7",
+          "anchor": "2026-07-23--qvrf-cheng2020-discrete-mse-q0q7"
+        }
+      },
+      "official_comparison": "Published Kodak discrete curve; legacy author-source actual rerun not established.",
+      "notes": "",
+      "config": "conf/plan/qvrf-cheng2020-discrete-mse.yaml",
+      "checkpoint_files": [
+        "ICIP23-QVRF/cheng2020-discrete-mse.caext.pth"
+      ],
+      "operating_points": [
+        "q0",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "STF MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0018",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l0483"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `stf/mse-l013`",
+          "anchor": "2026-07-18--stfmse-l013"
+        }
+      },
+      "official_comparison": "All six points source-equivalent with native stream-grouping boundary.",
+      "notes": "",
+      "config": "conf/plan/stf-mse.yaml",
+      "checkpoint_files": [
+        "CVPR22-STF/mse-l0018.caext.pth",
+        "CVPR22-STF/mse-l0035.caext.pth",
+        "CVPR22-STF/mse-l0067.caext.pth",
+        "CVPR22-STF/mse-l013.caext.pth",
+        "CVPR22-STF/mse-l025.caext.pth",
+        "CVPR22-STF/mse-l0483.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0018",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l0483"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "fully-integrated"
+    },
+    {
+      "method": "TCM Large MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
+          "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
+        }
+      },
+      "official_comparison": "Full-Kodak source semantics agree at lambda=0.05; group streams differ.",
+      "notes": "",
+      "config": "conf/plan/tcm-large-mse-l05.yaml",
+      "checkpoint_files": [
+        "CVPR23-TCM/large-mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "TCM Small MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0025",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
+          "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
+        }
+      },
+      "official_comparison": "Full-Kodak source semantics agree at all six points; group streams differ.",
+      "notes": "",
+      "config": "conf/plan/tcm-small.yaml",
+      "checkpoint_files": [
+        "CVPR23-TCM/small-mse-l0025.caext.pth",
+        "CVPR23-TCM/small-mse-l0035.caext.pth",
+        "CVPR23-TCM/small-mse-l0067.caext.pth",
+        "CVPR23-TCM/small-mse-l013.caext.pth",
+        "CVPR23-TCM/small-mse-l025.caext.pth",
+        "CVPR23-TCM/small-mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0025",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "TinyLIC MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-q1",
+          "mse-q2",
+          "mse-q3",
+          "mse-q4",
+          "mse-q5",
+          "mse-q6",
+          "mse-q7",
+          "mse-q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — TinyLIC MSE q1–q8",
+          "anchor": "2026-07-21--tinylic-mse-q1q8"
+        }
+      },
+      "official_comparison": "mse-q1/kodim01 author-source diagnostic only; no whole-curve byte identity.",
+      "notes": "",
+      "config": "conf/plan/tinylic-mse.yaml",
+      "checkpoint_files": [
+        "arXiv22-TinyLIC/mse-q1.caext.pth",
+        "arXiv22-TinyLIC/mse-q2.caext.pth",
+        "arXiv22-TinyLIC/mse-q3.caext.pth",
+        "arXiv22-TinyLIC/mse-q4.caext.pth",
+        "arXiv22-TinyLIC/mse-q5.caext.pth",
+        "arXiv22-TinyLIC/mse-q6.caext.pth",
+        "arXiv22-TinyLIC/mse-q7.caext.pth",
+        "arXiv22-TinyLIC/mse-q8.caext.pth"
+      ],
+      "operating_points": [
+        "mse-q1",
+        "mse-q2",
+        "mse-q3",
+        "mse-q4",
+        "mse-q5",
+        "mse-q6",
+        "mse-q7",
+        "mse-q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "TinyLIC MS-SSIM",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "msssim-q1",
+          "msssim-q2",
+          "msssim-q3",
+          "msssim-q4",
+          "msssim-q5",
+          "msssim-q6",
+          "msssim-q7",
+          "msssim-q8"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-23 — TinyLIC MS-SSIM q1–q8",
+          "anchor": "2026-07-23--tinylic-ms-ssim-q1q8"
+        }
+      },
+      "official_comparison": "Author-source actual-coding instability retained as diagnostic; no MSE inheritance.",
+      "notes": "",
+      "config": "conf/plan/tinylic-msssim.yaml",
+      "checkpoint_files": [
+        "arXiv22-TinyLIC/msssim-q1.caext.pth",
+        "arXiv22-TinyLIC/msssim-q2.caext.pth",
+        "arXiv22-TinyLIC/msssim-q3.caext.pth",
+        "arXiv22-TinyLIC/msssim-q4.caext.pth",
+        "arXiv22-TinyLIC/msssim-q5.caext.pth",
+        "arXiv22-TinyLIC/msssim-q6.caext.pth",
+        "arXiv22-TinyLIC/msssim-q7.caext.pth",
+        "arXiv22-TinyLIC/msssim-q8.caext.pth"
+      ],
+      "operating_points": [
+        "msssim-q1",
+        "msssim-q2",
+        "msssim-q3",
+        "msssim-q4",
+        "msssim-q5",
+        "msssim-q6",
+        "msssim-q7",
+        "msssim-q8"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    },
+    {
+      "method": "WeConvene MSE",
+      "full_dataset_evaluation": {
+        "status": "complete",
+        "labels": [
+          "mse-l0025",
+          "mse-l0035",
+          "mse-l0067",
+          "mse-l013",
+          "mse-l025",
+          "mse-l05"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
+        "evidence": {
+          "file": "docs/reproduction-results.md",
+          "section": "2026-07-21 — WeConvene MSE λ=0.0025–0.05",
+          "anchor": "2026-07-21--weconvene-mse-λ00025005"
+        }
+      },
+      "official_comparison": "mse-l013/kodim01 payload diagnostic; other points have operational evidence.",
+      "notes": "",
+      "config": "conf/plan/weconvene-mse.yaml",
+      "checkpoint_files": [
+        "ECCV24-WeConvene/mse-l0025.caext.pth",
+        "ECCV24-WeConvene/mse-l0035.caext.pth",
+        "ECCV24-WeConvene/mse-l0067.caext.pth",
+        "ECCV24-WeConvene/mse-l013.caext.pth",
+        "ECCV24-WeConvene/mse-l025.caext.pth",
+        "ECCV24-WeConvene/mse-l05.caext.pth"
+      ],
+      "operating_points": [
+        "mse-l0025",
+        "mse-l0035",
+        "mse-l0067",
+        "mse-l013",
+        "mse-l025",
+        "mse-l05"
+      ],
+      "strict_load": "passed",
+      "card_reproduction_status": "integrated"
+    }
+  ],
+  "without_publishable_checkpoints": [
+    {
+      "config": "conf/plan/cheng2020-anchor-checkerboard-msssim.yaml",
+      "method": "Checkerboard Context Model for Efficient Learned Image Compression",
+      "status": "waiting-weight",
+      "reason": "Publicly traceable checkpoints for this exact architecture and MS-SSIM objective.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/cheng2020-anchor-checkerboard.yaml",
+      "method": "Checkerboard Context Model for Efficient Learned Image Compression",
+      "status": "waiting-weight",
+      "reason": "A publicly traceable checkpoint for this exact architecture and MSE objective.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/elic-official-msssim.yaml",
+      "method": "ELIC Efficient Learned Image Compression",
+      "status": "waiting-weight",
+      "reason": "Publicly traceable paper-author checkpoints for the reported MS-SSIM curve.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/elic-official.yaml",
+      "method": "ELIC Efficient Learned Image Compression",
+      "status": "waiting-weight",
+      "reason": "A publicly traceable paper-author checkpoint for this exact architecture and MSE objective.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/mlic-msssim.yaml",
+      "method": "Multi-Reference Entropy Model for Learned Image Compression",
+      "status": "waiting-author-assets",
+      "reason": "Publicly traceable checkpoints for the MLIC MS-SSIM curve.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/mlic.yaml",
+      "method": "Multi-Reference Entropy Model for Learned Image Compression",
+      "status": "waiting-author-assets",
+      "reason": "Publicly traceable checkpoints for the MLIC MSE curve.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/mlicplus-msssim.yaml",
+      "method": "Multi-Reference Entropy Model Plus for Learned Image Compression",
+      "status": "waiting-author-assets",
+      "reason": "Publicly traceable checkpoints for the MLIC+ MS-SSIM curve.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/mlicplus.yaml",
+      "method": "Multi-Reference Entropy Model Plus for Learned Image Compression",
+      "status": "waiting-author-assets",
+      "reason": "Publicly traceable checkpoints for the MLIC+ MSE curve.",
+      "checkpoint_files": []
+    },
+    {
+      "config": "conf/plan/tcm-base.yaml",
+      "method": "Learned Image Compression with Mixed Transformer-CNN Architectures",
+      "status": "unavailable",
+      "reason": "A publicly traceable author checkpoint for the N=96 TCM Base architecture.",
+      "checkpoint_files": []
+    }
+  ]
+}
