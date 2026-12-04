@@ -3,6 +3,21 @@
 Static method cards, filters and an R-D explorer. Plain HTML, CSS and JavaScript;
 no build step, CDN, external fonts or website runtime dependencies.
 
+The gallery groups the 50 configurations into 33 method cards. Each card
+shows the method name, full paper title, publication and year, followed by
+Paper and Code links. Cards show Kodak BD-rate against the tracked VTM
+reference, using RGB-PSNR and the MSE configurations, alongside parameter
+counts for the corresponding curve. Size-dependent parameter counts appear
+as a range. BD-rate is computed from aggregate dataset R-D curves during
+export, with PCHIP interpolation of
+log rate over the curves' overlapping PSNR interval, without extrapolation.
+Negative percentages indicate rate savings against VTM. Missing curves and
+single-point results display a dash. The reference file, its SHA-256 and
+each comparison's PSNR interval are retained in the catalog.
+Methods with recorded curves also offer an R-D entry.
+Configuration and training-objective choices belong in the R-D explorer;
+licenses and evaluation metadata remain in the source catalog and model documentation.
+
 The gallery and R-D explorer are separate views. Filters and curve
 selections are kept in the URL, so a comparison survives reloads and can be
 shared. Browser back/forward restores that state. Cards can be sorted by
@@ -52,7 +67,7 @@ standalone result validator is not used.
 The snapshot contains 50 configurations: 41 with selected local weights and
 nine awaiting compatible weights. The 202 unique candidate checkpoints belong
 to 31 method directories. Counts of configurations and papers are distinct.
-The page links author releases; Hugging Face upload remains pending. Code and
+The page links papers and author code; Hugging Face upload remains pending. Code and
 weight permission statuses come from the reviewed coverage record.
 
 ## Curves
@@ -68,7 +83,15 @@ Curves are preparation-artifact measurements, with the original objective,
 coding protocol and aggregation retained. They do not constitute a new
 benchmark of the publication-format checkpoints. Some reviewed evaluations
 have only document records available; those cards have no plotted curve.
-The 19 plotted configurations currently cover Kodak, CLIC20-pro-val and Tecnick.
+All 38 accepted configurations are available in the explorer, including
+single-point results. The 38 plotted configurations currently cover Kodak, CLIC20-pro-val and Tecnick.
+GLIC uses the accepted native-wavelet Kodak evaluation; historical PyWavelets
+measurements are not substituted for its other datasets. Recovered result
+files retain their original measurements and complete image records.
+The MLIC++ updated single-point aggregates come directly from the accepted
+three-dataset table in `docs/reproduction-results.md`, at its recorded
+precision. Their document and section are retained as the source; missing
+image-level records and estimates are not synthesized.
 
 Result SHA-256, config hashes, source revision, coverage hash and publication
 manifest hash identify the snapshot inputs. Source HEAD describes the export
@@ -83,7 +106,7 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright \
 node website/scripts/check_browser.cjs
 ```
 
-The checks exercise filters, sorting, paper-title search, permission details,
+The checks exercise filters, sorting, paper-title search, Kodak BD-rate and curve parameter matching, paper/code links, curve entry,
 view navigation, selection preservation, chart legends, continuous point hover,
 hover exit, unchanged-point DOM stability, automatic rate accounting,
 MS-SSIM axis bounds, reload and browser history, keyboard points, CSV agreement

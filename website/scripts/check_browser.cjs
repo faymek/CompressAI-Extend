@@ -21,14 +21,61 @@ function parseCSV(text) {
   await page.goto(baseURL); await page.waitForSelector(".card");
   const data = await (await page.request.get(new URL("catalog.json",baseURL).href)).json();
   assert.ok(data.models.every(m => m.paper && new URL(m.paper).protocol === "https:"));
-  const paperLinks = await page.locator(".card-links a").filter({hasText:/^Paper$/}).evaluateAll(es => es.map(e => e.href));
-  assert.deepEqual(paperLinks.sort(),data.models.map(m => m.paper).sort());
-  assert.equal(await page.locator(".card").count(),50);
-  assert.equal(Number(await page.locator("#stat-models").textContent()),31);
-  assert.equal(Number(await page.locator("#stat-datasets").textContent()),202);
-  assert.equal(Number(await page.locator('#stat-operating-points').textContent()),441);
+  const methodCount = new Set(data.models.map(m => m.method)).size;
+  assert.equal(await page.locator(".card").count(),methodCount);
+  assert.equal(methodCount,33);
+  assert.deepEqual((await page.locator('.card').evaluateAll(cards => cards.map(card => card.dataset.method))).sort(),[...new Set(data.models.map(m => m.method))].sort());
+  assert.equal(data.models.length,50);
+  const plottedCount = data.models.filter(m => m.curves.length).length;
+  assert.equal(plottedCount,38);
+  const accepted = data.models.filter(m => ['complete','complete-with-rate-exceptions','actual-only'].includes(m.coverageStatus));
+  assert.equal(accepted.length,38);
+  assert.deepEqual(accepted.filter(m => !m.curves.length).map(m => m.id),[]);
+  const cards = await page.locator('.card').evaluateAll(cards => cards.map(card => ({
+    method:card.dataset.method, id:card.dataset.model,
+    title:card.querySelector('.paper-title').textContent,
+    links:[...card.querySelectorAll('.card-links a')].map(a => ({text:a.textContent,href:a.href})),
+    curve:card.querySelector('[data-compare]')?.dataset.compare
+  })));
+  for (const card of cards) {
+    const m = data.models.find(m => m.id === card.id);
+    assert.equal(card.title,m.paperTitle); assert.ok(card.title.length>20);
+    assert.deepEqual(card.links,[{text:'Paper',href:m.paper},{text:'Code',href:m.implementation}]);
+    const plotted = data.models.filter(m => m.method === card.method && m.curves.length);
+    assert.equal(Boolean(card.curve),plotted.length>0);
+    if (card.curve) assert.ok(plotted.some(m => m.id === card.curve));
+  }
+  assert.equal(data.bdRateReference.name,'VTM');
+  assert.equal(data.bdRateReference.metric,'RGB-PSNR');
+  const performance = await page.locator('.card').evaluateAll(cards => cards.map(card => ({
+    method:card.dataset.method,model:card.dataset.model,
+    context:card.querySelector('.measurement-context').textContent,
+    metrics:[...card.querySelectorAll('.card-metrics>div')].map(d => ({name:d.querySelector('dt').textContent,value:d.querySelector('dd').textContent})),
+    parameter:card.querySelector('.parameter-metric dd').textContent
+  })));
+  assert.equal(await page.locator('.parameter-metric').count(),methodCount);
+  assert.equal(data.models.filter(m => m.bdRate).length,28);
+  assert.equal(await page.locator('[data-kodak-point]').count(),0);
+  for (const card of performance) {
+    const models = data.models.filter(m => m.method === card.method);
+    const chosen = models.find(m => m.bdRate);
+    assert.deepEqual(card.metrics.map(m => m.name),['BD-rate','Parameters']);
+    assert.ok(card.context.includes('Kodak') && card.context.includes('PSNR') && card.context.includes('vs VTM'));
+    assert.ok(!card.context.includes('λ'));
+    if (chosen) {
+      assert.equal(card.model,chosen.id);
+      const v = chosen.bdRate.percent;
+      assert.equal(card.metrics[0].value,(v>0 ? '+' : '')+v.toFixed(2)+'%');
+      assert.ok(Number.isFinite(v));
+      assert.ok(chosen.bdRate.psnrRange[1]>chosen.bdRate.psnrRange[0]);
+    } else assert.equal(card.metrics[0].value,'—');
+    const counts = (chosen ? [chosen] : models).flatMap(m => typeof m.parameters === 'number' ? [m.parameters] : Object.values(m.parameters));
+    const lo = Math.min(...counts)/1e6, hi = Math.max(...counts)/1e6;
+    assert.equal(card.parameter,(lo === hi ? lo.toFixed(2) : `${lo.toFixed(2)}–${hi.toFixed(2)}`)+'M');
+  }
+  assert.equal(await page.locator('.card select,.card details').count(),0);
   assert.deepEqual(await page.locator('.card .family').evaluateAll(es => es.slice(0,4).map(e => e.textContent)),['DCVC-UF · Intra','GLIC','CMIC','DeepHQ']);
-  assert.ok((await page.locator('.card').nth(3).locator('.tags').textContent()).includes('TOMM 2026'));
+  assert.ok((await page.locator('.card').nth(3).locator('.publication').textContent()).includes('TOMM 2026'));
   assert.ok(data.models.every(m => Number(m.publicationDate.slice(0,4)) === m.publicationYear));
   assert.ok(await page.locator("#benchmark").isHidden());
   assert.equal(await page.locator('#benchmark table').count(),0);
@@ -41,27 +88,22 @@ function parseCSV(text) {
   const methodNames = await page.locator(".card .family").allTextContents();
   assert.deepEqual(methodNames,[...methodNames].sort((a,b) => a.localeCompare(b)));
   await page.locator("#search").fill("Linear Complexity Multi-Reference Entropy Modeling for Learned Image Compression");
-  assert.equal(await page.locator(".card").count(),3);
+  assert.equal(await page.locator(".card").count(),1);
   await page.locator("#reset").click();
   assert.equal(await page.locator("#sort").inputValue(),"newest");
   await page.locator("#search").fill("  tinylic  ");
-  assert.equal(await page.locator(".card").count(),2);
+  assert.equal(await page.locator(".card").count(),1);
   await page.locator("#search").fill("no-such-method-987654");
   assert.equal(await page.locator(".card").count(),0);
   assert.ok(await page.locator("#no-models").isVisible());
   await page.locator("#empty-reset").click();
-  assert.equal(await page.locator(".card").count(),50);
-  await page.locator("#toggle-filters").click();
-  await page.selectOption("#weights-filter","local"); assert.equal(await page.locator(".card").count(),41);
-  await page.selectOption("#weights-filter","waiting"); assert.equal(await page.locator(".card").count(),9);
-  await page.selectOption("#weights-filter","");
-  await page.selectOption("#license-filter","permissive");
-  assert.equal(await page.locator(".card").count(),data.models.filter(m => m.codeStatus === "permissive-license-verified").length);
-  await page.locator(".card-details summary").first().click();
-  assert.match(await page.locator(".card-details[open]").textContent(),/Weights:/);
-  await page.locator("#reset").click();
+  assert.equal(await page.locator(".card").count(),methodCount);
+  await page.selectOption("#evidence","unverified");
+  const plottedMethods = new Set(data.models.filter(m => m.curves.length).map(m => m.method));
+  assert.equal(await page.locator(".card").count(),methodCount-plottedMethods.size);
+  assert.equal(await page.locator(".card [data-compare]").count(),0);
   await page.selectOption("#evidence","verified");
-  assert.equal(await page.locator(".card").count(),19);
+  assert.equal(await page.locator(".card").count(),new Set(data.models.filter(m => m.curves.length).map(m => m.method)).size);
   await page.locator(".card [data-compare]").first().click();
   await page.waitForSelector(".plot-point");
   assert.ok(await page.locator("#models").isHidden());
@@ -97,7 +139,7 @@ function parseCSV(text) {
   assert.equal(await page.locator('.curve-option:visible').count(),1);
   assert.ok(await page.locator('#curve-models input[value="tinylic-mse"]').isChecked());
   await page.locator('#method-search').fill('');
-  assert.equal(await page.locator('.curve-option:visible').count(),16);
+  assert.equal(await page.locator('.curve-option:visible').count(),data.models.filter(m => m.objective === 'mse' && m.curves.some(c => c.dataset === 'Kodak' && c.protocol === 'entropy-payload')).length);
   const stroke = await page.locator('polyline[data-model="tinylic-mse"]').getAttribute("stroke");
   assert.equal(await page.locator('#chart-legend line').getAttribute("stroke"),stroke);
   const centers = await page.locator('.plot-point').evaluateAll(es => es.map(e => {
@@ -182,7 +224,7 @@ function parseCSV(text) {
   await page.selectOption("#curve-objective","mse"); await page.selectOption("#metric","psnr");
   await page.selectOption("#dataset","Kodak");
   await page.locator("#select-all").click();
-  const strokes = await page.locator("polyline").evaluateAll(es => es.map(e => e.getAttribute("stroke")));
+  const strokes = await page.locator("polyline").evaluateAll(es => es.map(e => e.getAttribute("stroke")+":"+e.getAttribute("stroke-dasharray")));
   assert.equal(new Set(strokes).size,strokes.length);
   await page.locator("#clear-curves").click(); await page.reload();
   await page.waitForSelector("#curve-models input");
@@ -266,6 +308,6 @@ function parseCSV(text) {
   await historyPage.close();
   assert.deepEqual(errors,[]);
   assert.ok(!JSON.stringify(data).includes("/home/")); assert.ok(!JSON.stringify(data).includes("/data/cluster/"));
-  console.log(JSON.stringify({cards:50,plottedConfigurations:19,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, stable compact readouts, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, no page errors: passed"},null,2));
+  console.log(JSON.stringify({methods:33,configurations:50,plottedConfigurations:plottedCount,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"Kodak BD-rate vs VTM and matching curve parameter counts, unavailable scores, paper/code references and plotted-only curve entry, filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, stable compact readouts, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, no page errors: passed"},null,2));
   await browser.close();
 })().catch(e => {console.error(e); process.exit(1);});

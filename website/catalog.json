@@ -1,8 +1,52 @@
 {
-  "generatedAt": "2026-12-04T15:45:50.331282+00:00",
-  "sourceRevision": "97c67cc51b962a6771466800cdd40934eb7337c6",
+  "bdRateReference": {
+    "name": "VTM",
+    "dataset": "Kodak",
+    "metric": "RGB-PSNR",
+    "objective": "mse",
+    "interpolation": "PCHIP",
+    "interval": "shared PSNR range",
+    "source": "results/image/kodak/vtm.json",
+    "sha256": "b09a8dd2b9ae98bfbf7c60a14c752ba6a925f4eba87490c41e6b36374b62ee01",
+    "points": [
+      {
+        "bpp": 0.04824490017361111,
+        "psnr": 26.14484539430146
+      },
+      {
+        "bpp": 0.11249542236328125,
+        "psnr": 28.493021754424603
+      },
+      {
+        "bpp": 0.24581654866536465,
+        "psnr": 31.199873720014093
+      },
+      {
+        "bpp": 0.4905454847547744,
+        "psnr": 34.26153257289846
+      },
+      {
+        "bpp": 0.8748101128472224,
+        "psnr": 37.419793158067485
+      },
+      {
+        "bpp": 1.43084971110026,
+        "psnr": 40.42444421698711
+      },
+      {
+        "bpp": 2.3246070014105906,
+        "psnr": 43.505766973634486
+      },
+      {
+        "bpp": 3.6326090494791665,
+        "psnr": 46.59176008512777
+      }
+    ]
+  },
+  "generatedAt": "2026-12-04T17:25:56.048329+00:00",
+  "sourceRevision": "19e108eb1b54fa9bfdbc5ad26cee5adb63bd602d",
   "sourceHasChanges": false,
-  "coverageSha256": "3f48b26bcb0d055f0b653db1007bcd7bf66cdd5f4076f4c5998273bb3acb1abb",
+  "coverageSha256": "b36a7ad9617a531af95595776cfd45351b74a123245fe670b5aa4d4b8d108b7d",
   "publicationManifestSha256": "0f047e11e86e3662058f293d0d8c0e550cc7db6200c8b114994f13d30be3122b",
   "publication": {
     "checkpointCount": 202,
@@ -24,7 +68,7 @@
       "publicationDate": "2025-04",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "46.18M",
+      "parameters": 46184116,
       "license": "MIT for AuxT and TCM components",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -253,6 +297,13 @@
         "result": "auxt-tcm-small-mse.json",
         "sha256": "69c3dac0dde9019b4a0b63fc1f1e3e0c3e2aa6585e3b9803ef52905ed727e2d7",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -9.655737558113772,
+        "psnrRange": [
+          29.239601939512706,
+          37.87048278964046
+        ]
       }
     },
     {
@@ -266,7 +317,16 @@
       "publicationDate": "2018",
       "objective": "ms-ssim",
       "status": "fully-integrated",
-      "parameters": "5.08–11.82M",
+      "parameters": {
+        "q1": 5075843,
+        "q2": 5075843,
+        "q3": 5075843,
+        "q4": 5075843,
+        "q5": 5075843,
+        "q6": 11816323,
+        "q7": 11816323,
+        "q8": 11816323
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -283,11 +343,278 @@
       "coverageNotes": "",
       "officialComparison": "Pointwise diagnostics; source mismatches/non-finite references remain recorded.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.10944959852430557,
+              "psnr": 24.86646587888839,
+              "ms_ssim": 0.9346708729863167,
+              "estimated_bpp": 0.10914394171494578,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.16694132486979166,
+              "psnr": 25.98267335687856,
+              "ms_ssim": 0.9549964144825935,
+              "estimated_bpp": 0.16662617485659817,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.24812486436631945,
+              "psnr": 27.069009834517814,
+              "ms_ssim": 0.9705989311138788,
+              "estimated_bpp": 0.24717239673352906,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.3495619032118056,
+              "psnr": 28.109218045906687,
+              "ms_ssim": 0.9805452426274618,
+              "estimated_bpp": 0.34859099637510044,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.47353447808159727,
+              "psnr": 28.987626549588782,
+              "ms_ssim": 0.9865215644240379,
+              "estimated_bpp": 0.4725464092981484,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.6379597981770834,
+              "psnr": 30.21309101760031,
+              "ms_ssim": 0.9905770743886629,
+              "estimated_bpp": 0.6356513805480467,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.8587917751736112,
+              "psnr": 31.589685532277176,
+              "ms_ssim": 0.9937114218870798,
+              "estimated_bpp": 0.8578288827298416,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 1.1598307291666667,
+              "psnr": 33.1621892548058,
+              "ms_ssim": 0.9958395337065061,
+              "estimated_bpp": 1.1574008505170543,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.09526672814508169,
+              "psnr": 27.494146425898585,
+              "ms_ssim": 0.948085879407278,
+              "estimated_bpp": 0.09514583275215473,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.13940703058382853,
+              "psnr": 28.983140671687124,
+              "ms_ssim": 0.9625938738264689,
+              "estimated_bpp": 0.13929592004693914,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.20162365516725161,
+              "psnr": 30.33489231857819,
+              "ms_ssim": 0.9735615500589696,
+              "estimated_bpp": 0.2009218727635409,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.2841144443207755,
+              "psnr": 31.60496974201584,
+              "ms_ssim": 0.9811296448474978,
+              "estimated_bpp": 0.2835354191201288,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.39113770201554054,
+              "psnr": 32.648599615409836,
+              "ms_ssim": 0.9861393251070162,
+              "estimated_bpp": 0.39037012003826693,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.5359142115597448,
+              "psnr": 33.793223170413,
+              "ms_ssim": 0.9897091737607631,
+              "estimated_bpp": 0.5340605783542804,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.736648683465591,
+              "psnr": 35.11230882951956,
+              "ms_ssim": 0.9926593390906729,
+              "estimated_bpp": 0.7356949275314062,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 1.0235501010664165,
+              "psnr": 36.67520047370229,
+              "ms_ssim": 0.9949491183932234,
+              "estimated_bpp": 1.0211529537533488,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.10019844444444445,
+              "psnr": 27.053086675835775,
+              "ms_ssim": 0.9532921266555786,
+              "estimated_bpp": 0.10012209389919706,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.14281977777777777,
+              "psnr": 28.79789495139659,
+              "ms_ssim": 0.9664828580617905,
+              "estimated_bpp": 0.14275242398410373,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.20140999999999998,
+              "psnr": 30.16211378789072,
+              "ms_ssim": 0.9761319595575333,
+              "estimated_bpp": 0.20080580453830293,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.2797513333333333,
+              "psnr": 31.744416455626236,
+              "ms_ssim": 0.9829718559980393,
+              "estimated_bpp": 0.2792040556233724,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.3883764444444444,
+              "psnr": 32.91220041159888,
+              "ms_ssim": 0.9878908461332321,
+              "estimated_bpp": 0.387670633070204,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.5368233333333333,
+              "psnr": 34.144908520974106,
+              "ms_ssim": 0.9913647955656052,
+              "estimated_bpp": 0.5349751379394531,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.7352615555555556,
+              "psnr": 35.42691512015615,
+              "ms_ssim": 0.9940620410442352,
+              "estimated_bpp": 0.7344271452229818,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 1.00428,
+              "psnr": 36.824258937779774,
+              "ms_ssim": 0.9959353858232498,
+              "estimated_bpp": 1.0025676979166667,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — Scale Hyperprior MS-SSIM operational full curve",
         "anchor": "2026-07-19--scale-hyperprior-ms-ssim-operational-full-curve"
+      },
+      "evidence": {
+        "result": "recovered-bmshj2018-hyperprior-msssim.json",
+        "sha256": "276cbf99b733bc9288c20114858d940416eb08863d5c943f3db299cd2574c009",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -301,7 +628,16 @@
       "publicationDate": "2018",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "5.08–11.82M",
+      "parameters": {
+        "q1": 5075843,
+        "q2": 5075843,
+        "q3": 5075843,
+        "q4": 5075843,
+        "q5": 5075843,
+        "q6": 11816323,
+        "q7": 11816323,
+        "q8": 11816323
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -318,11 +654,285 @@
       "coverageNotes": "No separate paper-author implementation claim.",
       "officialComparison": "All eight points compared with the locked official model-zoo implementation.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.13130357530381945,
+              "psnr": 27.577942253668596,
+              "ms_ssim": 0.9172869672377905,
+              "estimated_bpp": null,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.20888943142361113,
+              "psnr": 29.191626020242456,
+              "ms_ssim": 0.941985492904981,
+              "estimated_bpp": 0.2087000456586894,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.319854736328125,
+              "psnr": 30.96383032061198,
+              "ms_ssim": 0.9609697386622429,
+              "estimated_bpp": 0.3194841955943654,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.4783596462673611,
+              "psnr": 32.82694105888138,
+              "ms_ssim": 0.9747919589281082,
+              "estimated_bpp": 0.4776518820888466,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.6686774359809028,
+              "psnr": 34.50883693367624,
+              "ms_ssim": 0.9834791148702303,
+              "estimated_bpp": 0.667154562814782,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.9387919108072916,
+              "psnr": 36.716206770107,
+              "ms_ssim": 0.9891716366012892,
+              "estimated_bpp": 0.9372284626070825,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 1.2591349283854167,
+              "psnr": 38.54136559578824,
+              "ms_ssim": 0.9927801415324211,
+              "estimated_bpp": 1.2565801500653226,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.6602003309461806,
+              "psnr": 40.493179662928874,
+              "ms_ssim": 0.9954108720024427,
+              "estimated_bpp": 1.6563277288546994,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.10714377975243,
+              "psnr": 29.441136646195712,
+              "ms_ssim": 0.9360499294792733,
+              "estimated_bpp": null,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.16154588437347056,
+              "psnr": 30.973847965136727,
+              "ms_ssim": 0.9533954611638698,
+              "estimated_bpp": 0.16136895369403087,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2395322673884061,
+              "psnr": 32.56683154660989,
+              "ms_ssim": 0.9662278599855376,
+              "estimated_bpp": 0.23927565867234452,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.351167613030408,
+              "psnr": 34.20151349337019,
+              "ms_ssim": 0.976544968965577,
+              "estimated_bpp": 0.3505608232923589,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.49252025704003394,
+              "psnr": 35.622035103739755,
+              "ms_ssim": 0.9834030619481715,
+              "estimated_bpp": 0.49146323109674483,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.706260366407746,
+              "psnr": 37.462927455349615,
+              "ms_ssim": 0.9882436365616031,
+              "estimated_bpp": 0.7049004672429645,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 0.982860769007787,
+              "psnr": 38.94342910565914,
+              "ms_ssim": 0.991322488319583,
+              "estimated_bpp": 0.9807794036424177,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.3368744196220124,
+              "psnr": 40.738434029328694,
+              "ms_ssim": 0.9944149997176194,
+              "estimated_bpp": 1.333773093714628,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.12132177777777779,
+              "psnr": 29.40559062053493,
+              "ms_ssim": 0.944957389831543,
+              "estimated_bpp": null,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.17491533333333334,
+              "psnr": 31.01433447893171,
+              "ms_ssim": 0.9593564605712891,
+              "estimated_bpp": 0.1747181741672092,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2482951111111111,
+              "psnr": 32.60647939487313,
+              "ms_ssim": 0.9699416524171829,
+              "estimated_bpp": 0.24807124455430773,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3503488888888889,
+              "psnr": 34.277476161370224,
+              "ms_ssim": 0.9785377687215805,
+              "estimated_bpp": 0.3497683835517036,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4826026666666667,
+              "psnr": 35.67299262164058,
+              "ms_ssim": 0.9843009495735169,
+              "estimated_bpp": 0.48162232340494787,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.669213111111111,
+              "psnr": 37.37529912238596,
+              "ms_ssim": 0.9884265571832657,
+              "estimated_bpp": 0.6678807061225044,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 0.9303904444444444,
+              "psnr": 38.804145412738855,
+              "ms_ssim": 0.9911194449663162,
+              "estimated_bpp": 0.9287314468451606,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.2752995555555555,
+              "psnr": 40.66362189355502,
+              "ms_ssim": 0.9942610573768615,
+              "estimated_bpp": 1.27271982156033,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-18 — `bmshj2018-hyperprior/q3` through `q8`",
         "anchor": "2026-07-18--bmshj2018-hyperpriorq3-through-q8"
+      },
+      "evidence": {
+        "result": "recovered-bmshj2018-hyperprior.json",
+        "sha256": "de275d9d5e89a37380e200491f5505f129c94a404709236e250c56bc2665fdb2",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 31.036458148828842,
+        "psnrRange": [
+          27.577942253668596,
+          40.493179662928874
+        ]
       }
     },
     {
@@ -336,7 +946,7 @@
       "publicationDate": "2024",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "97.04M",
+      "parameters": 97041043,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -353,11 +963,165 @@
       "coverageNotes": "Earlier cuDNN-off source agreement is a historical protocol.",
       "officialComparison": "Current-protocol source mismatch; operational batch recorded separately.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "beta-03",
+              "operatingPoint": "beta = 0.3",
+              "bpp": 0.7441948784722222,
+              "psnr": 37.196399282850585,
+              "ms_ssim": 0.9891886537273725,
+              "estimated_bpp": 0.740992738917056,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-085",
+              "operatingPoint": "beta = 0.85",
+              "bpp": 0.6319953070746528,
+              "psnr": 36.2825209395487,
+              "ms_ssim": 0.9866873919963837,
+              "estimated_bpp": 0.6293431107316995,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-18",
+              "operatingPoint": "beta = 1.8",
+              "bpp": 0.5158148871527778,
+              "psnr": 35.18744440569508,
+              "ms_ssim": 0.982870618502299,
+              "estimated_bpp": 0.5132063967434483,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-35",
+              "operatingPoint": "beta = 3.5",
+              "bpp": 0.4005567762586806,
+              "psnr": 33.916275144971024,
+              "ms_ssim": 0.9769115919868151,
+              "estimated_bpp": 0.3985035150932769,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "beta-03",
+              "operatingPoint": "beta = 0.3",
+              "bpp": 0.5388658377391137,
+              "psnr": 38.010009437442,
+              "ms_ssim": 0.9884223109338341,
+              "estimated_bpp": 0.5367078602261477,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-085",
+              "operatingPoint": "beta = 0.85",
+              "bpp": 0.45343291255356755,
+              "psnr": 37.23690188510869,
+              "ms_ssim": 0.9862190368698864,
+              "estimated_bpp": 0.45176155935579754,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-18",
+              "operatingPoint": "beta = 1.8",
+              "bpp": 0.3681196013647323,
+              "psnr": 36.316842086638346,
+              "ms_ssim": 0.9830250027703076,
+              "estimated_bpp": 0.36653730705396964,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-35",
+              "operatingPoint": "beta = 3.5",
+              "bpp": 0.2866622759394704,
+              "psnr": 35.248983454618156,
+              "ms_ssim": 0.9787048348566381,
+              "estimated_bpp": 0.2854741690743322,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "beta-03",
+              "operatingPoint": "beta = 0.3",
+              "bpp": 0.5063628888888889,
+              "psnr": 38.10355266442783,
+              "ms_ssim": 0.9888465827703476,
+              "estimated_bpp": 0.5044487469211155,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-085",
+              "operatingPoint": "beta = 0.85",
+              "bpp": 0.428512,
+              "psnr": 37.36432471572389,
+              "ms_ssim": 0.987000606060028,
+              "estimated_bpp": 0.4270250667860243,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-18",
+              "operatingPoint": "beta = 1.8",
+              "bpp": 0.3517842222222222,
+              "psnr": 36.47693845680757,
+              "ms_ssim": 0.9843570989370346,
+              "estimated_bpp": 0.35044300311957466,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "beta-35",
+              "operatingPoint": "beta = 3.5",
+              "bpp": 0.27769377777777776,
+              "psnr": 35.43566909926318,
+              "ms_ssim": 0.9806198614835739,
+              "estimated_bpp": 0.2766348296644423,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
         "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+      },
+      "evidence": {
+        "result": "recovered-cca-mse.json",
+        "sha256": "d66d39186d925f316b9884e9120cbb9e3a995280cac61861f5e0eae7244c6677",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -12.073464172170308,
+        "psnrRange": [
+          33.916275144971024,
+          37.196399282850585
+        ]
       }
     },
     {
@@ -371,7 +1135,7 @@
       "publicationDate": "2021",
       "objective": "ms-ssim",
       "status": "waiting-weight",
-      "parameters": "11.83M",
+      "parameters": 11833149,
       "license": "BSD-3-Clause",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -401,7 +1165,7 @@
       "publicationDate": "2021",
       "objective": "mse",
       "status": "waiting-weight",
-      "parameters": "26.60M",
+      "parameters": 26598956,
       "license": "BSD-3-Clause",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -431,7 +1195,14 @@
       "publicationDate": "2020",
       "objective": "ms-ssim",
       "status": "fully-integrated",
-      "parameters": "13.18–29.63M",
+      "parameters": {
+        "q1": 13183293,
+        "q2": 13183293,
+        "q3": 13183293,
+        "q4": 29631788,
+        "q5": 29631788,
+        "q6": 29631788
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -448,11 +1219,218 @@
       "coverageNotes": "",
       "officialComparison": "Exact source-equivalence recorded for all six points.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.09194268120659722,
+              "psnr": 25.579304278091204,
+              "ms_ssim": 0.9367665822307268,
+              "estimated_bpp": 0.09010384263496639,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.14519585503472224,
+              "psnr": 26.680298034457994,
+              "ms_ssim": 0.9578726962208748,
+              "estimated_bpp": 0.1435263093573869,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.21507093641493055,
+              "psnr": 27.702375136832497,
+              "ms_ssim": 0.9718552678823471,
+              "estimated_bpp": 0.21317660803389218,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.31964111328125,
+              "psnr": 29.00238858684324,
+              "ms_ssim": 0.9823222309350967,
+              "estimated_bpp": 0.31769078232011655,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.4299146864149306,
+              "psnr": 29.983367972074358,
+              "ms_ssim": 0.987559974193573,
+              "estimated_bpp": 0.42854980086364475,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.5957709418402778,
+              "psnr": 31.444931818902035,
+              "ms_ssim": 0.9912699361642202,
+              "estimated_bpp": 0.5941673806583923,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.07525527362229657,
+              "psnr": 28.4720798048933,
+              "ms_ssim": 0.9474219287314066,
+              "estimated_bpp": 0.07345368272169474,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.11511833107614335,
+              "psnr": 29.733264845806854,
+              "ms_ssim": 0.9623776063686464,
+              "estimated_bpp": 0.11334562136768472,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.16939579571522387,
+              "psnr": 30.93864215557722,
+              "ms_ssim": 0.9734805589768945,
+              "estimated_bpp": 0.16765120765189334,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.25544373365711737,
+              "psnr": 32.30228108161792,
+              "ms_ssim": 0.9827242304639119,
+              "estimated_bpp": 0.253512526568676,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.3512817122973716,
+              "psnr": 33.154361221249594,
+              "ms_ssim": 0.9870880667756243,
+              "estimated_bpp": 0.3502121354342639,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.49149651953590257,
+              "psnr": 34.33890680327531,
+              "ms_ssim": 0.9903777706913832,
+              "estimated_bpp": 0.48877691429713926,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.07576977777777777,
+              "psnr": 28.19022237104367,
+              "ms_ssim": 0.9544638729095459,
+              "estimated_bpp": 0.07400231012301975,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.11234400000000001,
+              "psnr": 29.611000970415706,
+              "ms_ssim": 0.9676616901159286,
+              "estimated_bpp": 0.11049790933566622,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.162424,
+              "psnr": 30.899359407029788,
+              "ms_ssim": 0.9769243484735489,
+              "estimated_bpp": 0.1607156145239936,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.24597022222222223,
+              "psnr": 32.320035929231935,
+              "ms_ssim": 0.9843796700239181,
+              "estimated_bpp": 0.2441809849480523,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.34444600000000003,
+              "psnr": 33.32569005964374,
+              "ms_ssim": 0.9888061308860778,
+              "estimated_bpp": 0.3432613733791775,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.48628733333333335,
+              "psnr": 34.53596864215435,
+              "ms_ssim": 0.9917568176984787,
+              "estimated_bpp": 0.48436997553337946,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
         "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+      },
+      "evidence": {
+        "result": "recovered-cheng2020-attn-msssim.json",
+        "sha256": "4e201f3d9e6be2cb34d55c818a0b8063ae21b0caea1cac30fb2ff93f4cc05f2d",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -466,7 +1444,14 @@
       "publicationDate": "2020",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "13.18–29.63M",
+      "parameters": {
+        "q1": 13183293,
+        "q2": 13183293,
+        "q3": 13183293,
+        "q4": 29631788,
+        "q5": 29631788,
+        "q6": 29631788
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -483,11 +1468,225 @@
       "coverageNotes": "",
       "officialComparison": "Exact source-equivalence recorded for all six points.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.115631103515625,
+              "psnr": 28.42977807487186,
+              "ms_ssim": 0.923800898094972,
+              "estimated_bpp": 0.11416834341879521,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1744147406684028,
+              "psnr": 29.758736167945642,
+              "ms_ssim": 0.945202574133873,
+              "estimated_bpp": 0.17291034084175608,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.26898193359375,
+              "psnr": 31.308520590820905,
+              "ms_ssim": 0.9633349527915319,
+              "estimated_bpp": 0.26752299464876866,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.4269748263888889,
+              "psnr": 33.35304907340635,
+              "ms_ssim": 0.9761130784948667,
+              "estimated_bpp": 0.4247658200717221,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.595241970486111,
+              "psnr": 34.929102358794275,
+              "ms_ssim": 0.983699361483256,
+              "estimated_bpp": 0.5932185471368333,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.8057759602864584,
+              "psnr": 36.59637096481655,
+              "ms_ssim": 0.98908053090175,
+              "estimated_bpp": 0.8040236504619114,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.08740144322600271,
+              "psnr": 30.17965904993979,
+              "ms_ssim": 0.938647507167444,
+              "estimated_bpp": 0.08608715519426904,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.12900361299127083,
+              "psnr": 31.52065410743512,
+              "ms_ssim": 0.9548469156753726,
+              "estimated_bpp": 0.12756632708863727,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.19457019170801884,
+              "psnr": 32.94384269502599,
+              "ms_ssim": 0.9678767207192212,
+              "estimated_bpp": 0.19314319556266962,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3078518924729083,
+              "psnr": 34.669159738272974,
+              "ms_ssim": 0.977661438104583,
+              "estimated_bpp": 0.305621915179373,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.42676214232428705,
+              "psnr": 35.94890254312327,
+              "ms_ssim": 0.9833061258967329,
+              "estimated_bpp": 0.42447319028524294,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.5844427791984322,
+              "psnr": 37.34360166817111,
+              "ms_ssim": 0.9879597032942423,
+              "estimated_bpp": 0.582569953439568,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.09742466666666667,
+              "psnr": 30.29328803118797,
+              "ms_ssim": 0.9498524236679077,
+              "estimated_bpp": 0.09609217149861653,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1375371111111111,
+              "psnr": 31.66172003076547,
+              "ms_ssim": 0.9622711944580078,
+              "estimated_bpp": 0.13636283849080402,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.19857533333333333,
+              "psnr": 33.0912068098553,
+              "ms_ssim": 0.9722693198919297,
+              "estimated_bpp": 0.197552537334866,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3011864444444445,
+              "psnr": 34.691586311747315,
+              "ms_ssim": 0.9795698863267899,
+              "estimated_bpp": 0.2997219376797146,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4103957777777778,
+              "psnr": 35.906280203284,
+              "ms_ssim": 0.9842965173721313,
+              "estimated_bpp": 0.4086904148440891,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.5545817777777777,
+              "psnr": 37.30147193040374,
+              "ms_ssim": 0.9882278329133988,
+              "estimated_bpp": 0.5534520158657498,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
         "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+      },
+      "evidence": {
+        "result": "recovered-cheng2020-attn.json",
+        "sha256": "a1a5fbaa5ab770532343721a3002140811cf714a9e3d7956a876ea8b577c32e1",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 5.8073250506229455,
+        "psnrRange": [
+          28.42977807487186,
+          36.59637096481655
+        ]
       }
     },
     {
@@ -501,7 +1700,7 @@
       "publicationDate": "2026-04",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "69.80M",
+      "parameters": 69797801,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -760,6 +1959,13 @@
         "result": "cmic-mse-v1.json",
         "sha256": "5ccb551e7adc42db86ecbc808c62df0406c8ed7de439be2b9793c0291c9054ed",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -17.841294900011338,
+        "psnrRange": [
+          29.175655359087383,
+          38.09982587654149
+        ]
       }
     },
     {
@@ -773,7 +1979,7 @@
       "publicationDate": "2025-06",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "119.40M",
+      "parameters": 119400351,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -790,11 +1996,225 @@
       "coverageNotes": "",
       "officialComparison": "Source mismatches remain diagnostics; no exact-source curve claim.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.11064317491319443,
+              "psnr": 29.2419072886149,
+              "ms_ssim": 0.9288945645093918,
+              "estimated_bpp": 0.10941994174694021,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1766120062934028,
+              "psnr": 30.735455700071228,
+              "ms_ssim": 0.9516804988185564,
+              "estimated_bpp": 0.17516609151951143,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2937723795572917,
+              "psnr": 32.67575912430316,
+              "ms_ssim": 0.9693756327033043,
+              "estimated_bpp": 0.29210267609192264,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.4282497829861111,
+              "psnr": 34.4079072895078,
+              "ms_ssim": 0.9797875955700874,
+              "estimated_bpp": 0.4261898678313527,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.5956047905815972,
+              "psnr": 36.10922949156625,
+              "ms_ssim": 0.9863749245802561,
+              "estimated_bpp": 0.5928483001577357,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.8139817979600695,
+              "psnr": 37.86955505694817,
+              "ms_ssim": 0.9908556664983431,
+              "estimated_bpp": 0.8108737574786775,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.08410008730475263,
+              "psnr": 31.18085229945702,
+              "ms_ssim": 0.9462938279640384,
+              "estimated_bpp": 0.08355804835638009,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1311637741884955,
+              "psnr": 32.574704773972044,
+              "ms_ssim": 0.9619832286020604,
+              "estimated_bpp": 0.1305057082946886,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.21344849993786838,
+              "psnr": 34.24445771786626,
+              "ms_ssim": 0.9735903478250271,
+              "estimated_bpp": 0.21257285543464113,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.30698803372800537,
+              "psnr": 35.71222833929922,
+              "ms_ssim": 0.9809321383150612,
+              "estimated_bpp": 0.30593616182141903,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.42763264277515645,
+              "psnr": 37.11583422269879,
+              "ms_ssim": 0.9860267740924183,
+              "estimated_bpp": 0.42608166167253464,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.5957421453587082,
+              "psnr": 38.580457989193704,
+              "ms_ssim": 0.9899885974279264,
+              "estimated_bpp": 0.5939481309561163,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.0936551111111111,
+              "psnr": 31.429901398506342,
+              "ms_ssim": 0.955824146270752,
+              "estimated_bpp": 0.09312653779432509,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.13610377777777777,
+              "psnr": 32.83185994960962,
+              "ms_ssim": 0.9674193966388702,
+              "estimated_bpp": 0.135515084242079,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.20948244444444444,
+              "psnr": 34.47452858054797,
+              "ms_ssim": 0.9764468657970429,
+              "estimated_bpp": 0.2086327811686198,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.29259355555555555,
+              "psnr": 35.902921958961294,
+              "ms_ssim": 0.9824502664804459,
+              "estimated_bpp": 0.29169456005859373,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.39983355555555555,
+              "psnr": 37.254077337684876,
+              "ms_ssim": 0.9867666631937027,
+              "estimated_bpp": 0.3984636111246745,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.5517995555555556,
+              "psnr": 38.64549155779919,
+              "ms_ssim": 0.9901290601491928,
+              "estimated_bpp": 0.5503271744791667,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
         "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+      },
+      "evidence": {
+        "result": "recovered-dcae-mse.json",
+        "sha256": "038defd53116478b88c9dc0d79c1ed1d2c138381d6978ed578917c1db2cbb23a",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -16.37681809540674,
+        "psnrRange": [
+          29.2419072886149,
+          37.86955505694817
+        ]
       }
     },
     {
@@ -808,7 +2228,7 @@
       "publicationDate": "2025-06",
       "objective": "ms-ssim",
       "status": "fully-integrated",
-      "parameters": "119.40M",
+      "parameters": 119400351,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -825,11 +2245,218 @@
       "coverageNotes": "",
       "officialComparison": "Source mismatches remain diagnostics; no exact-source curve claim.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.10515679253472222,
+              "psnr": 26.38027254164687,
+              "ms_ssim": 0.9542201062043508,
+              "estimated_bpp": 0.10415917293479045,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.15324571397569445,
+              "psnr": 27.245173506284072,
+              "ms_ssim": 0.9674548382560412,
+              "estimated_bpp": 0.15216423829810485,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.23035685221354166,
+              "psnr": 28.324641167892917,
+              "ms_ssim": 0.9790646806359291,
+              "estimated_bpp": 0.2290048690305816,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.334716796875,
+              "psnr": 29.503338258085023,
+              "ms_ssim": 0.9859398876627287,
+              "estimated_bpp": 0.3328020858267943,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.45194159613715273,
+              "psnr": 30.398523906741108,
+              "ms_ssim": 0.990129920343558,
+              "estimated_bpp": 0.44961505103856325,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.6097276475694444,
+              "psnr": 31.313345369533916,
+              "ms_ssim": 0.9931302592158318,
+              "estimated_bpp": 0.6067218908833133,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.08834743443162747,
+              "psnr": 29.884989238358052,
+              "ms_ssim": 0.9639499696289621,
+              "estimated_bpp": 0.08794211401648343,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.12525734859957877,
+              "psnr": 30.822323317838176,
+              "ms_ssim": 0.9728853237338182,
+              "estimated_bpp": 0.12480723797016885,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.1874715384506725,
+              "psnr": 31.995096857259142,
+              "ms_ssim": 0.981046199798584,
+              "estimated_bpp": 0.18688515853187238,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.277379434200159,
+              "psnr": 33.09180805940561,
+              "ms_ssim": 0.9864696962077443,
+              "estimated_bpp": 0.2764093627203739,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.37967664227366743,
+              "psnr": 34.07358348855598,
+              "ms_ssim": 0.9899256462004127,
+              "estimated_bpp": 0.3784339002446949,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.5154688239339158,
+              "psnr": 35.081184423498705,
+              "ms_ssim": 0.9924851975789885,
+              "estimated_bpp": 0.5135522618762987,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.08778355555555555,
+              "psnr": 29.7032071197113,
+              "ms_ssim": 0.9678978025913239,
+              "estimated_bpp": 0.08736115563286675,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.12270311111111111,
+              "psnr": 30.781287122152552,
+              "ms_ssim": 0.9761004716157913,
+              "estimated_bpp": 0.12224168515353732,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.17957466666666666,
+              "psnr": 32.174198430521336,
+              "ms_ssim": 0.9832677435874939,
+              "estimated_bpp": 0.17890512646484374,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.2716073333333333,
+              "psnr": 33.39049866048914,
+              "ms_ssim": 0.9883904737234116,
+              "estimated_bpp": 0.2706825685628255,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.37522866666666665,
+              "psnr": 34.44710675737143,
+              "ms_ssim": 0.9916742646694183,
+              "estimated_bpp": 0.37402222135416663,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.5147517777777778,
+              "psnr": 35.504138138192204,
+              "ms_ssim": 0.9940720158815384,
+              "estimated_bpp": 0.5129466457655165,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
         "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
+      },
+      "evidence": {
+        "result": "recovered-dcae-msssim.json",
+        "sha256": "1f792db2edff9c26ea7d16fb77bf2d0a019a40bde3f81a462c46db431e0d1543",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -843,7 +2470,7 @@
       "publicationDate": "2026-06",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "42.18M",
+      "parameters": 42179328,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -1012,6 +2639,13 @@
         "result": "dcvc-uf-intra-mse-q00-q63.json",
         "sha256": "4a50c77896ca3cc4f8569cefc16412c65e0fe445eea47c7d77d12f9c835b9b10",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -12.882098020936233,
+        "psnrRange": [
+          26.14484539430146,
+          38.06785998645466
+        ]
       }
     },
     {
@@ -1025,7 +2659,7 @@
       "publicationDate": "2026-01-12",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "56.63M",
+      "parameters": 56633204,
       "license": "MIT for TCM; research/noncommercial grant for DeepHQ extensions",
       "codeStatus": "research-noncommercial-grant-runtime-review",
       "weightStatus": "license-scope-unconfirmed",
@@ -1314,6 +2948,13 @@
         "result": "deephq-phase3-progressive-mse.json",
         "sha256": "aee7733442a262beaac40b06e1a36b6d2696ccaa5740cdaed7a13aaaf85b9358",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 10.02048518332866,
+        "psnrRange": [
+          29.562382526997805,
+          40.32741232609444
+        ]
       }
     },
     {
@@ -1327,7 +2968,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "protocol-accounting-correction-running",
-      "parameters": "75.42M",
+      "parameters": 75416068,
       "license": "Apache-2.0 in main/post model files; remainder unresolved",
       "codeStatus": "file-license-partial",
       "weightStatus": "license-scope-unconfirmed",
@@ -1335,7 +2976,7 @@
       "checkpointCount": 1,
       "operatingPointCount": 163,
       "paper": "https://openaccess.thecvf.com/content/CVPR2022/papers/Lee_DPICT_Deep_Progressive_Image_Compression_Using_Trit-Planes_CVPR_2022_paper.pdf",
-      "paperTitle": "",
+      "paperTitle": "DPICT: Deep Progressive Image Compression Using Trit-Planes",
       "implementation": "https://github.com/jaehanlee-mcl/DPICT",
       "config": "conf/plan/dpict-mse-progressive.yaml",
       "configSha256": "9c083fed9b5bc9662324451d789b6cc31ed7d773b2aa158317e8afed7633eff0",
@@ -1362,7 +3003,7 @@
       "publicationDate": "2025-02",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "152.14M",
+      "parameters": 152137398,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -1893,6 +3534,13 @@
         "result": "efficient-pic-progressive-mse.json",
         "sha256": "bde662c70cb05c9904704431d2814a93715a63d6324056ac40e75127deabf7ed",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 6.736758441607725,
+        "psnrRange": [
+          30.137118919156325,
+          35.0820792004506
+        ]
       }
     },
     {
@@ -1906,7 +3554,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "33.79M",
+      "parameters": 33792771,
       "license": "No license found for the Chandelier reference",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -1923,11 +3571,225 @@
       "coverageNotes": "l004 Kodak gap 3.349719% has explicit acceptance.",
       "officialComparison": "Third-party Chandelier diagnostics; paper-author ELIC is a separate unavailable card.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "l004",
+              "operatingPoint": "λ = 0.004",
+              "bpp": 0.04366387261284722,
+              "psnr": 26.10436618856337,
+              "ms_ssim": 0.8620340377092361,
+              "estimated_bpp": 0.042201255448162556,
+              "images": 24,
+              "rateWarning": true
+            },
+            {
+              "label": "l008",
+              "operatingPoint": "λ = 0.008",
+              "bpp": 0.073638916015625,
+              "psnr": 27.48885681000382,
+              "ms_ssim": 0.8978421737750372,
+              "estimated_bpp": 0.07210465951357037,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "l016",
+              "operatingPoint": "λ = 0.016",
+              "bpp": 0.12177870008680557,
+              "psnr": 28.95773698663128,
+              "ms_ssim": 0.9285639971494675,
+              "estimated_bpp": 0.12004422353735815,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "l032",
+              "operatingPoint": "λ = 0.032",
+              "bpp": 0.1950005425347222,
+              "psnr": 30.52680946561492,
+              "ms_ssim": 0.9508775596817335,
+              "estimated_bpp": 0.19295908878039983,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "l15",
+              "operatingPoint": "λ = 0.15",
+              "bpp": 0.4970906575520833,
+              "psnr": 34.49024070902224,
+              "ms_ssim": 0.9806539590160052,
+              "estimated_bpp": 0.49404403135283953,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "l45",
+              "operatingPoint": "λ = 0.45",
+              "bpp": 0.8648783365885416,
+              "psnr": 37.527116494730265,
+              "ms_ssim": 0.9899636084834734,
+              "estimated_bpp": 0.8607301388660239,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "l004",
+              "operatingPoint": "λ = 0.004",
+              "bpp": 0.033794630130470356,
+              "psnr": 27.954044576130133,
+              "ms_ssim": 0.8946155803959545,
+              "estimated_bpp": 0.033310155593931565,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "l008",
+              "operatingPoint": "λ = 0.008",
+              "bpp": 0.05536460323103054,
+              "psnr": 29.379059437860576,
+              "ms_ssim": 0.9223378184365063,
+              "estimated_bpp": 0.05483129453804464,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "l016",
+              "operatingPoint": "λ = 0.016",
+              "bpp": 0.08977608049742718,
+              "psnr": 30.83102970915924,
+              "ms_ssim": 0.9450701925812698,
+              "estimated_bpp": 0.08904773700015986,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "l032",
+              "operatingPoint": "λ = 0.032",
+              "bpp": 0.1417258740626382,
+              "psnr": 32.304047054941755,
+              "ms_ssim": 0.960523990596213,
+              "estimated_bpp": 0.14087020188239036,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "l15",
+              "operatingPoint": "λ = 0.15",
+              "bpp": 0.35106904219117274,
+              "psnr": 35.75050606740655,
+              "ms_ssim": 0.9814461644102888,
+              "estimated_bpp": 0.3493970697161122,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "l45",
+              "operatingPoint": "λ = 0.45",
+              "bpp": 0.6228033453420994,
+              "psnr": 38.2780863265644,
+              "ms_ssim": 0.9891948263819624,
+              "estimated_bpp": 0.6202447445550435,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "l004",
+              "operatingPoint": "λ = 0.004",
+              "bpp": 0.04250444444444445,
+              "psnr": 27.93929009703723,
+              "ms_ssim": 0.9121159505844116,
+              "estimated_bpp": 0.04204617904324002,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "l008",
+              "operatingPoint": "λ = 0.008",
+              "bpp": 0.06639844444444445,
+              "psnr": 29.49220304786504,
+              "ms_ssim": 0.9364149647951127,
+              "estimated_bpp": 0.0659222464972602,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "l016",
+              "operatingPoint": "λ = 0.016",
+              "bpp": 0.10104577777777778,
+              "psnr": 31.041384113349185,
+              "ms_ssim": 0.954488508105278,
+              "estimated_bpp": 0.10035030437554253,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "l032",
+              "operatingPoint": "λ = 0.032",
+              "bpp": 0.14881155555555556,
+              "psnr": 32.5644166875407,
+              "ms_ssim": 0.9665373903512955,
+              "estimated_bpp": 0.14798533564249675,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "l15",
+              "operatingPoint": "λ = 0.15",
+              "bpp": 0.3312411111111111,
+              "psnr": 35.95408282756941,
+              "ms_ssim": 0.983009363412857,
+              "estimated_bpp": 0.3298107131754557,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "l45",
+              "operatingPoint": "λ = 0.45",
+              "bpp": 0.5687453333333333,
+              "psnr": 38.33742462590197,
+              "ms_ssim": 0.9894689559936524,
+              "estimated_bpp": 0.5665814107937284,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — explicit acceptance of near-threshold rate gaps",
         "anchor": "2026-07-19--explicit-acceptance-of-near-threshold-rate-gaps"
+      },
+      "evidence": {
+        "result": "recovered-elic-chandelier.json",
+        "sha256": "574d6b8e70d74228c04cc9ce2af372926eaef23f1e598070b53ee285cf3a93fa",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -4.960262716463971,
+        "psnrRange": [
+          26.14484539430146,
+          37.527116494730265
+        ]
       }
     },
     {
@@ -1941,7 +3803,7 @@
       "publicationDate": "2022",
       "objective": "ms-ssim",
       "status": "waiting-weight",
-      "parameters": "32.07M",
+      "parameters": 32074200,
       "license": "BSD-3-Clause",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -1971,7 +3833,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "waiting-weight",
-      "parameters": "32.07M",
+      "parameters": 32074200,
       "license": "BSD-3-Clause",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -2001,7 +3863,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "45.00M",
+      "parameters": 44998147,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -2009,7 +3871,7 @@
       "checkpointCount": 9,
       "operatingPointCount": 9,
       "paper": "https://openreview.net/forum?id=VrjOFfcnSV8",
-      "paperTitle": "",
+      "paperTitle": "Entroformer: A Transformer-based Entropy Model for Learned Image Compression",
       "implementation": "https://github.com/damo-cv/entroformer",
       "config": "conf/plan/entroformer-unidirectional-mse.yaml",
       "configSha256": "1b28609ed61d2aeb3498e982bf0f8f5c6e38e62baebfb234ed0942f2d4b87154",
@@ -2325,6 +4187,13 @@
         "result": "entroformer-unidirectional-mse.json",
         "sha256": "31618646edc67c87811c4b00b4e4229f58146fa349fc6be40108eff0e6cca0b5",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 3.369555068341955,
+        "psnrRange": [
+          27.630021738819355,
+          42.70252570898208
+        ]
       }
     },
     {
@@ -2338,7 +4207,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "17.38M",
+      "parameters": 17381776,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -2346,7 +4215,7 @@
       "checkpointCount": 1,
       "operatingPointCount": 4,
       "paper": "https://openreview.net/forum?id=XUxad2Gj40n",
-      "paperTitle": "",
+      "paperTitle": "EVC: Towards Real-Time Neural Image Compression with Mask Decay",
       "implementation": "https://github.com/microsoft/DCVC",
       "config": "conf/plan/evc-ll-mse.yaml",
       "configSha256": "0a08a7498c231f1ddd36e5cf4c10c96bd557d70290180382e401737b29fa5f83",
@@ -2507,6 +4376,13 @@
         "result": "evc-ll-mse-r0-r3.json",
         "sha256": "92906ed7200c7ca1e385e9f5f246752ae68cea2271105d8688a258e429b093da",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -0.758073130217913,
+        "psnrRange": [
+          32.47565997853433,
+          37.86385278002617
+        ]
       }
     },
     {
@@ -2520,7 +4396,7 @@
       "publicationDate": "2025-12",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "27.96M",
+      "parameters": 27960876,
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -2719,6 +4595,13 @@
         "result": "flashgmm-mse-v1.json",
         "sha256": "bdd44190dc403be2993afa64962645b62db200868d186858ce41d5a22ec00f54",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 5.838695561944495,
+        "psnrRange": [
+          28.35545117643409,
+          35.194417304276016
+        ]
       }
     },
     {
@@ -2732,7 +4615,7 @@
       "publicationDate": "2024",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "70.96M",
+      "parameters": 70961036,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -2961,6 +4844,13 @@
         "result": "flic-mse-v1.json",
         "sha256": "8821ba603c1f256ece2b5417fb25722204487537f749394744031a74cab5b1f5",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -14.891431223433685,
+        "psnrRange": [
+          29.651193569178456,
+          37.93343050891046
+        ]
       }
     },
     {
@@ -2974,7 +4864,7 @@
       "publicationDate": "2026-06",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "69.37M",
+      "parameters": 69367113,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -2991,11 +4881,91 @@
       "coverageNotes": "Current native backend: full Kodak only. Older backend CLIC/Tecnick results are not inherited.",
       "officialComparison": "Native-backend comparison with retained exact backend; no author byte-identity claim.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0017",
+              "operatingPoint": "λ = 0.0017",
+              "bpp": 0.1115078396267361,
+              "psnr": 29.231110275782672,
+              "ms_ssim": 0.9289702326059341,
+              "estimated_bpp": 0.10980405086754924,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.18635389539930555,
+              "psnr": 30.97855066823183,
+              "ms_ssim": 0.9534092818697294,
+              "estimated_bpp": 0.18443464772361848,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2830708821614583,
+              "psnr": 32.6630657080591,
+              "ms_ssim": 0.9688766971230507,
+              "estimated_bpp": 0.28080037929531604,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.41668023003472227,
+              "psnr": 34.42300690806836,
+              "ms_ssim": 0.9793768698970476,
+              "estimated_bpp": 0.41392879700288177,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.5878092447916666,
+              "psnr": 36.204868659706946,
+              "ms_ssim": 0.9861540794372559,
+              "estimated_bpp": 0.5845980789615876,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.8214009602864584,
+              "psnr": 38.122309634545815,
+              "ms_ssim": 0.9908072724938393,
+              "estimated_bpp": 0.8174666780461041,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — GLIC MSE q1–q6",
         "anchor": "2026-07-20--glic-mse-q1q6"
+      },
+      "evidence": {
+        "result": "recovered-glic-mse.json",
+        "sha256": "2ece72202a31ba3e52a42add60faeaadb7b9a2995af70ac5204252e2b9e71a3c",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -18.382616945690707,
+        "psnrRange": [
+          29.231110275782672,
+          38.122309634545815
+        ]
       }
     },
     {
@@ -3009,7 +4979,7 @@
       "publicationDate": "2025-10",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "68.51M",
+      "parameters": 68505299,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -3238,6 +5208,13 @@
         "result": "hpcm-base-mse.json",
         "sha256": "a39e0d234b996cd8f4613e60c8168e238a334e95b800edd7005586ac54f3dae2",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -16.22360878656448,
+        "psnrRange": [
+          29.404354079107858,
+          37.78705250135846
+        ]
       }
     },
     {
@@ -3251,7 +5228,7 @@
       "publicationDate": "2025-10",
       "objective": "ms-ssim",
       "status": "integrated",
-      "parameters": "68.51M",
+      "parameters": 68505299,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -3493,7 +5470,16 @@
       "publicationDate": "2021",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "43.26–50.03M",
+      "parameters": {
+        "q1": 43264827,
+        "q2": 43264827,
+        "q3": 43264827,
+        "q4": 43264827,
+        "q5": 50032618,
+        "q6": 50032618,
+        "q7": 50032618,
+        "q8": 50032618
+      },
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -3501,7 +5487,7 @@
       "checkpointCount": 8,
       "operatingPointCount": 8,
       "paper": "https://arxiv.org/abs/2108.03690",
-      "paperTitle": "",
+      "paperTitle": "Enhanced Invertible Encoding for Learned Image Compression",
       "implementation": "https://github.com/xyq7/InvCompress",
       "config": "conf/plan/invcompress-mse.yaml",
       "configSha256": "6455c9562e491e804b5960ae8d7c217823a912e277d75b32823fff3129c7198f",
@@ -3782,6 +5768,13 @@
         "result": "invcompress-mse.json",
         "sha256": "d96bbd96a0869b21f2e40c67189499480de47af8584210ce53ecc2ea82db2f46",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -0.35926491470144567,
+        "psnrRange": [
+          27.8971301196145,
+          38.471994176656985
+        ]
       }
     },
     {
@@ -3795,7 +5788,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "in-progress",
-      "parameters": "19.61M",
+      "parameters": 19608665,
       "license": "IEEE reference BSD-style; MIT for Nayuki arithmetic coding",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "conditional-bundled-package-license",
@@ -3803,7 +5796,7 @@
       "checkpointCount": 10,
       "operatingPointCount": 10,
       "paper": "https://doi.org/10.1109/TPAMI.2020.3026003",
-      "paperTitle": "",
+      "paperTitle": "End-to-End Optimized Versatile Image Compression With Wavelet-Like Transform",
       "implementation": "https://gitlab.com/iWave/iwave",
       "config": "conf/plan/iwave-mse-affine.yaml",
       "configSha256": "211b5e3486b0938e721767bd69d684bf66880c0bd2d68420e715ef54a9456fde",
@@ -3830,7 +5823,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "in-progress",
-      "parameters": "19.18M",
+      "parameters": 19179833,
       "license": "IEEE reference BSD-style; MIT for Nayuki arithmetic coding",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "conditional-bundled-package-license",
@@ -3838,7 +5831,7 @@
       "checkpointCount": 3,
       "operatingPointCount": 3,
       "paper": "https://doi.org/10.1109/TPAMI.2020.3026003",
-      "paperTitle": "",
+      "paperTitle": "End-to-End Optimized Versatile Image Compression With Wavelet-Like Transform",
       "implementation": "https://gitlab.com/iWave/iwave",
       "config": "conf/plan/iwave-mse-nonaffine.yaml",
       "configSha256": "60d1a2eac108aae08c18d6cb21d19a0703d7318c3e0181b06e678242a1e2ab9d",
@@ -3865,7 +5858,7 @@
       "publicationDate": "2025-06",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "66.13M",
+      "parameters": 66133045,
       "license": "MIT; Apache-2.0 for the Vision-RWKV-derived kernel",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -3882,11 +5875,225 @@
       "coverageNotes": "",
       "officialComparison": "Pre-integration/published-protocol reference; no exact author-source claim.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.11490885416666667,
+              "psnr": 29.256675389304807,
+              "ms_ssim": 0.9294318233927091,
+              "estimated_bpp": 0.11308976275742882,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.18608601888020834,
+              "psnr": 30.853467196779174,
+              "ms_ssim": 0.9519480541348457,
+              "estimated_bpp": 0.18414869071501824,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2857021755642361,
+              "psnr": 32.556670241832045,
+              "ms_ssim": 0.9681935384869576,
+              "estimated_bpp": 0.2834963630884886,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.425628662109375,
+              "psnr": 34.31141516806885,
+              "ms_ssim": 0.9790144016345342,
+              "estimated_bpp": 0.42305853636935353,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.601437038845486,
+              "psnr": 36.09552258199165,
+              "ms_ssim": 0.9858870928486189,
+              "estimated_bpp": 0.5984126816814145,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.8306376139322916,
+              "psnr": 37.93347159772068,
+              "ms_ssim": 0.9904722720384598,
+              "estimated_bpp": 0.8265070996971593,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.08922181439336774,
+              "psnr": 31.16197811679144,
+              "ms_ssim": 0.9461656736164559,
+              "estimated_bpp": 0.08854913832003967,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.14084631492349672,
+              "psnr": 32.65208162271626,
+              "ms_ssim": 0.9619447269090792,
+              "estimated_bpp": 0.1402971958897458,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.20688248179698204,
+              "psnr": 34.14903662373611,
+              "ms_ssim": 0.9728651759101123,
+              "estimated_bpp": 0.2058746010360633,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3047017329637971,
+              "psnr": 35.66527392390159,
+              "ms_ssim": 0.9804858303651577,
+              "estimated_bpp": 0.30338214746114595,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4317365423875667,
+              "psnr": 37.15646611222318,
+              "ms_ssim": 0.9857774551321821,
+              "estimated_bpp": 0.4301656469976952,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.6078286566385089,
+              "psnr": 38.70694894929784,
+              "ms_ssim": 0.9898300796020322,
+              "estimated_bpp": 0.6054947986253283,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.09933444444444443,
+              "psnr": 31.357404324064763,
+              "ms_ssim": 0.955294417142868,
+              "estimated_bpp": 0.0985950744696723,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.14632711111111113,
+              "psnr": 32.86584869111013,
+              "ms_ssim": 0.9671579521894454,
+              "estimated_bpp": 0.14580031647406685,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.20406355555555555,
+              "psnr": 34.34316243481287,
+              "ms_ssim": 0.9756107985973358,
+              "estimated_bpp": 0.20307943790690103,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.29103555555555555,
+              "psnr": 35.819801497584116,
+              "ms_ssim": 0.9818838638067245,
+              "estimated_bpp": 0.28980110708279083,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.40529688888888893,
+              "psnr": 37.25677047510415,
+              "ms_ssim": 0.9864475876092911,
+              "estimated_bpp": 0.4039928737792969,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.5650704444444444,
+              "psnr": 38.73906337508705,
+              "ms_ssim": 0.9899381291866303,
+              "estimated_bpp": 0.5628876721598307,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — LALIC MSE q1–q6",
         "anchor": "2026-07-20--lalic-mse-q1q6"
+      },
+      "evidence": {
+        "result": "recovered-lalic-mse.json",
+        "sha256": "3b62860144cc7c2a25e22a76f6e1c85b9a7819a84c059c985d45e3fc6b7bc956",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -15.272352096708572,
+        "psnrRange": [
+          29.256675389304807,
+          37.93347159772068
+        ]
       }
     },
     {
@@ -3900,7 +6107,7 @@
       "publicationDate": "2025-06",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "123.81M",
+      "parameters": 123805667,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -3994,7 +6201,16 @@
       "publicationDate": "2018",
       "objective": "ms-ssim",
       "status": "fully-integrated",
-      "parameters": "14.13–25.50M",
+      "parameters": {
+        "q1": 14130467,
+        "q2": 14130467,
+        "q3": 14130467,
+        "q4": 14130467,
+        "q5": 25504596,
+        "q6": 25504596,
+        "q7": 25504596,
+        "q8": 25504596
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4011,11 +6227,278 @@
       "coverageNotes": "",
       "officialComparison": "Pointwise source diagnostics; no exact whole-curve equivalence claim.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.09757486979166667,
+              "psnr": 25.542718386446012,
+              "ms_ssim": 0.9370821913083395,
+              "estimated_bpp": 0.09667539434869671,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.15629747178819445,
+              "psnr": 26.71656262924745,
+              "ms_ssim": 0.9583572000265121,
+              "estimated_bpp": 0.15501100388872954,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.23400539822048613,
+              "psnr": 27.908293062144953,
+              "ms_ssim": 0.9723754723866781,
+              "estimated_bpp": 0.23305424799521765,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.3261277940538195,
+              "psnr": 28.9506788336613,
+              "ms_ssim": 0.98092703272899,
+              "estimated_bpp": 0.32506318607678014,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.4566209581163194,
+              "psnr": 29.56193924373035,
+              "ms_ssim": 0.9870570873220762,
+              "estimated_bpp": 0.45602953519361716,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.6152818467881944,
+              "psnr": 30.476181248692637,
+              "ms_ssim": 0.9912127380569776,
+              "estimated_bpp": 0.6157585807765523,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.8499586317274305,
+              "psnr": 32.01567766652472,
+              "ms_ssim": 0.9939858218034109,
+              "estimated_bpp": 0.8491249086542262,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 1.141265869140625,
+              "psnr": 33.48527894990459,
+              "ms_ssim": 0.9959127232432365,
+              "estimated_bpp": 1.139874507724825,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.07848415384448776,
+              "psnr": 28.70547847697082,
+              "ms_ssim": 0.9495290997551709,
+              "estimated_bpp": 0.07727873810326395,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.12222174782897702,
+              "psnr": 30.022092453365225,
+              "ms_ssim": 0.9647342402760576,
+              "estimated_bpp": 0.12092974752734052,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.1816743571514199,
+              "psnr": 31.124729407471477,
+              "ms_ssim": 0.9748661285493432,
+              "estimated_bpp": 0.1803813448524841,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.255705306951292,
+              "psnr": 32.08707284891581,
+              "ms_ssim": 0.9813519469121608,
+              "estimated_bpp": 0.2545199864005023,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.3715162713424004,
+              "psnr": 32.91945104870985,
+              "ms_ssim": 0.9864266311250082,
+              "estimated_bpp": 0.3708087690419985,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.5091540278688703,
+              "psnr": 34.07061322081542,
+              "ms_ssim": 0.9903062494789682,
+              "estimated_bpp": 0.5092416571222861,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.7212214112705542,
+              "psnr": 35.29595333074037,
+              "ms_ssim": 0.9929344072574522,
+              "estimated_bpp": 0.720049079387987,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 0.9989983184442082,
+              "psnr": 36.65121306050363,
+              "ms_ssim": 0.9949693447206078,
+              "estimated_bpp": 0.9986633731638681,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "quality = 1",
+              "bpp": 0.08122066666666666,
+              "psnr": 28.315253206601042,
+              "ms_ssim": 0.9554077678918839,
+              "estimated_bpp": 0.08051889112345378,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "quality = 2",
+              "bpp": 0.12271688888888889,
+              "psnr": 29.781333021477973,
+              "ms_ssim": 0.9684010326862336,
+              "estimated_bpp": 0.12190335920206705,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "quality = 3",
+              "bpp": 0.17897333333333332,
+              "psnr": 31.02284091892377,
+              "ms_ssim": 0.9772304505109787,
+              "estimated_bpp": 0.17823662139892577,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "quality = 4",
+              "bpp": 0.25142288888888886,
+              "psnr": 32.137773971185595,
+              "ms_ssim": 0.9831478649377823,
+              "estimated_bpp": 0.2505831748352051,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "quality = 5",
+              "bpp": 0.3686942222222222,
+              "psnr": 33.16446224485627,
+              "ms_ssim": 0.9881805580854416,
+              "estimated_bpp": 0.36847869717068144,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "quality = 6",
+              "bpp": 0.5062853333333334,
+              "psnr": 34.42882579510741,
+              "ms_ssim": 0.9918020951747895,
+              "estimated_bpp": 0.5059384346516927,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "quality = 7",
+              "bpp": 0.7177566666666667,
+              "psnr": 35.62862518074721,
+              "ms_ssim": 0.9942694115638733,
+              "estimated_bpp": 0.7172700662367079,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "quality = 8",
+              "bpp": 0.9855955555555557,
+              "psnr": 36.923082689472906,
+              "ms_ssim": 0.9960321593284607,
+              "estimated_bpp": 0.9849588101128472,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
         "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+      },
+      "evidence": {
+        "result": "recovered-mbt2018-msssim.json",
+        "sha256": "f366a99d515586bb0652516262874fc0725a0ad803de619203b9d30fc675796e",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -4029,7 +6512,16 @@
       "publicationDate": "2018",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "14.13–25.50M",
+      "parameters": {
+        "q1": 14130467,
+        "q2": 14130467,
+        "q3": 14130467,
+        "q4": 14130467,
+        "q5": 25504596,
+        "q6": 25504596,
+        "q7": 25504596,
+        "q8": 25504596
+      },
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4046,11 +6538,285 @@
       "coverageNotes": "q2 Kodak gap 4.275600% has explicit acceptance.",
       "officialComparison": "Pointwise diagnostics; source failures do not establish exact equivalence.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.1105312771267361,
+              "psnr": 28.086384426185177,
+              "ms_ssim": 0.9206660116712252,
+              "estimated_bpp": 0.11021926067769527,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.18705240885416666,
+              "psnr": 29.641573445721615,
+              "ms_ssim": 0.9431069766481718,
+              "estimated_bpp": 0.195050022060362,
+              "images": 24,
+              "rateWarning": true
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2876112196180555,
+              "psnr": 31.35626323869532,
+              "ms_ssim": 0.9626595129569372,
+              "estimated_bpp": 0.28819912594432634,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.43230523003472227,
+              "psnr": 33.07311383943966,
+              "ms_ssim": 0.9751224840680758,
+              "estimated_bpp": 0.4301072482097273,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.6388617621527778,
+              "psnr": 35.07349333350076,
+              "ms_ssim": 0.9834619611501694,
+              "estimated_bpp": 0.6341631987080392,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.8853081597222222,
+              "psnr": 36.960288121076836,
+              "ms_ssim": 0.9891417175531387,
+              "estimated_bpp": 0.882028462856801,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 1.2004970974392362,
+              "psnr": 38.88929477939288,
+              "ms_ssim": 0.992775393029054,
+              "estimated_bpp": 1.1964093233044777,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.587249755859375,
+              "psnr": 40.57361026481984,
+              "ms_ssim": 0.9952298353115717,
+              "estimated_bpp": 1.5837578530837264,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.0827664445063551,
+              "psnr": 30.041204337429214,
+              "ms_ssim": 0.938466381735918,
+              "estimated_bpp": 0.08219865652394504,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1351492251071769,
+              "psnr": 31.47703585950709,
+              "ms_ssim": 0.954761473143973,
+              "estimated_bpp": 0.13895792968007012,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.20505708226933672,
+              "psnr": 32.986633818757724,
+              "ms_ssim": 0.9681751335539469,
+              "estimated_bpp": 0.20489307935325546,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.30994190906527713,
+              "psnr": 34.44520184078741,
+              "ms_ssim": 0.9769421350665208,
+              "estimated_bpp": 0.30803384077369694,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4640154401015657,
+              "psnr": 36.090441178122546,
+              "ms_ssim": 0.9831590332636019,
+              "estimated_bpp": 0.459647721748547,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.6539905331483614,
+              "psnr": 37.6908410158099,
+              "ms_ssim": 0.9881468313496288,
+              "estimated_bpp": 0.6508993213256393,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 0.9175326945775579,
+              "psnr": 39.32240481091846,
+              "ms_ssim": 0.9917170783368553,
+              "estimated_bpp": 0.9133845316505228,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.258453752587849,
+              "psnr": 40.73462416370307,
+              "ms_ssim": 0.9942443021913854,
+              "estimated_bpp": 1.2554629266273143,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q1",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.09477555555555556,
+              "psnr": 29.99198229294456,
+              "ms_ssim": 0.947624362707138,
+              "estimated_bpp": 0.09404409671868219,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.14577577777777778,
+              "psnr": 31.539878764843547,
+              "ms_ssim": 0.960982015132904,
+              "estimated_bpp": 0.14886160191175674,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.21006799999999998,
+              "psnr": 33.07870923572236,
+              "ms_ssim": 0.9719546729326248,
+              "estimated_bpp": 0.20970240674167206,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3070817777777778,
+              "psnr": 34.46655783575575,
+              "ms_ssim": 0.9790781903266906,
+              "estimated_bpp": 0.3047947297295464,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4442893333333333,
+              "psnr": 36.15029286714479,
+              "ms_ssim": 0.98442238509655,
+              "estimated_bpp": 0.4412658332519531,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.6142395555555555,
+              "psnr": 37.68723357980545,
+              "ms_ssim": 0.9885143035650253,
+              "estimated_bpp": 0.6120248920762804,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "λ = 0.0932",
+              "bpp": 0.8589451111111112,
+              "psnr": 39.26217591548597,
+              "ms_ssim": 0.9915291726589203,
+              "estimated_bpp": 0.8564263367648653,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "λ = 0.18",
+              "bpp": 1.183876222222222,
+              "psnr": 40.60522823816501,
+              "ms_ssim": 0.9940636014938354,
+              "estimated_bpp": 1.1811150609673395,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
         "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
+      },
+      "evidence": {
+        "result": "recovered-mbt2018.json",
+        "sha256": "7d3e7d5cac432d283ee68f9bdded4c32f819f180a3d048cdd01a97ad228c2be2",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 11.464599207883868,
+        "psnrRange": [
+          28.086384426185177,
+          40.57361026481984
+        ]
       }
     },
     {
@@ -4064,7 +6830,7 @@
       "publicationDate": "2023",
       "objective": "ms-ssim",
       "status": "waiting-author-assets",
-      "parameters": "41.89M",
+      "parameters": 41885452,
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -4094,7 +6860,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "waiting-author-assets",
-      "parameters": "41.89M",
+      "parameters": 41885452,
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -4124,7 +6890,7 @@
       "publicationDate": "2023",
       "objective": "ms-ssim",
       "status": "waiting-author-assets",
-      "parameters": "83.50M",
+      "parameters": 83501408,
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -4154,7 +6920,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "waiting-author-assets",
-      "parameters": "83.50M",
+      "parameters": 83501408,
       "license": "BSD-3-Clause-Clear",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -4184,7 +6950,7 @@
       "publicationDate": "2025-05-22",
       "objective": "ms-ssim",
       "status": "fully-integrated",
-      "parameters": "116.72M",
+      "parameters": 116716928,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4201,11 +6967,218 @@
       "coverageNotes": "",
       "officialComparison": "All six points source-equivalent with native stream-grouping boundary.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.09638807508680557,
+              "psnr": 26.130336959963827,
+              "ms_ssim": 0.9514359086751938,
+              "estimated_bpp": 0.09351868739920771,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.1471896701388889,
+              "psnr": 27.09141951830954,
+              "ms_ssim": 0.966941754023234,
+              "estimated_bpp": 0.14426111955092186,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.21294148763020834,
+              "psnr": 28.052781004059103,
+              "ms_ssim": 0.9773472199837366,
+              "estimated_bpp": 0.20983434956158617,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.3027411566840278,
+              "psnr": 29.372877863252665,
+              "ms_ssim": 0.9845608820517858,
+              "estimated_bpp": 0.29897603992786675,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.43848334418402773,
+              "psnr": 30.57119077672833,
+              "ms_ssim": 0.9894668683409691,
+              "estimated_bpp": 0.434077036825733,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.6028984917534722,
+              "psnr": 31.830834796179875,
+              "ms_ssim": 0.9928246065974236,
+              "estimated_bpp": 0.5984455311619159,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.07471925957642746,
+              "psnr": 29.607565644639752,
+              "ms_ssim": 0.9596189362246815,
+              "estimated_bpp": 0.0737749552767431,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.1131287116508722,
+              "psnr": 30.77750515353904,
+              "ms_ssim": 0.9702536565501515,
+              "estimated_bpp": 0.11216157033331253,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.16641885608998244,
+              "psnr": 31.813273451382805,
+              "ms_ssim": 0.9778084100746527,
+              "estimated_bpp": 0.1656130855099305,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.2459133770282395,
+              "psnr": 32.89700435962453,
+              "ms_ssim": 0.9835545871315933,
+              "estimated_bpp": 0.24410101289153507,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.36634595656959307,
+              "psnr": 33.986208547119254,
+              "ms_ssim": 0.9881671056514834,
+              "estimated_bpp": 0.3637575304866804,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.5211233541726568,
+              "psnr": 35.130820391192316,
+              "ms_ssim": 0.9914279405663653,
+              "estimated_bpp": 0.5200653293723501,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "msssim-l24",
+              "operatingPoint": "λ = 2.4",
+              "bpp": 0.07248088888888889,
+              "psnr": 29.372523458796728,
+              "ms_ssim": 0.9645056700706482,
+              "estimated_bpp": 0.07155704160054524,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l458",
+              "operatingPoint": "λ = 4.58",
+              "bpp": 0.10735822222222222,
+              "psnr": 30.634077761693106,
+              "ms_ssim": 0.9743728452920913,
+              "estimated_bpp": 0.10638829773627387,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l873",
+              "operatingPoint": "λ = 8.73",
+              "bpp": 0.15660244444444443,
+              "psnr": 31.86111727337019,
+              "ms_ssim": 0.9814456450939179,
+              "estimated_bpp": 0.15560283095974392,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l1664",
+              "operatingPoint": "λ = 16.64",
+              "bpp": 0.23482222222222224,
+              "psnr": 33.0887216673458,
+              "ms_ssim": 0.9870067781209946,
+              "estimated_bpp": 0.23305304085286457,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l3173",
+              "operatingPoint": "λ = 31.73",
+              "bpp": 0.35477444444444445,
+              "psnr": 34.22235807977616,
+              "ms_ssim": 0.9909063720703125,
+              "estimated_bpp": 0.35217421659681536,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "msssim-l605",
+              "operatingPoint": "λ = 60.5",
+              "bpp": 0.505801111111111,
+              "psnr": 35.37754805153637,
+              "ms_ssim": 0.9936730909347534,
+              "estimated_bpp": 0.5040328600938585,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — `mlicpp-2023-old/ms-ssim`",
         "anchor": "2026-07-19--mlicpp-2023-oldms-ssim"
+      },
+      "evidence": {
+        "result": "recovered-mlicpp-2023-old-msssim.json",
+        "sha256": "4250d0275b9edfa85a62335ee9b02b64a6c70aad9dd745e5163aed0203d4cf5b",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -4219,7 +7192,7 @@
       "publicationDate": "2025-05-22",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "116.72M",
+      "parameters": 116716928,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4236,11 +7209,225 @@
       "coverageNotes": "",
       "officialComparison": "All six points source-equivalent with native stream-grouping boundary.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.10926988389756943,
+              "psnr": 29.18110688644361,
+              "ms_ssim": 0.9278374314308167,
+              "estimated_bpp": 0.10647635023471796,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1763916015625,
+              "psnr": 30.744679013815006,
+              "ms_ssim": 0.9512315442164739,
+              "estimated_bpp": 0.1735166496105699,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2738850911458333,
+              "psnr": 32.376177422662145,
+              "ms_ssim": 0.9673950895667076,
+              "estimated_bpp": 0.2707092601598965,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.4146999782986111,
+              "psnr": 34.23501400346442,
+              "ms_ssim": 0.9788791984319687,
+              "estimated_bpp": 0.4107257871008996,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.5940789116753472,
+              "psnr": 35.91194754669302,
+              "ms_ssim": 0.9858156690994898,
+              "estimated_bpp": 0.5895340977391849,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.8042127821180555,
+              "psnr": 37.458227060125346,
+              "ms_ssim": 0.990211750070254,
+              "estimated_bpp": 0.7993884192158779,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.08037944818702208,
+              "psnr": 31.103310019266228,
+              "ms_ssim": 0.944811669791617,
+              "estimated_bpp": 0.0795155793746259,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1285226342377624,
+              "psnr": 32.555811451827715,
+              "ms_ssim": 0.960937870711815,
+              "estimated_bpp": 0.12765117014832814,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.1959090388588429,
+              "psnr": 33.98367965551612,
+              "ms_ssim": 0.9720382734042842,
+              "estimated_bpp": 0.1949263519291982,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.30418089842403395,
+              "psnr": 35.55630074738195,
+              "ms_ssim": 0.9801327368108238,
+              "estimated_bpp": 0.3029130410764451,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4277787359226075,
+              "psnr": 36.93995310941471,
+              "ms_ssim": 0.9855331545922814,
+              "estimated_bpp": 0.42554517915257795,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.5883767571499592,
+              "psnr": 38.25666465873238,
+              "ms_ssim": 0.9894621503062364,
+              "estimated_bpp": 0.5865377833599522,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.08985733333333334,
+              "psnr": 31.313176939795106,
+              "ms_ssim": 0.9546256393194199,
+              "estimated_bpp": 0.08898209667629665,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.13371355555555556,
+              "psnr": 32.773030821996926,
+              "ms_ssim": 0.966795055270195,
+              "estimated_bpp": 0.13282864903767902,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.19350133333333333,
+              "psnr": 34.16855066026105,
+              "ms_ssim": 0.975172290802002,
+              "estimated_bpp": 0.19257976322258843,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.287434,
+              "psnr": 35.71442245616681,
+              "ms_ssim": 0.9817116183042526,
+              "estimated_bpp": 0.28619545148383246,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.3991717777777778,
+              "psnr": 37.03983843085805,
+              "ms_ssim": 0.986273912191391,
+              "estimated_bpp": 0.39717932997639976,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.5473388888888889,
+              "psnr": 38.349863728773315,
+              "ms_ssim": 0.9896913146972657,
+              "estimated_bpp": 0.5454629625379774,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-19 — `mlicpp-2023-old/mse-l0483`",
         "anchor": "2026-07-19--mlicpp-2023-oldmse-l0483"
+      },
+      "evidence": {
+        "result": "recovered-mlicpp-2023-old.json",
+        "sha256": "919afdaa580c3250ecc4904d8e473a3427a991fe97d709970dd13124d8959326",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -15.504350218078319,
+        "psnrRange": [
+          29.18110688644361,
+          37.458227060125346
+        ]
       }
     },
     {
@@ -4252,9 +7439,9 @@
       "release": "TOMM 2025",
       "publicationYear": 2025,
       "publicationDate": "2025-05-22",
-      "objective": "unspecified",
+      "objective": "mse",
       "status": "configured",
-      "parameters": "83.50M",
+      "parameters": 83501408,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4271,11 +7458,69 @@
       "coverageNotes": "Three-dataset actual coding and Kodak likelihood/source comparison recorded; no complete three-dataset estimate claim.",
       "officialComparison": "Full-Kodak source semantics match; native stream grouping differs.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l025-updated",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.60546197,
+              "psnr": 36.03753915,
+              "ms_ssim": 0.98594482,
+              "estimated_bpp": null,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l025-updated",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.44256272,
+              "psnr": 37.06043067,
+              "ms_ssim": 0.9856652,
+              "estimated_bpp": null,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l025-updated",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.41024711,
+              "psnr": 37.15375752,
+              "ms_ssim": 0.98638499,
+              "estimated_bpp": null,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-18 — `mlicpp/mse-l025-updated`",
         "anchor": "2026-07-18--mlicppmse-l025-updated"
+      },
+      "evidence": {
+        "result": "docs/reproduction-results.md",
+        "sha256": "9801b9b381f5d4355992e15d1ae404b1bf4bf72ca867cb55265277009508a2b9",
+        "section": "2026-07-18 — `mlicpp/mse-l025-updated`",
+        "scope": "documented accepted full-dataset aggregate"
       }
     },
     {
@@ -4289,7 +7534,7 @@
       "publicationDate": "2025",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "12.34M",
+      "parameters": 12339317,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -4578,6 +7823,13 @@
         "result": "msinn-vrlic-anchor8-mse.json",
         "sha256": "fb06afc894bad1ae59c4dea39e2a47e74f5286c167fdb44b87513c58f752e8bd",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -4.791356346877783,
+        "psnrRange": [
+          28.913342686659416,
+          40.933431956491965
+        ]
       }
     },
     {
@@ -4590,8 +7842,8 @@
       "publicationYear": 2024,
       "publicationDate": "2024",
       "objective": "mse",
-      "status": "candidate",
-      "parameters": "31.49M",
+      "status": "integrated",
+      "parameters": 31490468,
       "license": "BSD-3-Clause",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4599,20 +7851,684 @@
       "checkpointCount": 1,
       "operatingPointCount": 21,
       "paper": "https://arxiv.org/abs/2405.12631",
-      "paperTitle": "",
+      "paperTitle": "Efficient Learned Wavelet Image and Video Coding",
       "implementation": "https://github.com/FAU-LMS/Learned-pMCTF",
       "config": "conf/plan/pwave-plus-plus-mse-variable-rate.yaml",
-      "configSha256": "6ccfbed7a00b7f57e9ea29fe391fd060c995f4e6847999b41151b820cfd3fed8",
+      "configSha256": "3674ea26b2b554081181d3c04e5c86fd967a04a5d8dedee5717249f5b23e83b3",
       "sourceEquivalence": "Diagnostic only: fixed CUDA 64×64 q10 source/target released-forward graph matches x_hat and bpp exactly after direct raw strict load. Standard estimate uses decoder-equivalent LL materialization so actual/estimate quality is tested under one target coding contract.",
-      "coverageStatus": "pending",
-      "coverageNotes": "q0/q10/q20 Kodak first-image coding recorded; full q0–q20 result is not signed off.",
+      "coverageStatus": "complete",
+      "coverageNotes": "Complete q0-q20 target benchmark: 6,930 finite image-mode records; actual/estimate PSNR and MS-SSIM agree per image; all 63 rate gaps pass (0.242397%-0.415520%). The existing author comparison remains a fixed q10 forward diagnostic.",
       "officialComparison": "Fixed q10 forward diagnostic only; author container differs.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q0",
+              "operatingPoint": "q_index = 0",
+              "bpp": 0.9068400065104166,
+              "psnr": 32.651173882293286,
+              "ms_ssim": 0.9701199531555176,
+              "estimated_bpp": 0.9031757414340973,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q1",
+              "operatingPoint": "q_index = 1",
+              "bpp": 0.9832356770833334,
+              "psnr": 33.0585458798582,
+              "ms_ssim": 0.9727175359924635,
+              "estimated_bpp": 0.9791501396232181,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "q_index = 2",
+              "bpp": 1.0638699001736112,
+              "psnr": 33.47098799446777,
+              "ms_ssim": 0.9751258542140325,
+              "estimated_bpp": 1.0595776173803542,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "q_index = 3",
+              "bpp": 1.1490139431423612,
+              "psnr": 33.88065554439111,
+              "ms_ssim": 0.977307620147864,
+              "estimated_bpp": 1.1445905086066988,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "q_index = 4",
+              "bpp": 1.238945855034722,
+              "psnr": 34.29509105381936,
+              "ms_ssim": 0.9793182735641798,
+              "estimated_bpp": 1.2344766308863957,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "q_index = 5",
+              "bpp": 1.333492702907986,
+              "psnr": 34.7104671028359,
+              "ms_ssim": 0.9811537836988767,
+              "estimated_bpp": 1.3289619932572048,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "q_index = 6",
+              "bpp": 1.432674831814236,
+              "psnr": 35.13084812920841,
+              "ms_ssim": 0.9828600014249483,
+              "estimated_bpp": 1.4279948406749303,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "q_index = 7",
+              "bpp": 1.537136501736111,
+              "psnr": 35.54828414374213,
+              "ms_ssim": 0.9843647330999374,
+              "estimated_bpp": 1.5322234961721632,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "q_index = 8",
+              "bpp": 1.646396213107639,
+              "psnr": 35.96850500039314,
+              "ms_ssim": 0.9857636292775472,
+              "estimated_bpp": 1.6413119186957676,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q9",
+              "operatingPoint": "q_index = 9",
+              "bpp": 1.7604166666666667,
+              "psnr": 36.38581325889061,
+              "ms_ssim": 0.9870211010177931,
+              "estimated_bpp": 1.7551529308160145,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q10",
+              "operatingPoint": "q_index = 10",
+              "bpp": 1.88006591796875,
+              "psnr": 36.807152307778104,
+              "ms_ssim": 0.9881546596686045,
+              "estimated_bpp": 1.8744793302483027,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q11",
+              "operatingPoint": "q_index = 11",
+              "bpp": 2.005171034071181,
+              "psnr": 37.227376179821675,
+              "ms_ssim": 0.9892053579290708,
+              "estimated_bpp": 1.9991210169262355,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q12",
+              "operatingPoint": "q_index = 12",
+              "bpp": 2.1360846625434027,
+              "psnr": 37.650609507440485,
+              "ms_ssim": 0.9901579916477203,
+              "estimated_bpp": 2.1297772659195795,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q13",
+              "operatingPoint": "q_index = 13",
+              "bpp": 2.272552490234375,
+              "psnr": 38.069313114228386,
+              "ms_ssim": 0.9910155385732651,
+              "estimated_bpp": 2.265930391020245,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q14",
+              "operatingPoint": "q_index = 14",
+              "bpp": 2.414991590711806,
+              "psnr": 38.489902660246294,
+              "ms_ssim": 0.9918061221639315,
+              "estimated_bpp": 2.4080595009856753,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q15",
+              "operatingPoint": "q_index = 15",
+              "bpp": 2.564510769314236,
+              "psnr": 38.90583059528066,
+              "ms_ssim": 0.9925228084127108,
+              "estimated_bpp": 2.5570816000302634,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q16",
+              "operatingPoint": "q_index = 16",
+              "bpp": 2.721889919704861,
+              "psnr": 39.32124452059542,
+              "ms_ssim": 0.9931783154606819,
+              "estimated_bpp": 2.713771810134252,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q17",
+              "operatingPoint": "q_index = 17",
+              "bpp": 2.8872273763020835,
+              "psnr": 39.734390753117104,
+              "ms_ssim": 0.9937754049897194,
+              "estimated_bpp": 2.8784661061233945,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q18",
+              "operatingPoint": "q_index = 18",
+              "bpp": 3.061011420355903,
+              "psnr": 40.1448934132273,
+              "ms_ssim": 0.9943219969669977,
+              "estimated_bpp": 3.0514683491653867,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q19",
+              "operatingPoint": "q_index = 19",
+              "bpp": 3.2437879774305554,
+              "psnr": 40.54881356214667,
+              "ms_ssim": 0.9948209077119827,
+              "estimated_bpp": 3.2334977885087333,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "q20",
+              "operatingPoint": "q_index = 20",
+              "bpp": 3.4365370008680554,
+              "psnr": 40.9493616134564,
+              "ms_ssim": 0.9952826698621114,
+              "estimated_bpp": 3.4254240128729077,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q0",
+              "operatingPoint": "q_index = 0",
+              "bpp": 0.626692548801745,
+              "psnr": 34.4240718271841,
+              "ms_ssim": 0.9748020811778743,
+              "estimated_bpp": 0.6245942451147356,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q1",
+              "operatingPoint": "q_index = 1",
+              "bpp": 0.6791427306749953,
+              "psnr": 34.792618968663106,
+              "ms_ssim": 0.9767283361132552,
+              "estimated_bpp": 0.6770004187912139,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "q_index = 2",
+              "bpp": 0.735047951634734,
+              "psnr": 35.16115086288334,
+              "ms_ssim": 0.9785079563536295,
+              "estimated_bpp": 0.7328463560836859,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "q_index = 3",
+              "bpp": 0.7944631639081657,
+              "psnr": 35.52849818241256,
+              "ms_ssim": 0.9801514076023568,
+              "estimated_bpp": 0.7921953118547803,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "q_index = 4",
+              "bpp": 0.8580819652699139,
+              "psnr": 35.89388390547557,
+              "ms_ssim": 0.9816655124106058,
+              "estimated_bpp": 0.8557250547976597,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "q_index = 5",
+              "bpp": 0.9259922528799027,
+              "psnr": 36.261324042496845,
+              "ms_ssim": 0.9830799219084949,
+              "estimated_bpp": 0.9235266594300712,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "q_index = 6",
+              "bpp": 0.9982740153987687,
+              "psnr": 36.62800324756488,
+              "ms_ssim": 0.9843870415920164,
+              "estimated_bpp": 0.9956787464498209,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "q_index = 7",
+              "bpp": 1.0751026719265198,
+              "psnr": 36.99563631417882,
+              "ms_ssim": 0.9855931183186973,
+              "estimated_bpp": 1.0723691903937715,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "q_index = 8",
+              "bpp": 1.1571769743168447,
+              "psnr": 37.364836776635315,
+              "ms_ssim": 0.9867232543666188,
+              "estimated_bpp": 1.1542966297478476,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q9",
+              "operatingPoint": "q_index = 9",
+              "bpp": 1.2444587050032108,
+              "psnr": 37.73592463238486,
+              "ms_ssim": 0.9877697578290614,
+              "estimated_bpp": 1.2414063693952542,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q10",
+              "operatingPoint": "q_index = 10",
+              "bpp": 1.337159726276045,
+              "psnr": 38.10810772441143,
+              "ms_ssim": 0.9887396111720945,
+              "estimated_bpp": 1.3339036350606968,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q11",
+              "operatingPoint": "q_index = 11",
+              "bpp": 1.4358145860875355,
+              "psnr": 38.48240637178231,
+              "ms_ssim": 0.9896488596753377,
+              "estimated_bpp": 1.4323342183280918,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q12",
+              "operatingPoint": "q_index = 12",
+              "bpp": 1.540467501035896,
+              "psnr": 38.858135618044706,
+              "ms_ssim": 0.9904903304286119,
+              "estimated_bpp": 1.5367082915838253,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q13",
+              "operatingPoint": "q_index = 13",
+              "bpp": 1.6514224211729998,
+              "psnr": 39.236459832750086,
+              "ms_ssim": 0.9912717211537245,
+              "estimated_bpp": 1.6473780597166876,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q14",
+              "operatingPoint": "q_index = 14",
+              "bpp": 1.7688186153844494,
+              "psnr": 39.61649859648988,
+              "ms_ssim": 0.9919971198570438,
+              "estimated_bpp": 1.764422449674476,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q15",
+              "operatingPoint": "q_index = 15",
+              "bpp": 1.892866112559323,
+              "psnr": 39.99682972893476,
+              "ms_ssim": 0.9926695343924732,
+              "estimated_bpp": 1.888098655230636,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q16",
+              "operatingPoint": "q_index = 16",
+              "bpp": 2.0239505125121116,
+              "psnr": 40.37821413205066,
+              "ms_ssim": 0.9932901292312436,
+              "estimated_bpp": 2.0187506868523735,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q17",
+              "operatingPoint": "q_index = 17",
+              "bpp": 2.1621108851409563,
+              "psnr": 40.75948358553077,
+              "ms_ssim": 0.9938627379696544,
+              "estimated_bpp": 2.1564408955959755,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q18",
+              "operatingPoint": "q_index = 18",
+              "bpp": 2.3075871679359174,
+              "psnr": 41.13982806398911,
+              "ms_ssim": 0.9943897142642881,
+              "estimated_bpp": 2.3013939495179083,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q19",
+              "operatingPoint": "q_index = 19",
+              "bpp": 2.460498130225709,
+              "psnr": 41.51733291902811,
+              "ms_ssim": 0.9948712819960059,
+              "estimated_bpp": 2.4537161329807264,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "q20",
+              "operatingPoint": "q_index = 20",
+              "bpp": 2.621074744072733,
+              "psnr": 41.89111950578282,
+              "ms_ssim": 0.9953111351990118,
+              "estimated_bpp": 2.613645517242777,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "q0",
+              "operatingPoint": "q_index = 0",
+              "bpp": 0.5905175555555556,
+              "psnr": 34.7514471336129,
+              "ms_ssim": 0.9790269923210144,
+              "estimated_bpp": 0.5885617073025173,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q1",
+              "operatingPoint": "q_index = 1",
+              "bpp": 0.6352911111111111,
+              "psnr": 35.144084987523286,
+              "ms_ssim": 0.9806147527694702,
+              "estimated_bpp": 0.6332883479275173,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q2",
+              "operatingPoint": "q_index = 2",
+              "bpp": 0.6830313333333333,
+              "psnr": 35.53306692234643,
+              "ms_ssim": 0.9820781528949738,
+              "estimated_bpp": 0.680968191189236,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q3",
+              "operatingPoint": "q_index = 3",
+              "bpp": 0.7336748888888889,
+              "psnr": 35.91458184767826,
+              "ms_ssim": 0.9834170997142792,
+              "estimated_bpp": 0.7315432871093751,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q4",
+              "operatingPoint": "q_index = 4",
+              "bpp": 0.7876340000000001,
+              "psnr": 36.297139393767935,
+              "ms_ssim": 0.9846596264839172,
+              "estimated_bpp": 0.7854118134765625,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q5",
+              "operatingPoint": "q_index = 5",
+              "bpp": 0.8448846666666667,
+              "psnr": 36.67851844831231,
+              "ms_ssim": 0.985805122256279,
+              "estimated_bpp": 0.8425565090060764,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q6",
+              "operatingPoint": "q_index = 6",
+              "bpp": 0.9057706666666667,
+              "psnr": 37.05587762229822,
+              "ms_ssim": 0.9868679201602936,
+              "estimated_bpp": 0.9033080074869791,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q7",
+              "operatingPoint": "q_index = 7",
+              "bpp": 0.9706964444444445,
+              "psnr": 37.43044557372301,
+              "ms_ssim": 0.9878475165367127,
+              "estimated_bpp": 0.9680734083116319,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q8",
+              "operatingPoint": "q_index = 8",
+              "bpp": 1.0395857777777777,
+              "psnr": 37.800591050390445,
+              "ms_ssim": 0.9887533354759216,
+              "estimated_bpp": 1.0367755049913194,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q9",
+              "operatingPoint": "q_index = 9",
+              "bpp": 1.1130386666666667,
+              "psnr": 38.1708260627275,
+              "ms_ssim": 0.9895962625741959,
+              "estimated_bpp": 1.1100162750651041,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q10",
+              "operatingPoint": "q_index = 10",
+              "bpp": 1.1911695555555555,
+              "psnr": 38.539184255415286,
+              "ms_ssim": 0.9903755140304565,
+              "estimated_bpp": 1.1878706180555556,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q11",
+              "operatingPoint": "q_index = 11",
+              "bpp": 1.274720888888889,
+              "psnr": 38.90720728319724,
+              "ms_ssim": 0.9911011391878128,
+              "estimated_bpp": 1.2711139129774305,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q12",
+              "operatingPoint": "q_index = 12",
+              "bpp": 1.3636815555555555,
+              "psnr": 39.277343455346994,
+              "ms_ssim": 0.9917743754386902,
+              "estimated_bpp": 1.3597109025607639,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q13",
+              "operatingPoint": "q_index = 13",
+              "bpp": 1.4584886666666668,
+              "psnr": 39.64285299808148,
+              "ms_ssim": 0.9923958086967468,
+              "estimated_bpp": 1.4540871013454861,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q14",
+              "operatingPoint": "q_index = 14",
+              "bpp": 1.5597555555555556,
+              "psnr": 40.01058351797099,
+              "ms_ssim": 0.9929748630523682,
+              "estimated_bpp": 1.5548725091145834,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q15",
+              "operatingPoint": "q_index = 15",
+              "bpp": 1.667764222222222,
+              "psnr": 40.37718517460369,
+              "ms_ssim": 0.9935138714313507,
+              "estimated_bpp": 1.662336370876736,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q16",
+              "operatingPoint": "q_index = 16",
+              "bpp": 1.7829095555555554,
+              "psnr": 40.742751448481926,
+              "ms_ssim": 0.9940122997760773,
+              "estimated_bpp": 1.7768975301649306,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q17",
+              "operatingPoint": "q_index = 17",
+              "bpp": 1.9056515555555555,
+              "psnr": 41.10790282778781,
+              "ms_ssim": 0.9944781094789505,
+              "estimated_bpp": 1.8990130221354167,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q18",
+              "operatingPoint": "q_index = 18",
+              "bpp": 2.036251111111111,
+              "psnr": 41.472610083741756,
+              "ms_ssim": 0.9949116635322571,
+              "estimated_bpp": 2.028920900173611,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q19",
+              "operatingPoint": "q_index = 19",
+              "bpp": 2.175162222222222,
+              "psnr": 41.83493270820921,
+              "ms_ssim": 0.995312147140503,
+              "estimated_bpp": 2.1670860538194443,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "q20",
+              "operatingPoint": "q_index = 20",
+              "bpp": 2.323166222222222,
+              "psnr": 42.1945672635751,
+              "ms_ssim": 0.9956823402643203,
+              "estimated_bpp": 2.314248509114583,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
-        "section": "2026-07-26 — `pwave-plus-plus/mse-variable-rate` candidate",
-        "anchor": "2026-07-26--pwave-plus-plusmse-variable-rate-candidate"
+        "section": "2026-12-05 — pWave++ completed target benchmark review",
+        "anchor": "2026-12-05--pwave-completed-target-benchmark-review"
+      },
+      "evidence": {
+        "result": "pwave-plus-plus-mse-variable-rate.json",
+        "sha256": "a758eaa5920839b6d74df8c5bc26f6f47d18b7090e08df03d2c86aa97486533b",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 138.8974529559405,
+        "psnrRange": [
+          32.651173882293286,
+          40.9493616134564
+        ]
       }
     },
     {
@@ -4626,7 +8542,7 @@
       "publicationDate": "2024",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "93.43M",
+      "parameters": 93433400,
       "license": "Noncommercial use statement; redistribution not specified",
       "codeStatus": "noncommercial-use-redistribution-unspecified",
       "weightStatus": "license-scope-unconfirmed",
@@ -4634,7 +8550,7 @@
       "checkpointCount": 1,
       "operatingPointCount": 16,
       "paper": "https://arxiv.org/abs/2302.08899",
-      "paperTitle": "",
+      "paperTitle": "QARV: Quantization-Aware ResNet VAE for Lossy Image Compression",
       "implementation": "https://gitlab.com/viper-purdue/qarv-release",
       "config": "conf/plan/qarv-base-mse.yaml",
       "configSha256": "9dae2b21a748283fa2a6b2ea396d0b089df9a2cb6b36c87084bf4765e0e780d0",
@@ -5155,6 +9071,13 @@
         "result": "qarv-base-mse.json",
         "sha256": "4245a98766537e118f5d8a63d5d04e22bf0fe9e2c1b092fe1ab32326c6b7c5ad",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -5.854507435810281,
+        "psnrRange": [
+          30.323611322799668,
+          44.37028154088927
+        ]
       }
     },
     {
@@ -5168,7 +9091,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "29.63M",
+      "parameters": 29631796,
       "license": "BSD-3-Clause-Clear-style",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5176,7 +9099,7 @@
       "checkpointCount": 1,
       "operatingPointCount": 8,
       "paper": "https://arxiv.org/abs/2303.05744",
-      "paperTitle": "",
+      "paperTitle": "QVRF: A Quantization-error-aware Variable Rate Framework for Learned Image Compression",
       "implementation": "https://github.com/bytedance/QRAF",
       "config": "conf/plan/qvrf-cheng2020-discrete-mse.yaml",
       "configSha256": "f92f153c20400804b41555ab2701ce8f5dd29ea60ca897c19a497163ece44988",
@@ -5457,6 +9380,13 @@
         "result": "qvrf-cheng2020-discrete-mse.json",
         "sha256": "3a7ed9ab98e2b84fc77b99366ac1643e7a70fae96d773ca890d00f646b8955fb",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": 1.9991909459419188,
+        "psnrRange": [
+          29.438357744646044,
+          38.76259570702482
+        ]
       }
     },
     {
@@ -5470,7 +9400,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "fully-integrated",
-      "parameters": "99.86M",
+      "parameters": 99855639,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5487,11 +9417,225 @@
       "coverageNotes": "",
       "officialComparison": "All six points source-equivalent with native stream-grouping boundary.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.1167568630642361,
+              "psnr": 28.8948902876873,
+              "ms_ssim": 0.9273762653271357,
+              "estimated_bpp": 0.11518843557375173,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.18595716688368055,
+              "psnr": 30.385501005509624,
+              "ms_ssim": 0.9503529146313667,
+              "estimated_bpp": 0.1842036305202378,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.3016187879774305,
+              "psnr": 32.13383441343565,
+              "ms_ssim": 0.9675704737504324,
+              "estimated_bpp": 0.29899854256978464,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.45990668402777773,
+              "psnr": 33.98778132196893,
+              "ms_ssim": 0.9785791486501694,
+              "estimated_bpp": 0.45637768424219555,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.64434814453125,
+              "psnr": 35.80763359219225,
+              "ms_ssim": 0.985459936161836,
+              "estimated_bpp": 0.6405633862596005,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.9043443467881945,
+              "psnr": 37.70897557184012,
+              "ms_ssim": 0.9901705955465635,
+              "estimated_bpp": 0.9001609664151652,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.09232734233594658,
+              "psnr": 30.78387082574896,
+              "ms_ssim": 0.9443765646073876,
+              "estimated_bpp": 0.09243528691692647,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.14139665477171148,
+              "psnr": 32.19169125611869,
+              "ms_ssim": 0.9603435077318331,
+              "estimated_bpp": 0.1416455785117747,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.2248569406611702,
+              "psnr": 33.699939141137136,
+              "ms_ssim": 0.971879549142791,
+              "estimated_bpp": 0.2249272898285839,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.330638636845943,
+              "psnr": 35.28104733074415,
+              "ms_ssim": 0.9800340765860023,
+              "estimated_bpp": 0.328390392061434,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4632483733639018,
+              "psnr": 36.78242589128248,
+              "ms_ssim": 0.9851634953080154,
+              "estimated_bpp": 0.46112842078720245,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.6625566067104056,
+              "psnr": 38.391754920404615,
+              "ms_ssim": 0.9893903485158595,
+              "estimated_bpp": 0.6601806580741286,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0018",
+              "operatingPoint": "λ = 0.0018",
+              "bpp": 0.10486688888888888,
+              "psnr": 30.9457108743102,
+              "ms_ssim": 0.9536157554388046,
+              "estimated_bpp": 0.1055655581258138,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.15086533333333332,
+              "psnr": 32.38839899520075,
+              "ms_ssim": 0.9659116458892822,
+              "estimated_bpp": 0.15149125876871744,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.221688,
+              "psnr": 33.852494645868425,
+              "ms_ssim": 0.9748619490861893,
+              "estimated_bpp": 0.2214591953938802,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.31992844444444446,
+              "psnr": 35.39244852795885,
+              "ms_ssim": 0.9815591788291931,
+              "estimated_bpp": 0.3179316321072049,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4436248888888889,
+              "psnr": 36.844731497342934,
+              "ms_ssim": 0.9859949630498887,
+              "estimated_bpp": 0.4431297112833659,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0483",
+              "operatingPoint": "λ = 0.0483",
+              "bpp": 0.6224351111111112,
+              "psnr": 38.3659891220231,
+              "ms_ssim": 0.9896367108821869,
+              "estimated_bpp": 0.6212652526855469,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-18 — `stf/mse-l013`",
         "anchor": "2026-07-18--stfmse-l013"
+      },
+      "evidence": {
+        "result": "recovered-stf-mse.json",
+        "sha256": "7c3f0e53d88fb7341d599865f4bbf215604e7b5416f1d20a8617470fee5d70f1",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -3.14309156457419,
+        "psnrRange": [
+          28.8948902876873,
+          37.70897557184012
+        ]
       }
     },
     {
@@ -5505,7 +9649,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "unavailable",
-      "parameters": "59.63M",
+      "parameters": 59631506,
       "license": "Apache-2.0",
       "codeStatus": "not-reviewed",
       "weightStatus": "no-selected-weights",
@@ -5533,9 +9677,9 @@
       "release": "CVPR 2023",
       "publicationYear": 2023,
       "publicationDate": "2023",
-      "objective": "unspecified",
+      "objective": "mse",
       "status": "integrated",
-      "parameters": "77.20M",
+      "parameters": 77195604,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5552,11 +9696,68 @@
       "coverageNotes": "",
       "officialComparison": "Full-Kodak source semantics agree at lambda=0.05; group streams differ.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.8725043402777778,
+              "psnr": 38.0440364649161,
+              "ms_ssim": 0.9907798791925112,
+              "estimated_bpp": 0.8690924740706881,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.6374504607863641,
+              "psnr": 38.751804384576005,
+              "ms_ssim": 0.9899709326464955,
+              "estimated_bpp": 0.6353315355374872,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.5925637777777778,
+              "psnr": 38.73903389436813,
+              "ms_ssim": 0.9900731027126313,
+              "estimated_bpp": 0.5906795194227431,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
         "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
+      },
+      "evidence": {
+        "result": "recovered-tcm-large-mse-l05.json",
+        "sha256": "9384250a61d47591de72a3385a688ed2892e367b9d7749962d84ef2da6493a6e",
+        "scope": "preparation-artifact full-dataset evaluation"
       }
     },
     {
@@ -5570,7 +9771,7 @@
       "publicationDate": "2023",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "45.59M",
+      "parameters": 45585872,
       "license": "MIT",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5587,11 +9788,225 @@
       "coverageNotes": "",
       "officialComparison": "Full-Kodak source semantics agree at all six points; group streams differ.",
       "knownIssues": [],
-      "curves": [],
+      "curves": [
+        {
+          "dataset": "Kodak",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0025",
+              "operatingPoint": "λ = 0.0025",
+              "bpp": 0.1622382269965278,
+              "psnr": 30.041871449430772,
+              "ms_ssim": 0.9433006669084231,
+              "estimated_bpp": 0.16110473938493267,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.2049560546875,
+              "psnr": 30.856816729064175,
+              "ms_ssim": 0.953348733484745,
+              "estimated_bpp": 0.20348548671851555,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.3125339084201389,
+              "psnr": 32.533443035853495,
+              "ms_ssim": 0.9687667191028595,
+              "estimated_bpp": 0.3107585050165653,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.4558546278211806,
+              "psnr": 34.13439090518677,
+              "ms_ssim": 0.9792584305008253,
+              "estimated_bpp": 0.4538203613936073,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.6534423828125,
+              "psnr": 36.055553557793004,
+              "ms_ssim": 0.9860451022783915,
+              "estimated_bpp": 0.6506825510619415,
+              "images": 24,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.899810791015625,
+              "psnr": 37.9773644665409,
+              "ms_ssim": 0.9907137081027031,
+              "estimated_bpp": 0.8964772653352054,
+              "images": 24,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "CLIC20-pro-val",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0025",
+              "operatingPoint": "λ = 0.0025",
+              "bpp": 0.11881909339807838,
+              "psnr": 31.900729845975203,
+              "ms_ssim": 0.9559669799920989,
+              "estimated_bpp": 0.11826430102016157,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.14853660390009185,
+              "psnr": 32.65314573089968,
+              "ms_ssim": 0.9629048850478196,
+              "estimated_bpp": 0.14775543986895306,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.22290062365369354,
+              "psnr": 34.11772330881551,
+              "ms_ssim": 0.9733667141053735,
+              "estimated_bpp": 0.22192806680900165,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3203656415856693,
+              "psnr": 35.47031645498249,
+              "ms_ssim": 0.9805323118116798,
+              "estimated_bpp": 0.3193911739308101,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.46309265310508735,
+              "psnr": 37.06121194000771,
+              "ms_ssim": 0.9857779217929374,
+              "estimated_bpp": 0.4614723208790431,
+              "images": 41,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.6561623379383722,
+              "psnr": 38.68565323929571,
+              "ms_ssim": 0.9899340853458498,
+              "estimated_bpp": 0.6540615699012816,
+              "images": 41,
+              "rateWarning": false
+            }
+          ]
+        },
+        {
+          "dataset": "Tecnick",
+          "protocol": "entropy-payload",
+          "aggregation": "per-image-macro-average",
+          "points": [
+            {
+              "label": "mse-l0025",
+              "operatingPoint": "λ = 0.0025",
+              "bpp": 0.12802088888888888,
+              "psnr": 32.07036246651316,
+              "ms_ssim": 0.962624853849411,
+              "estimated_bpp": 0.12744780733913846,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0035",
+              "operatingPoint": "λ = 0.0035",
+              "bpp": 0.1553557777777778,
+              "psnr": 32.823976278438884,
+              "ms_ssim": 0.967953085899353,
+              "estimated_bpp": 0.1546022198621962,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l0067",
+              "operatingPoint": "λ = 0.0067",
+              "bpp": 0.22218511111111114,
+              "psnr": 34.27487755941334,
+              "ms_ssim": 0.9760990911722183,
+              "estimated_bpp": 0.22131233732096356,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l013",
+              "operatingPoint": "λ = 0.013",
+              "bpp": 0.3099415555555555,
+              "psnr": 35.59808993881155,
+              "ms_ssim": 0.982005580663681,
+              "estimated_bpp": 0.3091191999511719,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l025",
+              "operatingPoint": "λ = 0.025",
+              "bpp": 0.4387102222222222,
+              "psnr": 37.12251149579412,
+              "ms_ssim": 0.9865480041503907,
+              "estimated_bpp": 0.4373470572916667,
+              "images": 100,
+              "rateWarning": false
+            },
+            {
+              "label": "mse-l05",
+              "operatingPoint": "λ = 0.05",
+              "bpp": 0.6136493333333334,
+              "psnr": 38.67074188215297,
+              "ms_ssim": 0.9900935059785843,
+              "estimated_bpp": 0.6119754934488932,
+              "images": 100,
+              "rateWarning": false
+            }
+          ]
+        }
+      ],
       "coverageEvidence": {
         "file": "docs/reproduction-results.md",
         "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
         "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
+      },
+      "evidence": {
+        "result": "recovered-tcm-small.json",
+        "sha256": "cf8236f3cf60641df8a076112cf03a5d652336f24f457d88f68148148d03e01b",
+        "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -6.49706630259599,
+        "psnrRange": [
+          30.041871449430772,
+          37.9773644665409
+        ]
       }
     },
     {
@@ -5605,7 +10020,7 @@
       "publicationDate": "2022",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "28.34M",
+      "parameters": 28338211,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5613,7 +10028,7 @@
       "checkpointCount": 8,
       "operatingPointCount": 8,
       "paper": "https://arxiv.org/abs/2204.11448",
-      "paperTitle": "",
+      "paperTitle": "High-Efficiency Lossy Image Coding Through Adaptive Neighborhood Information Aggregation",
       "implementation": "https://github.com/lumingzzz/TinyLIC",
       "config": "conf/plan/tinylic-mse.yaml",
       "configSha256": "3186fb3e1bb1ad9f416d6e6bd8397e9fb663e52d26f3104a66318b0e0e4adee6",
@@ -5894,6 +10309,13 @@
         "result": "tinylic-mse.json",
         "sha256": "9c3f645580cd7929b1ab1ee616293ba2a84b2c696cb18d957ad9beff21e40dd0",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -3.5119192370917185,
+        "psnrRange": [
+          29.12603933175018,
+          41.295123219427815
+        ]
       }
     },
     {
@@ -5907,7 +10329,7 @@
       "publicationDate": "2022",
       "objective": "ms-ssim",
       "status": "integrated",
-      "parameters": "28.34M",
+      "parameters": 28338211,
       "license": "Apache-2.0",
       "codeStatus": "permissive-license-verified",
       "weightStatus": "license-scope-unconfirmed",
@@ -5915,7 +10337,7 @@
       "checkpointCount": 8,
       "operatingPointCount": 8,
       "paper": "https://arxiv.org/abs/2204.11448",
-      "paperTitle": "",
+      "paperTitle": "High-Efficiency Lossy Image Coding Through Adaptive Neighborhood Information Aggregation",
       "implementation": "https://github.com/lumingzzz/TinyLIC",
       "config": "conf/plan/tinylic-msssim.yaml",
       "configSha256": "bf4078b9c9f342eae908ef452dceae7c39ee886e82ece25969fad35e40c82dc3",
@@ -6209,7 +10631,7 @@
       "publicationDate": "2024",
       "objective": "mse",
       "status": "integrated",
-      "parameters": "107.15M",
+      "parameters": 107147148,
       "license": "No license found",
       "codeStatus": "no-license-found",
       "weightStatus": "license-scope-unconfirmed",
@@ -6217,7 +10639,7 @@
       "checkpointCount": 6,
       "operatingPointCount": 6,
       "paper": "https://arxiv.org/abs/2407.09983",
-      "paperTitle": "",
+      "paperTitle": "WeConvene: Learned Image Compression with Wavelet-Domain Convolution and Entropy Model",
       "implementation": "https://github.com/fengyurenpingsheng/WeConvene",
       "config": "conf/plan/weconvene-mse.yaml",
       "configSha256": "c7ec320cc732be572803d0ee2897bd32171071089a1ac2cc3b896e444ebaa7ba",
@@ -6438,6 +10860,13 @@
         "result": "weconvene-mse-v1.json",
         "sha256": "3814412b9a63404155ab548602b5197ad9eb51bdc24974b5165a7f2d2628b6e4",
         "scope": "preparation-artifact full-dataset evaluation"
+      },
+      "bdRate": {
+        "percent": -8.300271622822466,
+        "psnrRange": [
+          30.073764682473527,
+          37.956561969970615
+        ]
       }
     }
   ]

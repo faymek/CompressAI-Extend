@@ -1,16 +1,21 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const palette = ["#007e69", "#3264d4", "#c36923", "#9654b9", "#008496", "#b83a58", "#607d21", "#8b5542", "#48637c", "#8b3a83", "#bd5428", "#326e9e", "#99801e", "#52745a", "#6655a7", "#ab4265", "#6c6460", "#198689", "#4f7839", "#9e622b"];
-const names = {"dcvc-uf-intra-mse": "DCVC-UF · Intra", "evc-ll-mse": "EVC-LL", "auxt-tcm-small-mse": "AuxT · TCM-S", "tcm-small": "TCM-S", "tcm-base": "TCM-B", "tcm-large-mse-l05": "TCM-L"};
-const galleryControls = ["search", "objective", "evidence", "weights-filter", "license-filter", "sort"];
+const names = {"mlicpp-2023-old":"MLIC++ · 2023", "mlicpp-2023-old-msssim":"MLIC++ · 2023", "mlicpp-mse-l025":"MLIC++ · Updated", "dcvc-uf-intra-mse": "DCVC-UF · Intra", "evc-ll-mse": "EVC-LL", "auxt-tcm-small-mse": "AuxT · TCM-S", "tcm-small": "TCM-S", "tcm-base": "TCM-B", "tcm-large-mse-l05": "TCM-L"};
+const methodNames = {
+  "ScaleHyperprior":"Scale Hyperprior", "CHENG2020-ANCHOR-CHECKERBOARD":"Checkerboard",
+  "Cheng2020-Attention":"Cheng2020", "JointAutoregressiveHyperprior":"Joint Hyperprior",
+  "EfficientPIC":"Efficient-PIC", "DCVC-UF-Intra":"DCVC-UF · Intra"
+};
+const galleryControls = ["search", "evidence", "sort"];
 const curveControls = ["dataset", "curve-objective", "metric", "rate", "method-search"];
-let catalog, urlDefaults, codingProtocol = "entropy-payload", rows = [], selected = new Set(), colors = new Map(), patterns = new Map(), lastChartWidth = 0;
+let catalog, methodGroups, urlDefaults, codingProtocol = "entropy-payload", rows = [], selected = new Set(), colors = new Map(), patterns = new Map(), lastChartWidth = 0;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 const family = (m) => names[m.id] || m.method || m.family.toUpperCase().replace(/-/g, " ");
+const methodName = (m) => methodNames[m.method] || m.method;
 const color = (m) => colors.get(m.publicationGroup || m.family);
-const pattern = (m) => patterns.get(m.publicationGroup || m.family);
+const pattern = (m) => patterns.get(m.id);
 const safeURL = (s) => {try {const u = new URL(s); return ["http:", "https:"].includes(u.protocol) ? u.href : null;} catch {return null;}};
-const permission = (m) => m.codeStatus === "permissive-license-verified" ? "permissive" : ["research-noncommercial-grant-runtime-review", "noncommercial-use-redistribution-unspecified"].includes(m.codeStatus) ? "restricted" : "unresolved";
 
 function axisRange(min, max, count) {
   const rough = (max-min)/count, magnitude = 10**Math.floor(Math.log10(rough));
@@ -55,48 +60,61 @@ function restoreURL() {
   }
   syncProtocol(params.get("protocol") || "entropy-payload");
   selected = params.has("compare") ? new Set(params.get("compare").split(",").filter(Boolean)) : new Set(eligible().slice(0,4).map((m) => m.id));
-  const expanded = Boolean($("weights-filter").value || $("license-filter").value);
-  $("advanced-filters").hidden = !expanded;
-  $("toggle-filters").setAttribute("aria-expanded", String(expanded));
 }
 function resetGallery() {
   galleryControls.forEach((id) => $(id).value = id === "sort" ? "newest" : "");
   renderCards(); remember();
 }
+function galleryGroups() {
+  const q = $("search").value.trim().toLowerCase(), evidence = $("evidence").value;
+  const groups = methodGroups.filter((group) =>
+    (!q || group.models.some((m) => `${methodName(m)} ${m.paperTitle} ${m.release}`.toLowerCase().includes(q))) &&
+    (!evidence || group.models.some((m) => m.curves.length) === (evidence === "verified")));
+  if ($("sort").value === "name") groups.sort((a,b) => methodName(a.models[0]).localeCompare(methodName(b.models[0])));
+  return groups;
+}
+function parameterText(models) {
+  const values = models.flatMap((m) => typeof m.parameters === "number" ? [m.parameters] : Object.values(m.parameters || {}));
+  if (!values.length) return "";
+  const min = Math.min(...values)/1e6, max = Math.max(...values)/1e6;
+  return min === max ? min.toFixed(2) : `${min.toFixed(2)}–${max.toFixed(2)}`;
+}
+function cardMarkup(group) {
+  const scored = group.models.find((m) => m.bdRate);
+  const m = scored || group.models.find((m) => m.objective === "mse") || group.models[0];
+  const plotted = scored || group.models.find((m) => m.objective === "mse" && m.curves.length) || group.models.find((m) => m.curves.length);
+  const parameters = parameterText(scored ? [m] : group.models);
+  const value = scored?.bdRate.percent;
+  const variant = scored && family(m) !== methodName(m) ? `${family(m)} · ` : "";
+  return `<article class="card" data-method="${esc(group.key)}" data-model="${esc(m.id)}">
+    <div class="card-heading"><h3 class="family">${esc(methodName(m))}</h3><span class="publication">${esc(m.release)}</span></div>
+    <p class="paper-title">${esc(m.paperTitle)}</p>
+    <div class="card-performance">
+      <p class="measurement-context">Kodak · ${esc(variant)}PSNR · vs ${esc(catalog.bdRateReference.name)}</p>
+      <dl class="card-metrics">
+        <div><dt>BD-rate</dt><dd class="bd-rate ${Number.isFinite(value) ? value < 0 ? "savings" : "increase" : "unavailable"}">${Number.isFinite(value) ? `${value > 0 ? "+" : ""}${value.toFixed(2)}<span>%</span>` : "—"}</dd></div>
+        ${parameters ? `<div class="parameter-metric"><dt>Parameters</dt><dd class="${parameters.includes("–") ? "parameter-range" : ""}">${esc(parameters)}<span>M</span></dd></div>` : ""}
+      </dl>
+    </div>
+    <div class="card-links">${safeURL(m.paper) ? `<a href="${esc(safeURL(m.paper))}" aria-label="${esc(methodName(m))} paper" target="_blank" rel="noopener noreferrer">Paper</a>` : ""}${safeURL(m.implementation) ? `<a href="${esc(safeURL(m.implementation))}" aria-label="${esc(methodName(m))} code" target="_blank" rel="noopener noreferrer">Code</a>` : ""}${plotted ? `<button aria-label="${esc(methodName(m))} R-D curve" data-compare="${esc(plotted.id)}">R-D curve</button>` : ""}</div>
+  </article>`;
+}
 function renderCards() {
-  const q = $("search").value.trim().toLowerCase(), objective = $("objective").value,
-    evidence = $("evidence").value, weights = $("weights-filter").value, license = $("license-filter").value;
-  const visible = catalog.models.filter((m) =>
-    (!q || `${m.name} ${m.paperTitle || ""} ${m.id} ${m.family} ${m.method} ${m.release}`.toLowerCase().includes(q)) &&
-    (!objective || m.objective === objective) &&
-    (!evidence || (evidence === "verified" ? m.curves.length : !m.curves.length)) &&
-    (!weights || (weights === "local" ? m.checkpointCount > 0 : !m.checkpointCount)) &&
-    (!license || permission(m) === license));
-  if ($("sort").value === "name") visible.sort((a,b) => family(a).localeCompare(family(b)) || a.id.localeCompare(b.id));
-  $("result-count").textContent = `${visible.length} ${visible.length === 1 ? "configuration" : "configurations"}`;
+  const visible = galleryGroups();
+  $("result-count").textContent = `${visible.length} ${visible.length === 1 ? "method" : "methods"}`;
   $("no-models").hidden = visible.length > 0;
-  const extraCount = [weights, license].filter(Boolean).length;
-  $("toggle-filters").textContent = `More filters${extraCount ? ` (${extraCount})` : ""}`;
-  $("cards").innerHTML = visible.map((m) => {
-    const weightTerms = m.weightStatus === "conditional-bundled-package-license" ? "Conditional package terms" : m.checkpointCount ? "Scope unconfirmed" : "No weights";
-    return `<article class="card"><h3 class="family">${esc(family(m))}</h3>
-      <p class="paper-title" title="${esc(m.name)}">${esc(m.name)}</p>
-      <div class="tags"><span class="tag">${esc(m.objective.toUpperCase())}</span>${m.release ? `<span class="tag">${esc(m.release)}</span>` : ""}${m.parameters ? `<span class="tag">${esc(m.parameters)} params</span>` : ""}</div>
-      <div class="card-meta">${m.checkpointCount ? `<span>${m.operatingPointCount} ${m.operatingPointCount === 1 ? "operating point" : "operating points"}</span>${m.checkpointCount !== m.operatingPointCount ? ` · <span>${m.checkpointCount} ${m.checkpointCount === 1 ? "checkpoint" : "checkpoints"}</span>` : ""}` : "No weights"}</div>
-      <details class="card-details"><summary>Licenses</summary><p>Code: ${esc(m.license)}<br>Weights: ${esc(weightTerms)}</p></details>
-      <div class="card-links">${safeURL(m.paper) ? `<a href="${esc(safeURL(m.paper))}" target="_blank" rel="noopener noreferrer">Paper</a>` : ""}${safeURL(m.implementation) ? `<a href="${esc(safeURL(m.implementation))}" target="_blank" rel="noopener noreferrer">Code</a>` : ""}${safeURL(m.authorWeights) ? `<a href="${esc(safeURL(m.authorWeights))}" target="_blank" rel="noopener noreferrer">Author weights</a>` : ""}${m.curves.length ? `<button data-compare="${esc(m.id)}">View curve</button>` : ""}</div></article>`;
-  }).join("");
-  $("cards").querySelectorAll("[data-compare]").forEach((button) => button.addEventListener("click", () => {
-    const model = catalog.models.find((m) => m.id === button.dataset.compare), curve = model.curves[0];
-    $("dataset").value = curve.dataset;
-    $("curve-objective").value = model.objective;
-    syncProtocol(curve.protocol);
-    $("method-search").value = "";
-    selected = new Set([model.id]);
-    renderExplorer(); remember();
-    if (location.hash !== "#benchmark") location.hash = "benchmark";
-    else showView();
-  }));
+  $("cards").innerHTML = visible.map(cardMarkup).join("");
+}
+function openCurve(model) {
+  const curve = model.curves[0];
+  $("dataset").value = curve.dataset;
+  $("curve-objective").value = model.objective;
+  syncProtocol(curve.protocol);
+  $("method-search").value = "";
+  selected = new Set([model.id]);
+  renderExplorer(); remember();
+  if (location.hash !== "#benchmark") location.hash = "benchmark";
+  else showView();
 }
 function matchingCurve(m) {
   if (m.objective !== $("curve-objective").value) return undefined;
@@ -236,12 +254,19 @@ async function init() {
     const plotted = catalog.models.filter((m) => m.curves.length), curves = plotted.flatMap((m) => m.curves);
     const groups = [...new Set(plotted.map((m) => m.publicationGroup || m.family))];
     colors = new Map(groups.map((group,index) => [group,palette[index % palette.length]]));
-    patterns = new Map(groups.map((group,index) => [group,["", "7 3", "2 3", "8 3 2 3"][index % 4]]));
-    $("stat-models").textContent = catalog.publication.methodCount;
-    $("stat-operating-points").textContent = catalog.publication.operatingPointCount;
-    $("stat-datasets").textContent = catalog.publication.checkpointCount;
-    $("stat-points").textContent = plotted.length;
-    $("objective").innerHTML += [...new Set(catalog.models.map((m) => m.objective))].sort().map((v) => `<option value="${esc(v)}">${esc(v.toUpperCase())}</option>`).join("");
+    patterns = new Map(plotted.map((m) => {
+      const group = m.publicationGroup || m.family, index = groups.indexOf(group);
+      const siblings = plotted.filter((n) => (n.publicationGroup || n.family) === group && n.objective === m.objective);
+      const style = Math.floor(index/palette.length) + 2*siblings.indexOf(m);
+      return [m.id,["", "7 3", "2 3", "8 3 2 3"][style % 4]];
+    }));
+    const grouped = new Map();
+    catalog.models.forEach((m) => {if (!grouped.has(m.method)) grouped.set(m.method,[]); grouped.get(m.method).push(m);});
+    methodGroups = [...grouped].map(([key,models]) => ({key,models}));
+    $("cards").addEventListener("click",(event) => {
+      const button = event.target.closest("[data-compare]");
+      if (button) openCurve(catalog.models.find((m) => m.id === button.dataset.compare));
+    });
     options("dataset",[...new Set(curves.map((c) => c.dataset))].sort(),"Kodak");
     options("curve-objective",[...new Set(plotted.map((m) => m.objective))].sort(),"mse");
     syncProtocol("entropy-payload");
@@ -249,7 +274,6 @@ async function init() {
     restoreURL();
     galleryControls.forEach((id) => $(id).addEventListener("input",() => {renderCards(); remember();}));
     $("reset").addEventListener("click",resetGallery); $("empty-reset").addEventListener("click",resetGallery);
-    $("toggle-filters").addEventListener("click",() => {const hidden = !$("advanced-filters").hidden; $("advanced-filters").hidden = hidden; $("toggle-filters").setAttribute("aria-expanded",String(!hidden));});
     $("toggle-chart-options").addEventListener("click",() => {
       const expanded = document.querySelector(".curve-controls").classList.toggle("show-options");
       $("toggle-chart-options").setAttribute("aria-expanded",String(expanded));

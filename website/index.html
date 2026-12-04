@@ -21,25 +21,13 @@
     <main id="main">
       <div class="overview" data-overview>
         <div class="intro"><h1>Model gallery</h1></div>
-        <div class="stats" aria-label="Catalog overview">
-          <div><strong id="stat-models">—</strong><span>Methods with weights</span></div>
-          <div><strong id="stat-datasets">—</strong><span>Checkpoints</span></div>
-          <div><strong id="stat-operating-points">—</strong><span>Operating points</span></div>
-          <div><strong id="stat-points">—</strong><span>With curves</span></div>
-        </div>
       </div>
 
-      <section id="models" class="view" aria-label="Model configurations">
+      <section id="models" class="view" aria-label="Methods">
         <div class="filters">
           <label class="search">Search<input id="search" type="search" placeholder="Method, title or publication" /></label>
-          <label>Objective<select id="objective"><option value="">All objectives</option></select></label>
           <label>R-D data<select id="evidence"><option value="">All</option><option value="verified">With curves</option><option value="unverified">No curves</option></select></label>
-          <button id="toggle-filters" class="button secondary" aria-expanded="false" aria-controls="advanced-filters">More filters</button>
           <button id="reset" class="button quiet">Reset</button>
-          <div id="advanced-filters" class="advanced-filters" hidden>
-            <label>Weights<select id="weights-filter"><option value="">All</option><option value="local">With weights</option><option value="waiting">No weights</option></select></label>
-            <label>Code license<select id="license-filter"><option value="">All terms</option><option value="permissive">Permissive</option><option value="restricted">Noncommercial / restricted</option><option value="unresolved">Unspecified / unreviewed</option></select></label>
-          </div>
         </div>
         <div class="list-heading"><span id="result-count" aria-live="polite"></span><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option></select></label></div>
         <div id="cards" class="cards"></div>
