@@ -26,16 +26,19 @@
       <section id="models" class="view" aria-label="Methods">
         <div class="filters">
           <label class="search">Search<input id="search" type="search" placeholder="Method, title or publication" /></label>
-          <label>R-D data<select id="evidence"><option value="">All</option><option value="verified">With curves</option><option value="unverified">No curves</option></select></label>
+          <label>Status<select id="status"><option value="">All statuses</option><option value="evaluated">Evaluated</option><option value="partial">Partial</option><option value="review">Needs review</option><option value="weights">No weights</option></select></label>
           <button id="reset" class="button quiet">Reset</button>
         </div>
-        <div class="list-heading"><span id="result-count" aria-live="polite"></span><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option></select></label></div>
+        <div class="list-heading"><span id="result-count" aria-live="polite"></span><input id="layout" type="hidden" value="cards" /><div class="gallery-tools"><div class="layout-toggle" role="group" aria-label="Gallery view"><button data-layout="cards" aria-pressed="true">Cards</button><button data-layout="table" aria-pressed="false">Table</button></div><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="bd-rate">Lower BD-rate</option><option value="parameters">Fewer params</option></select></label></div></div>
         <div id="cards" class="cards"></div>
+        <div id="model-table-wrap" class="table-wrap" role="region" aria-label="Methods table" tabindex="0" hidden>
+          <table class="model-table"><caption>Kodak · PSNR · vs VTM</caption><thead><tr><th scope="col">Compare</th><th scope="col">Method</th><th scope="col">Publication</th><th scope="col">Status</th><th scope="col">BD-rate</th><th scope="col">Parameters</th><th scope="col">Links</th></tr></thead><tbody id="model-rows"></tbody></table>
+        </div>
         <div id="no-models" class="empty-state" hidden><strong>No matches</strong><button id="empty-reset" class="button secondary">Clear filters</button></div>
       </section>
 
       <section id="benchmark" class="view" hidden aria-labelledby="explorer-heading">
-        <div class="section-top"><div><h1 id="explorer-heading">R-D explorer</h1></div><button id="download-csv" class="button secondary">Export data (CSV)</button></div>
+        <div class="section-top"><div><h1 id="explorer-heading">R-D explorer</h1></div><div class="explorer-actions"><button id="copy-link" class="button secondary">Copy link</button><button id="download-csv" class="button secondary">Export data (CSV)</button></div></div><input id="comparison-url" aria-label="Comparison link" readonly hidden />
         <div class="curve-controls">
           <label>Dataset<select id="dataset"></select></label>
           <label>Objective<select id="curve-objective"></select></label>
@@ -51,6 +54,10 @@
         </div>
       </section>
 
+      <section id="compare-tray" class="compare-tray" aria-label="Selected methods for comparison" hidden>
+        <div class="compare-selection"><strong id="compare-count"></strong><div id="compare-picks" class="compare-picks"></div></div>
+        <div class="compare-actions"><button id="clear-picks" class="button quiet">Clear</button><button id="open-comparison" class="button">Compare R-D</button></div>
+      </section>
       <div id="error" role="alert" hidden></div>
     </main>
     <footer><span>Built on CompressAI</span></footer>

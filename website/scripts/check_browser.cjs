@@ -13,6 +13,138 @@ function parseCSV(text) {
   }
   row.push(field); rows.push(row); return rows;
 }
+async function checkProductFlow(browser, data, errors) {
+  const page = await browser.newPage({viewport:{width:1440,height:900}});
+  page.on('pageerror',e => errors.push(e.message));
+  const base = baseURL;
+  await page.goto(base);
+  await page.waitForSelector('.card');
+  await page.locator('#search').fill('  LALIC 2025 ');
+  assert.equal(await page.locator('.card').count(),1);
+  await page.locator('#search').fill('Chandelier 2022');
+  assert.equal(await page.locator('.card').count(),1);
+  await page.locator('#reset').click();
+
+  for (const [mode,field] of [['bd-rate','bdRate'],['parameters','parameters']]) {
+    await page.selectOption('#sort',mode);
+    const ids = await page.locator('.card').evaluateAll(es => es.map(e => e.dataset.model));
+    const values = ids.map(id => {
+      const m = data.models.find(m => m.id === id);
+      if (field === 'bdRate') return m.bdRate?.percent;
+      const group = m.bdRate ? [m] : data.models.filter(x => x.method === m.method);
+      return Math.max(...group.flatMap(x => typeof x.parameters === 'number' ? [x.parameters] : Object.values(x.parameters)));
+    });
+    const finite = values.filter(Number.isFinite);
+    assert.deepEqual(finite,[...finite].sort((a,b) => a-b));
+    if (field === 'bdRate') assert.ok(values.slice(finite.length).every(v => v === undefined));
+  }
+  await page.selectOption('#sort','bd-rate');
+  await page.locator('[data-layout=table]').click();
+  assert.ok(await page.locator('#cards').isHidden());
+  assert.equal(await page.locator('#model-rows tr').count(),33);
+  const allRows = await page.locator('#model-rows tr').evaluateAll(es => es.map(e => e.dataset.model));
+  assert.deepEqual(allRows,await page.locator('.card').evaluateAll(es => es.map(e => e.dataset.model)));
+  const tableValues = await page.locator('#model-rows tr').evaluateAll(es => es.map(e => [e.dataset.model,e.children[4].textContent,e.children[5].textContent]));
+  const cardValues = await page.locator('.card').evaluateAll(es => es.map(e => [e.dataset.model,e.querySelector('.bd-rate').textContent,e.querySelector('.parameter-metric dd').textContent]));
+  assert.deepEqual(tableValues,cardValues);
+
+  const chosen = ['lalic-mse','tcm-small','cmic-mse'];
+  for (const id of chosen) {
+    const box = page.locator(`[data-pick="${id}"]`), node = await box.elementHandle();
+    await box.check();
+    assert.ok(await node.evaluate(e => e.isConnected));
+    assert.ok(await box.evaluate(e => e === document.activeElement));
+  }
+  assert.equal(await page.locator('#compare-picks button').count(),3);
+  assert.ok(await page.locator('[data-pick="qarv-base-mse"]').isDisabled());
+  await page.locator('#search').fill('no-such-method');
+  assert.equal(await page.locator('#model-rows tr').count(),0);
+  assert.equal(await page.locator('#compare-picks button').count(),3);
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#layout').inputValue(),'table');
+  await page.selectOption('#status','weights');
+  assert.equal(await page.locator('#model-rows tr').count(),2);
+  assert.equal(await page.locator('#compare-picks button').count(),3);
+  await page.locator('#reset').click();
+  await page.reload();
+  await page.waitForSelector('#model-rows tr');
+  assert.deepEqual(await page.locator('[data-pick]:checked').evaluateAll(es => es.map(e => e.dataset.pick).sort()),[...chosen].sort());
+  await page.evaluate(() => window.scrollTo(0,0));
+  await page.screenshot({path:output+'/table-checked.png'});
+
+  await page.locator('[data-layout=cards]').click();
+  assert.ok(await page.locator('#compare-tray').isVisible());
+  await page.locator('#open-comparison').click();
+  await page.waitForSelector('.plot-point');
+  assert.ok(await page.locator('#compare-tray').isHidden());
+  assert.deepEqual(await page.locator('#curve-models input:checked').evaluateAll(es => es.map(e => e.value).sort()),[...chosen].sort());
+  assert.equal(await page.locator('#rate').inputValue(),'bpp');
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector('#models').hidden);
+  assert.equal(await page.locator('#compare-picks button').count(),3);
+  assert.equal(await page.locator('#layout').inputValue(),'cards');
+  await page.goForward();
+  await page.waitForSelector('.plot-point');
+  assert.ok(await page.locator('#models').isHidden());
+  assert.deepEqual(await page.locator('#curve-models input:checked').evaluateAll(es => es.map(e => e.value).sort()),[...chosen].sort());
+
+  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(base).origin});
+  await page.bringToFront();
+  await page.locator('#copy-link').click();
+  assert.equal(await page.locator('#copy-link').textContent(),'Copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const restored = await browser.newPage();
+  restored.on('pageerror',e => errors.push(e.message));
+  await restored.goto(copied);
+  await restored.waitForSelector('.plot-point');
+  assert.deepEqual(await restored.locator('#curve-models input:checked').evaluateAll(es => es.map(e => e.value).sort()),[...chosen].sort());
+  await restored.close();
+  await page.bringToFront();
+  await page.evaluate(() => Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:() => Promise.reject(new Error('denied'))}}));
+  await page.locator('#copy-link').click();
+  assert.ok(await page.locator('#comparison-url').isVisible());
+  assert.equal(await page.locator('#comparison-url').inputValue(),page.url());
+
+  await page.locator('nav a[href="#models"]').click();
+  await page.locator('[data-layout=table]').click();
+  await page.locator('[data-remove-pick="lalic-mse"]').click();
+  assert.equal(await page.locator('#compare-picks button').count(),2);
+  await page.locator('#clear-picks').click();
+  assert.ok(await page.locator('#compare-tray').isHidden());
+  assert.ok(await page.locator('[data-pick="qarv-base-mse"]').isEnabled());
+  await page.locator('[data-pick="qarv-base-mse"]').check();
+  assert.ok(await page.locator('[data-pick="lalic-mse"]').isDisabled());
+  await page.locator('#open-comparison').click();
+  await page.waitForSelector('.plot-point');
+  assert.equal(await page.locator('#chart-caption').textContent(),'Full-file rate');
+  await page.selectOption('#rate','estimated_bpp');
+  await page.locator('nav a[href="#models"]').click();
+  await page.locator('#clear-picks').click();
+  await page.locator('#model-rows tr[data-method="ScaleHyperprior"] [data-compare]').click();
+  await page.waitForSelector('.plot-point');
+  assert.equal(await page.locator('#rate').inputValue(),'bpp');
+  assert.deepEqual(await page.locator('#curve-models input:checked').evaluateAll(es => es.map(e => e.value)),['bmshj2018-hyperprior']);
+
+  const widths = [320,375,390,768,1024,1440];
+  for (const width of widths) {
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+'?layout=table&picked=lalic-mse,tcm-small,cmic-mse#models');
+    await page.waitForSelector('#model-rows tr');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await page.locator('#open-comparison').isVisible());
+    await page.locator('[data-layout=cards]').click();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'?layout=table&picked=lalic-mse,tcm-small,cmic-mse#models');
+  await page.waitForSelector('#model-rows tr');
+  await page.screenshot({path:output+'/mobile-table.png'});
+  await page.locator('[data-layout=cards]').click();
+  await page.screenshot({path:output+'/mobile-cards.png'});
+  assert.deepEqual(errors,[]);
+  await fs.writeFile(output+'/product-checks.json',JSON.stringify({checks:'multiword and displayed-alias search, status filtering, numeric sorting/missing-last, equal card/table data, three-model selection and retained checkbox focus, hidden-selection preservation, reload/back/forward, comparison routing, clipboard roundtrip and denied fallback, remove/clear, incompatible rate definitions kept separate, card actual-rate entry after estimated mode',widths,noPageErrors:true},null,2));
+  await page.close();
+}
 (async () => {
   await fs.mkdir(output,{recursive:true});
   const browser = await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -45,6 +177,22 @@ function parseCSV(text) {
     assert.equal(Boolean(card.curve),plotted.length>0);
     if (card.curve) assert.ok(plotted.some(m => m.id === card.curve));
   }
+  const statuses = await page.locator('.card').evaluateAll(cards => cards.map(card => ({
+    id:card.dataset.model,text:card.querySelector('.status-badge').textContent,
+    count:card.querySelectorAll('.status-badge').length
+  })));
+  for (const card of statuses) {
+    assert.equal(card.count,1);
+    const m = data.models.find(m => m.id === card.id);
+    const expected = ['complete','complete-with-rate-exceptions','actual-only'].includes(m.coverageStatus) && m.curves.length ? 'Evaluated' : m.coverageStatus === 'partial-card' ? 'Partial' : !m.checkpointCount ? 'No weights' : 'Needs review';
+    assert.equal(card.text,expected);
+  }
+  assert.equal(statuses.filter(s => s.text === 'Evaluated').length,29);
+  assert.equal(statuses.filter(s => s.text === 'Partial').length,1);
+  assert.equal(statuses.filter(s => s.text === 'Needs review').length,1);
+  assert.equal(statuses.filter(s => s.text === 'No weights').length,2);
+  assert.ok((await page.locator('.card[data-method="ELIC"] .measurement-context').textContent()).includes('Chandelier'));
+  assert.ok((await page.locator('.card[data-method="TCM"] .measurement-context').textContent()).includes('TCM-S'));
   assert.equal(data.bdRateReference.name,'VTM');
   assert.equal(data.bdRateReference.metric,'RGB-PSNR');
   const performance = await page.locator('.card').evaluateAll(cards => cards.map(card => ({
@@ -98,12 +246,13 @@ function parseCSV(text) {
   assert.ok(await page.locator("#no-models").isVisible());
   await page.locator("#empty-reset").click();
   assert.equal(await page.locator(".card").count(),methodCount);
-  await page.selectOption("#evidence","unverified");
-  const plottedMethods = new Set(data.models.filter(m => m.curves.length).map(m => m.method));
-  assert.equal(await page.locator(".card").count(),methodCount-plottedMethods.size);
-  assert.equal(await page.locator(".card [data-compare]").count(),0);
-  await page.selectOption("#evidence","verified");
-  assert.equal(await page.locator(".card").count(),new Set(data.models.filter(m => m.curves.length).map(m => m.method)).size);
+  for (const [status,count] of [['partial',1],['review',1],['weights',2]]) {
+    await page.selectOption('#status',status);
+    assert.equal(await page.locator('.card').count(),count);
+    assert.equal(await page.locator('.card [data-compare]').count(),0);
+  }
+  await page.selectOption('#status','evaluated');
+  assert.equal(await page.locator('.card').count(),29);
   await page.locator(".card [data-compare]").first().click();
   await page.waitForSelector(".plot-point");
   assert.ok(await page.locator("#models").isHidden());
@@ -196,7 +345,7 @@ function parseCSV(text) {
   await page.selectOption("#rate","bpp");
   await page.locator('nav a[href="#models"]').click();
   await page.locator('#search').fill('QARV');
-  await page.locator('[data-compare]').click();
+  await page.locator('.card [data-compare]').click();
   await page.selectOption('#dataset','Tecnick');
   assert.ok((await page.locator("#chart-legend").textContent()).includes("QARV"));
   assert.equal(await page.locator('#chart-caption').textContent(),'Full-file rate');
@@ -306,8 +455,9 @@ function parseCSV(text) {
   assert.equal(await historyPage.locator("#dataset").inputValue(),"Tecnick");
   assert.equal(await historyPage.locator("#metric").inputValue(),"ms_ssim");
   await historyPage.close();
+  await checkProductFlow(browser,data,errors);
   assert.deepEqual(errors,[]);
   assert.ok(!JSON.stringify(data).includes("/home/")); assert.ok(!JSON.stringify(data).includes("/data/cluster/"));
-  console.log(JSON.stringify({methods:33,configurations:50,plottedConfigurations:plottedCount,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"Kodak BD-rate vs VTM and matching curve parameter counts, unavailable scores, paper/code references and plotted-only curve entry, filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, stable compact readouts, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, no page errors: passed"},null,2));
+  console.log(JSON.stringify({methods:33,configurations:50,plottedConfigurations:plottedCount,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"product workflow (status filter, numeric sort, table, persistent multi-selection, compatible comparison, share/copy fallback, six widths), one evidence-derived status per displayed configuration, Kodak BD-rate vs VTM and matching curve parameter counts, unavailable scores, paper/code references and plotted-only curve entry, filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, stable compact readouts, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, no page errors: passed"},null,2));
   await browser.close();
 })().catch(e => {console.error(e); process.exit(1);});

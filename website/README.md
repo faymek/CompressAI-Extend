@@ -15,13 +15,35 @@ Negative percentages indicate rate savings against VTM. Missing curves and
 single-point results display a dash. The reference file, its SHA-256 and
 each comparison's PSNR interval are retained in the catalog.
 Methods with recorded curves also offer an R-D entry.
+One badge describes the displayed configuration: Evaluated (accepted recorded
+benchmark), Partial (some operating points evaluated), Needs review (diagnostic
+or unresolved results), or No weights. Evaluated describes the local benchmark
+coverage; it does not assert numerical equivalence with the paper or author
+implementation. Grouped variants retain their individual status in the catalog.
 Configuration and training-objective choices belong in the R-D explorer;
 licenses and evaluation metadata remain in the source catalog and model documentation.
 
-The gallery and R-D explorer are separate views. Filters and curve
-selections are kept in the URL, so a comparison survives reloads and can be
-shared. Browser back/forward restores that state. Cards can be sorted by
-publication or method name, and search includes the source paper title.
+## Browsing and comparison
+
+- Search matches all entered words across method names, paper titles and
+  publications, so queries such as `LALIC 2025` work.
+- Filter by evaluation status. Sort by publication date, method name, lower
+  Kodak BD-rate or fewer parameters. Missing metrics stay last; parameter
+  sorting uses the largest count in the displayed configuration's range.
+- Cards support browsing; Table puts the same methods and measurements in
+  compact rows with a fixed header and a pinned method column.
+- Select table rows and open Compare R-D. Selections survive filtering,
+  searching, view changes and reloads; chips remove individual methods.
+  Comparisons open on Kodak MSE actual-coding measurements. Different rate
+  definitions are selected separately, preserving the explorer's accounting.
+- Copy link shares the current comparison, including dataset, objective,
+  metric and chosen curves. If clipboard access is unavailable, a selected
+  read-only URL remains available to copy.
+
+Gallery layout, filters, sorting and selections are kept in the URL.
+Browser back/forward restores that state. Paper, Code and individual R-D
+entries remain available in both layouts.
+
 Publication order uses the paper's formal date, independently of checkpoint
 folder names; date precision is retained when only a year or month is known.
 Dataset changes preserve compatible selections and method styles.
@@ -39,6 +61,15 @@ dataset, objective, coding protocol, rate, PSNR, MS-SSIM and image counts.
 The filename includes the dataset, training objective and rate mode. Point
 readouts show the method, operating point and current axes; other metrics stay
 in the CSV. Axes use regular tick intervals without changing measurements.
+
+## Product references
+
+The browsing flow draws on [OpenModelDB](https://openmodeldb.info/),
+[Hugging Face model discovery](https://huggingface.co/docs/hub/main/search),
+[MMPretrain's searchable model tables](https://mmpretrain.readthedocs.io/en/latest/modelzoo_statistics.html)
+and [Artificial Analysis metric tables](https://artificialanalysis.ai/leaderboards/models).
+The comparison selection and status vocabulary are adapted to this catalog's
+measured curves and available checkpoints.
 
 ## Preview
 
@@ -81,9 +112,7 @@ replace a complete curve.
 
 Curves are preparation-artifact measurements, with the original objective,
 coding protocol and aggregation retained. They do not constitute a new
-benchmark of the publication-format checkpoints. Some reviewed evaluations
-have only document records available; those cards have no plotted curve.
-All 38 accepted configurations are available in the explorer, including
+benchmark of the publication-format checkpoints. All 38 accepted configurations are available in the explorer, including
 single-point results. The 38 plotted configurations currently cover Kodak, CLIC20-pro-val and Tecnick.
 GLIC uses the accepted native-wavelet Kodak evaluation; historical PyWavelets
 measurements are not substituted for its other datasets. Recovered result
@@ -106,7 +135,10 @@ PLAYWRIGHT_MODULE=/path/to/node_modules/playwright \
 node website/scripts/check_browser.cjs
 ```
 
-The checks exercise filters, sorting, paper-title search, Kodak BD-rate and curve parameter matching, paper/code links, curve entry,
+The checks exercise status filters, numeric sorting, card/table agreement,
+persistent multi-selection, compatible comparison routing, link copying and
+its fallback, paper-title search, Kodak BD-rate and curve parameter matching,
+paper/code links, curve entry,
 view navigation, selection preservation, chart legends, continuous point hover,
 hover exit, unchanged-point DOM stability, automatic rate accounting,
 MS-SSIM axis bounds, reload and browser history, keyboard points, CSV agreement
