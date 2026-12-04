@@ -10,7 +10,11 @@ card:
   variant: frequency-aware-transformer-with-tca-channel-autoregressive-prior
   objective: mse
   curve_metric: psnr
-  paper: ICLR 2024
+  paper:
+    title: "Frequency-Aware Transformer for Learned Image Compression"
+    venue: "ICLR"
+    year: 2024
+    url: "https://arxiv.org/abs/2310.16387"
   implementation:
     url: https://github.com/qingshi9974/ICLR2024-FTIC
     revision: e0d488626d4744cd17bb9c6887ed64a5907fa63a

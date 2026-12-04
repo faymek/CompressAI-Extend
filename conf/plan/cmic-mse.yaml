@@ -9,7 +9,12 @@ card:
   variant: cmic-auxt-content-adaptive-mamba
   objective: mse
   curve_metric: psnr
-  paper: https://openreview.net/forum?id=WwDNiisZQm
+  paper:
+    title: "Content-Aware Mamba for Learned Image Compression"
+    venue: ICLR
+    year: 2026
+    date: "2026-04"
+    url: https://openreview.net/forum?id=WwDNiisZQm
   implementation:
     url: https://github.com/UnoC-727/CMIC
     revision: 3b013032928b38403cf2c10f02a764cf4f664fa4

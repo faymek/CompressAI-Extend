@@ -13,7 +13,12 @@ card:
   variant: tcm-phase3-learned-hierarchical-quantizer
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2408.12150
+  paper:
+    title: "DeepHQ: Learned Hierarchical Quantizer for Progressive Deep Image Coding"
+    venue: TOMM
+    year: 2026
+    date: "2026-01-12"
+    url: https://doi.org/10.1145/3773994
   implementation:
     url: https://github.com/JooyoungLeeETRI/DeepHQ
     revision: f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4

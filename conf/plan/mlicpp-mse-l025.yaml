@@ -7,7 +7,12 @@ card:
   name: MLIC++ Linear Complexity Multi-Reference Entropy Modeling
   family: mlic
   variant: mlicpp-corrected-2024-04-08
-  paper: NCW@ICML 2023 / TOMM 2025
+  paper:
+    title: "MLIC++: Linear Complexity Multi-Reference Entropy Modeling for Learned Image Compression"
+    venue: TOMM
+    year: 2025
+    date: "2025-05-22"
+    url: https://arxiv.org/abs/2307.15421
   metric: mse
   lambda: 0.025
   implementation: https://github.com/JiangWeibeta/MLIC

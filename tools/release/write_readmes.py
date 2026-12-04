@@ -196,11 +196,15 @@ def write_readmes():
         family = entries[0]["source"].split("/")[1]
         config_keys = sorted({k for e in entries for k, _ in references[e["source"]]})
         cards = [configs[k]["card"] for k in config_keys]
+        paper_card = next((card for card in cards if card.get("paper")), cards[0])
+        paper = paper_card.get("paper")
         objectives = sorted(
             {c.get("objective", c.get("metric", "unspecified")).upper() for c in cards}
         )
         publication, method = folder.split("-", 1)
         publication = re.sub(r"(\D+)(\d{2})$", r"\1 20\2", publication)
+        if isinstance(paper, dict) and paper.get("venue") and paper.get("year"):
+            publication = f"{paper['venue']} {paper['year']}"
         entries.sort(
             key=lambda e: re.sub(
                 r"q(\d+)", lambda match: f"q{int(match.group(1)):06d}", e["file"]
@@ -210,8 +214,6 @@ def write_readmes():
         root_lines.append(
             f'| [{method}]({folder}/README.md) | {publication} | {", ".join(objectives)} | {len(entries)} | {total / 2**30:.3f} |'
         )
-        paper_card = next((card for card in cards if card.get("paper")), cards[0])
-        paper = paper_card.get("paper")
         title = (
             paper.get("title", paper_card["name"])
             if isinstance(paper, dict)

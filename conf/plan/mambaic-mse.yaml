@@ -9,7 +9,12 @@ card:
   variant: vmamba-v2-five-slice-checkerboard
   objective: mse
   curve_metric: psnr
-  paper: https://openaccess.thecvf.com/content/CVPR2025/html/Zeng_MambaIC_State_Space_Models_for_High-Performance_Learned_Image_Compression_CVPR_2025_paper.html
+  paper:
+    title: "MambaIC: State Space Models for High-Performance Learned Image Compression"
+    venue: CVPR
+    year: 2025
+    date: "2025-06"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zeng_MambaIC_State_Space_Models_for_High-Performance_Learned_Image_Compression_CVPR_2025_paper.html
   implementation:
     url: https://github.com/AuroraZengfh/MambaIC
     revision: 160c43f51cfd22f91b9782cee55b545fa8939324

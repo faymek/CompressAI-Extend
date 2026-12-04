@@ -8,6 +8,12 @@ card:
   variant: author-release
   objective: mse
   curve_metric: psnr
+  paper:
+    title: "Learned Image Compression with Dictionary-based Entropy Model"
+    venue: CVPR
+    year: 2025
+    date: "2025-06"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Lu_Learned_Image_Compression_with_Dictionary-based_Entropy_Model_CVPR_2025_paper.html
   implementation:
     url: https://github.com/CVL-UESTC/DCAE
     revision: e2525a00467cbc326045674c7e5e0f1d9964604b

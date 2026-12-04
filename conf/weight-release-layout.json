@@ -32,8 +32,8 @@
     },
     "deephq": {
       "destination": "TOMM25-DeepHQ",
-      "evidence": "https://github.com/JooyoungLeeETRI/DeepHQ",
-      "note": "2025 follows the author's bibliography; journal issue metadata can differ."
+      "evidence": "https://doi.org/10.1145/3773994",
+      "note": "The retained TOMM25-DeepHQ path is a staging identifier. The article was published in TOMM 22(1), January 2026; publication labels use card.paper."
     },
     "dpict": {
       "destination": "CVPR22-DPICT",

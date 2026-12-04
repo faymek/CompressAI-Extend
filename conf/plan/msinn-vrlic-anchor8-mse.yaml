@@ -10,7 +10,12 @@ card:
   variant: multi-scale-invertible-anchor8
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2503.21284
+  paper:
+    title: "Multi-Scale Invertible Neural Network for Wide-Range Variable-Rate Learned Image Compression"
+    venue: TMM
+    year: 2025
+    date: "2025"
+    url: https://arxiv.org/abs/2503.21284
   implementation:
     url: https://github.com/hytu99/MSINN-VRLIC
     revision: ed78e3968748f9c444df0b2790f19ffe97a3d9c2

@@ -13,7 +13,12 @@ card:
   variant: tcm-small-auxt
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2501.13751
+  paper:
+    title: "On Disentangled Training for Nonlinear Transform in Learned Image Compression"
+    venue: ICLR
+    year: 2025
+    date: "2025-04"
+    url: https://arxiv.org/abs/2501.13751
   implementation:
     url: https://github.com/qingshi9974/AuxT
     revision: 11f9c9e2fb8d30840c8927fc36ac29efc2911f2d

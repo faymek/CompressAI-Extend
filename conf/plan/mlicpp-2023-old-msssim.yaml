@@ -8,6 +8,12 @@ card:
   variant: mlicpp-2023-old
   objective: ms-ssim
   curve_metric: ms-ssim
+  paper:
+    title: "MLIC++: Linear Complexity Multi-Reference Entropy Modeling for Learned Image Compression"
+    venue: TOMM
+    year: 2025
+    date: "2025-05-22"
+    url: https://arxiv.org/abs/2307.15421
   implementation:
     url: https://github.com/JiangWeibeta/MLIC
     revision: 4aa9d2a512eb9db382172058e6c278fb0d376e17

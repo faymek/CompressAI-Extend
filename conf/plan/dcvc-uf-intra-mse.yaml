@@ -13,7 +13,12 @@ card:
   variant: dcvc-uf-intra-rgb-64qp
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2606.04410
+  paper:
+    title: "Ultra-Fast Neural Video Compression"
+    venue: CVPR
+    year: 2026
+    date: "2026-06"
+    url: https://arxiv.org/abs/2606.04410
   implementation:
     url: https://github.com/microsoft/DCVC
     revision: 54e88645e1b4edac0694228ab2f44ed8818e345b

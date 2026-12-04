@@ -8,7 +8,12 @@ card:
   release: cvpr-2025-official
   variant: bi-rwkv4-rwkv-scctx
   objective: mse
-  paper: CVPR 2025
+  paper:
+    title: "Linear Attention Modeling for Learned Image Compression"
+    venue: CVPR
+    year: 2025
+    date: "2025-06"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Feng_Linear_Attention_Modeling_for_Learned_Image_Compression_CVPR_2025_paper.html
   implementation: https://github.com/sjtu-medialab/RwkvCompress
   source_revision: d2808464be304a956ff94687b1b0f2c1e68fe8dc
   license: MIT

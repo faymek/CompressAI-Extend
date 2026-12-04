@@ -9,7 +9,12 @@ card:
   variant: base-progressive-context
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2507.19125
+  paper:
+    title: "Learned Image Compression with Hierarchical Progressive Context Modeling"
+    venue: ICCV
+    year: 2025
+    date: "2025-10"
+    url: https://arxiv.org/abs/2507.19125
   implementation:
     url: https://github.com/lyq133/LIC-HPCM
     revision: d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36

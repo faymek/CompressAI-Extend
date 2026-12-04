@@ -13,6 +13,7 @@ card:
     title: Causal Context Adjustment Loss for Learned Image Compression
     venue: NeurIPS
     year: 2024
+    url: https://proceedings.neurips.cc/paper_files/paper/2024/hash/f074a994e062146561db9cdc63999efa-Abstract-Conference.html
 
   implementation:
     url: https://github.com/CVL-UESTC/CCA

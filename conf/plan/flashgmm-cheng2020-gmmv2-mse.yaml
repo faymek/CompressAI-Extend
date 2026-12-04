@@ -10,7 +10,12 @@ card:
   variant: cheng2020-anchor-checkerboard-gmmv2-k4
   objective: mse
   curve_metric: psnr
-  paper: VCIP 2025
+  paper:
+    title: "FlashGMM: Fast Gaussian Mixture Entropy Model for Learned Image Compression"
+    venue: VCIP
+    year: 2025
+    date: "2025-12"
+    url: https://arxiv.org/abs/2509.18815
   implementation:
     url: https://github.com/tokkiwa/FlashGMM
     revision: fe307d2d994a5abbf0c358a6e20e990c6779c67f

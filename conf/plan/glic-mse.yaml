@@ -9,7 +9,12 @@ card:
   variant: graph-feature-aggregation-with-native-haar-auxiliary-transforms
   objective: mse
   curve_metric: psnr
-  paper: https://arxiv.org/abs/2603.25316
+  paper:
+    title: "Adaptive Learned Image Compression with Graph Neural Networks"
+    venue: CVPR
+    year: 2026
+    date: "2026-06"
+    url: https://arxiv.org/abs/2603.25316
   implementation:
     url: https://github.com/UnoC-727/GLIC
     revision: 53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326
