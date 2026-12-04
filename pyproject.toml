@@ -1,7 +1,7 @@
 [build-system]
 requires = [
-  "setuptools>=68",
-  "wheel",
+  "setuptools>=77.0.3",
+  "wheel>=0.48,<1",
   "pybind11>=2.6.0",
   "tomli; python_version < '3.14'",
 ]
@@ -14,9 +14,19 @@ description = "CompressAI-Extend: model integrations and actual-coding evaluatio
 authors = [
     { name = "InterDigital AI Lab", email = "compressai@interdigital.com" },
 ]
+maintainers = [
+    { name = "faymek" },
+]
 readme = "Readme.md"
+license-files = [
+  "LICENSE",
+  "licenses/*",
+  "third_party/glic/LICENSE",
+  "third_party/ryg_rans/LICENSE",
+  "compressai/ops/_tinylic_natten/LICENSE",
+  "compressai/models/_hpcm_legacy/LICENSE",
+]
 requires-python = ">=3.12,<3.13"
-urls = { Upstream = "https://github.com/InterDigitalInc/CompressAI" }
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -29,12 +39,11 @@ dependencies = [
   "huggingface-hub>=0.35,<2",
   "matplotlib",
   "numpy >= 1.24.4",
-  "Pandas >= 2.0.3; python_version < '3.9'",
-  "Pandas >= 2.3.2; python_version >= '3.9'",
+  "pandas>=2.3.2",
   "pybind11>=2.12.0", # For --no-build-isolation.
   "pytorch-msssim",
   "scipy",
-  "setuptools>=68", # For --no-build-isolation.
+  "setuptools>=77.0.3", # For --no-build-isolation.
   "tomli>=2.2.1",
   "timm>=1.0,<2",
   "torch-geometric>=2.3.0",
@@ -42,8 +51,13 @@ dependencies = [
   "torchvision>=0.9.0,<1.0",
   "tqdm",
   "typing-extensions>=4.0.0",
-  "wheel>=0.32.0", # For --no-build-isolation.
+  "wheel>=0.48,<1", # For --no-build-isolation.
 ]
+
+[project.urls]
+Source = "https://github.com/faymek/CompressAI-Extend"
+Issues = "https://github.com/faymek/CompressAI-Extend/issues"
+Upstream = "https://github.com/InterDigitalInc/CompressAI"
 
 [project.optional-dependencies]
 test = [
@@ -129,8 +143,8 @@ pwave = [
   "timm",
 ]
 
-# NOTE: Temporarily duplicated from [project.optional-dependencies] until
-# pip supports installing [dependency-groups].
+# Extras support installed distributions; UV groups select source-development
+# and model-runtime environments.
 [dependency-groups]
 test = [
   "plotly",
@@ -256,9 +270,12 @@ url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.setuptools]
-license-files = ["LICENSE", "licenses/*", "third_party/glic/LICENSE", "third_party/ryg_rans/LICENSE", "compressai/ops/_tinylic_natten/LICENSE", "compressai/models/_hpcm_legacy/LICENSE"]
 package-dir = {"" = "."}
 zip-safe = false
+
+[tool.setuptools.package-data]
+"compressai.ops._lalic_biwkv4" = ["*.cpp", "*.cu"]
+"compressai.ops._tinylic_natten" = ["*.cpp", "*.cu", "*.cuh", "LICENSE"]
 
 [tool.setuptools.packages.find]
 include = ["compressai*", "tools*"]

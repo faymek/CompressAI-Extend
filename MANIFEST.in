@@ -1,6 +1,8 @@
 include LICENSE
 include uv.lock
 include AGENTS.md
+include CONTRIBUTING.md
+include NEWS.md
 recursive-include compressai *.cpp *.cu *.cuh *.hpp LICENSE
 recursive-include third_party *.h
 include third_party/glic/LICENSE
@@ -12,10 +14,13 @@ include docs/third-party-inventory.json
 include conf/weight-release-layout.json
 include tools/README.md
 include docs/getting-started-extend.md
+include docs/Readme.md
+include docs/reproduction-results.md
 include docs/weight-release-layout.md
+include docs/weight-release-exclusions.md
 include docs/lic-runtime-environments.md
 include docs/public-release-workflow.md
-recursive-include tests *.py
+prune tests
 include results/README.md
 include docs/public-release-acceptance.md
 include docs/model-test-coverage.md

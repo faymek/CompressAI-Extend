@@ -1,5 +1,9 @@
 # Hugging Face weight-folder audit — 2026-11-26
 
+Historical inspection record: the counts and gaps below describe the folder at
+that stage. See the [current release status](public-release-acceptance.md) for
+the current selection and verification results.
+
 Scope: `weight-release/` on `codex/release-readiness`. Inspection only; no
 repository creation, upload, visibility change or checkpoint modification.
 

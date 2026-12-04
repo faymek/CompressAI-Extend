@@ -27,9 +27,7 @@
 # OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import importlib.util
-
-from pathlib import Path
+import importlib
 
 import pytest
 import torch
@@ -55,22 +53,10 @@ from compressai.models.utils import (
 from compressai.models.vbr import ScaleHyperpriorVbr
 from compressai.models.video.google import ScaleSpaceFlow
 
-_EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
 
-
-def _load_convert_fn(script_name: str, fn_name: str):
-    """Load a ``convert_upstream_*_state_dict`` function from an
-    ``tools/checkpoints/converters/*.py`` script.
-
-    The upstream-checkpoint conversion helpers live in the example CLI
-    scripts (not in ``compressai.models.*``) so the model modules stay
-    clean compressai-native definitions. ``examples/`` is not an importable
-    package, so we load the module by file path.
-    """
-    path = _EXAMPLES_DIR / script_name
-    spec = importlib.util.spec_from_file_location(path.stem, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+def _load_convert_fn(module_name: str, fn_name: str):
+    """Import a converter from the checkpoint tools package."""
+    module = importlib.import_module(f"tools.checkpoints.converters.{module_name}")
     return getattr(module, fn_name)
 
 
@@ -398,7 +384,7 @@ class TestStf:
 
     def test_stf_upstream_state_dict_conversion(self):
         convert_upstream_stf_state_dict = _load_convert_fn(
-            "convert_stf_checkpoint.py", "convert_upstream_stf_state_dict"
+            "stf", "convert_upstream_stf_state_dict"
         )
 
         upstream = {
@@ -508,7 +494,7 @@ class TestTcm:
 
     def test_tcm_upstream_state_dict_conversion(self):
         convert_upstream_tcm_state_dict = _load_convert_fn(
-            "convert_tcm_checkpoint.py", "convert_upstream_tcm_state_dict"
+            "tcm", "convert_upstream_tcm_state_dict"
         )
 
         # Synthetic upstream LIC_TCM-style state_dict: DataParallel ``module.``
@@ -678,7 +664,7 @@ class TestTcm:
 
     def test_tcm_convert_strips_upstream_wavelet_buffers_and_renames_olp(self):
         convert_upstream_tcm_state_dict = _load_convert_fn(
-            "convert_tcm_checkpoint.py", "convert_upstream_tcm_state_dict"
+            "tcm", "convert_upstream_tcm_state_dict"
         )
 
         # Synthetic upstream LIC_TCM-with-AuxT key set: minimal entropy
@@ -825,11 +811,9 @@ class TestDcae:
         assert torch.equal(legacy_side[:, 80:], standard_side[:, :80])
 
     def test_dcae_legacy_conversion_preserves_source_query_order(self):
-        convert = _load_convert_fn(
-            "convert_dcae_checkpoint.py", "convert_upstream_dcae_state_dict"
-        )
+        convert = _load_convert_fn("dcae", "convert_upstream_dcae_state_dict")
         convert_legacy = _load_convert_fn(
-            "convert_dcae_checkpoint.py",
+            "dcae",
             "convert_upstream_dcae_legacy_state_dict",
         )
         weight = torch.arange(32 * 160).float().reshape(32, 160)
@@ -847,7 +831,7 @@ class TestDcae:
 
     def test_dcae_upstream_state_dict_conversion(self):
         convert_upstream_dcae_state_dict = _load_convert_fn(
-            "convert_dcae_checkpoint.py", "convert_upstream_dcae_state_dict"
+            "dcae", "convert_upstream_dcae_state_dict"
         )
 
         # Synthetic upstream DCAE-style state_dict: top-level dt + per-slice
@@ -1074,7 +1058,7 @@ class TestSaaf:
 
     def test_saaf_upstream_state_dict_conversion(self):
         convert_upstream_saaf_state_dict = _load_convert_fn(
-            "convert_saaf_checkpoint.py", "convert_upstream_saaf_state_dict"
+            "saaf", "convert_upstream_saaf_state_dict"
         )
 
         # Synthetic upstream SAAF-style state_dict — same entropy backbone
@@ -1330,7 +1314,7 @@ class TestMlic:
 
     def test_mlicpp_upstream_state_dict_conversion(self):
         convert_upstream_mlicpp_state_dict = _load_convert_fn(
-            "convert_mlic_checkpoint.py", "convert_upstream_mlicpp_state_dict"
+            "mlic", "convert_upstream_mlicpp_state_dict"
         )
 
         upstream = {
@@ -1628,10 +1612,10 @@ class TestCca:
 
     def test_cca_upstream_state_dict_conversion(self):
         convert_upstream_cca_state_dict = _load_convert_fn(
-            "convert_cca_checkpoint.py", "convert_upstream_cca_state_dict"
+            "cca", "convert_upstream_cca_state_dict"
         )
         _is_upstream_cca_state_dict = _load_convert_fn(
-            "convert_cca_checkpoint.py", "_is_upstream_cca_state_dict"
+            "cca", "_is_upstream_cca_state_dict"
         )
 
         # Synthetic upstream LICAutoencoder-style state_dict with one slice
@@ -1767,9 +1751,7 @@ def test_scale_table_default():
 
 
 def test_hpcm_release_checkpoint_conversion():
-    convert = _load_convert_fn(
-        "convert_hpcm_checkpoint.py", "convert_upstream_hpcm_base_state_dict"
-    )
+    convert = _load_convert_fn("hpcm", "convert_upstream_hpcm_base_state_dict")
     upstream = {
         "g_a.branch.0.weight": torch.zeros((2, 3, 1, 1)),
         "adaptive_params_list.3": torch.full((1, 960, 1, 1), 2.0),

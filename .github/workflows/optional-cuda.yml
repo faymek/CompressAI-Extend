@@ -30,8 +30,8 @@ jobs:
           FAMILY: ${{ inputs.family }}
         run: |
           case "$FAMILY" in
-            tcm) uv sync --locked --group eval --group test ;;
-            *) uv sync --locked --group eval --group test --group "lic-$FAMILY" ;;
+            tcm) uv sync --locked --no-default-groups --group eval --group test ;;
+            *) uv sync --locked --no-default-groups --group eval --group test --group "lic-$FAMILY" ;;
           esac
       - name: Check public weight loading contracts
         run: uv run --no-sync pytest -q tests/test_public_evaluation.py tests/test_hub.py

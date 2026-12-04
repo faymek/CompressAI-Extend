@@ -145,7 +145,7 @@ dmypy.json
 
 # Local evaluation assets (never versioned)
 data/
-weights/
+/weights
 
 # Local standard-weight publication layout (links to ignored artifacts)
 /weight-release/

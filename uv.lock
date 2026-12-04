@@ -619,8 +619,7 @@ requires-dist = [
     { name = "ninja", marker = "extra == 'pwave'", specifier = ">=1.11,<2" },
     { name = "ninja", marker = "extra == 'tinylic'", specifier = ">=1.11,<2" },
     { name = "numpy", specifier = ">=1.24.4" },
-    { name = "pandas", marker = "python_full_version < '3.9'", specifier = ">=2.0.3" },
-    { name = "pandas", marker = "python_full_version >= '3.9'", specifier = ">=2.3.2" },
+    { name = "pandas", specifier = ">=2.3.2" },
     { name = "plotly", marker = "extra == 'dev'" },
     { name = "plotly", marker = "extra == 'test'" },
     { name = "pybind11", specifier = ">=2.12.0" },
@@ -639,7 +638,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.8.6" },
     { name = "scipy" },
     { name = "selective-scan", marker = "extra == 'mambaic'", git = "https://github.com/MzeroMiko/VMamba.git?subdirectory=kernels%2Fselective_scan&rev=5cb8c1428e658eac023513f967d9f202a6687b8e" },
-    { name = "setuptools", specifier = ">=68" },
+    { name = "setuptools", specifier = ">=77.0.3" },
     { name = "sphinx", marker = "extra == 'doc'", specifier = "==4.3.0" },
     { name = "sphinx-book-theme", marker = "extra == 'doc'", specifier = "==1.0.1" },
     { name = "timm", specifier = ">=1.0,<2" },
@@ -653,7 +652,7 @@ requires-dist = [
     { name = "torchvision", specifier = ">=0.9.0,<1.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "tqdm" },
     { name = "typing-extensions", specifier = ">=4.0.0" },
-    { name = "wheel", specifier = ">=0.32.0" },
+    { name = "wheel", specifier = ">=0.48,<1" },
 ]
 provides-extras = ["test", "dev", "doc", "tutorials", "pointcloud", "attn", "wavelet", "lalic", "tinylic", "glic", "cmic", "mambaic", "weconvene", "flic", "deephq", "entroformer", "pwave"]
 
@@ -3084,11 +3083,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "68.0.0"
+version = "77.0.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/dc/98/5f896af066c128669229ff1aa81553ac14cfb3e5e74b6b44594132b8540e/setuptools-68.0.0.tar.gz", hash = "sha256:baf1fdb41c6da4cd2eae722e135500da913332ab3f2f5c7d33af9b492acb5235", size = 2194111, upload-time = "2023-06-19T15:53:05.082Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/ed/7101d53811fd359333583330ff976e5177c5e871ca8b909d1d6c30553aa3/setuptools-77.0.3.tar.gz", hash = "sha256:583b361c8da8de57403743e756609670de6fb2345920e36dc5c2d914c319c945", size = 1367236, upload-time = "2025-03-20T14:38:08.777Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/42/be1c7bbdd83e1bfb160c94b9cafd8e25efc7400346cf7ccdbdb452c467fa/setuptools-68.0.0-py3-none-any.whl", hash = "sha256:11e52c67415a381d10d6b462ced9cfb97066179f0e871399e006c4ab101fc85f", size = 804037, upload-time = "2023-06-19T15:53:03.089Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/07/99f2cefae815c66eb23148f15d79ec055429c38fa8986edcc712ab5f3223/setuptools-77.0.3-py3-none-any.whl", hash = "sha256:67122e78221da5cf550ddd04cf8742c8fe12094483749a792d56cd669d6cf58c", size = 1255678, upload-time = "2025-03-20T14:38:06.621Z" },
 ]
 
 [[package]]
@@ -3685,11 +3684,14 @@ wheels = [
 
 [[package]]
 name = "wheel"
-version = "0.32.0"
+version = "0.48.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/68/f0/545cbeae75f248c4ad7c2d062672cd7e046dd325a81b74fc02c62450d133/wheel-0.32.0.tar.gz", hash = "sha256:a26bc27230baaec9039972b7cb43db94b17c13e4d66a9ff6a4d46a0344c55c9a", size = 17612, upload-time = "2018-09-29T15:42:51.986Z" }
+dependencies = [
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d0/20/50ed6bdf27dec98b568a8ae25dc599f35baa3d9709f9e83fd1edb56b9a90/wheel-0.48.0.tar.gz", hash = "sha256:94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322", size = 66471, upload-time = "2026-08-11T22:02:27.327Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b3/bb/42354ce8c08f66ae0cd0f4a841f40ed41d709ac9c28f292bfeb383236a4a/wheel-0.32.0-py2.py3-none-any.whl", hash = "sha256:3970f4130b7f8bf8167ca09215c8cc2f49a87c3d46506adfc60cb08c47ab0949", size = 21430, upload-time = "2018-09-29T15:42:50.672Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl", hash = "sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab", size = 33320, upload-time = "2026-08-11T22:02:26.1Z" },
 ]
 
 [[package]]

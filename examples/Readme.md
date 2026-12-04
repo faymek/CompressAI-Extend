@@ -5,4 +5,4 @@
 To run the jupyter notebooks:
 
 * `uv sync --locked --no-default-groups --group tutorials`
-* `jupyter notebook`
+* `uv run --no-sync jupyter notebook`

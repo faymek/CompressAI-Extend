@@ -83,7 +83,7 @@ html_title = "CompressAI-Extend"
 html_logo = "_static/logo.svg"
 html_show_sphinx = False
 html_theme_options = {
-    "repository_url": "https://github.com/InterDigitalInc/CompressAI/",
+    "repository_url": "https://github.com/faymek/CompressAI-Extend",
     "use_repository_button": False,
     "use_fullscreen_button": False,
     "pygment_light_style": "tango",

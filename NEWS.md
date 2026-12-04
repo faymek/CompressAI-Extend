@@ -1,3 +1,8 @@
+# Upstream CompressAI history
+
+These entries describe the upstream CompressAI project. For CompressAI-Extend,
+see the [current release status](docs/public-release-acceptance.md).
+
 2023-02-26: CompressAI now supports Point Cloud Compression using various models
          
 2022-11-27: CompressAI now includes sadl_codec, which enables to run c++ inteference with full integer operations

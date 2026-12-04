@@ -1,4 +1,8 @@
-# Release preparation status
+# Historical release-preparation notes
+
+This file preserves observations from the initial 2026-11-26 inspection and its
+follow-up notes. Counts and open items below describe those stages. See the
+[current release status](public-release-acceptance.md) for the current candidate.
 
 This is preparation on `codex/release-readiness`, not a public release approval.
 The original uncommitted DPICT/iWave/pWave work and result files are retained.

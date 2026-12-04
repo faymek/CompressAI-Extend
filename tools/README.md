@@ -36,16 +36,8 @@ The public manifest stores model construction, operating points and file
 checksums. Local preparation provenance and export reports stay outside the
 publication directory. See the [release guide](../docs/weight-release-layout.md).
 
-Compare an exported checkpoint with its original through actual coding and
-likelihood estimation on one Kodak image:
-
-```sh
-uv run --no-sync python -m tools.release.validate \
-  --files CVPR23-TCM/small-mse-l025.caext.pth
-```
-
-This image check verifies the export workflow; full dataset evaluation uses
-`python -m compressai.evaluation.batch`.
+The coding check above compares an export with its original on one Kodak image.
+Full dataset evaluation uses `uv run --no-sync python -m compressai.evaluation.batch`.
 
 ## Reproduction and inventory
 
@@ -56,7 +48,7 @@ This image check verifies the export workflow; full dataset evaluation uses
 - `tools.reproduction.eval_source_passed`: evaluate labels that passed a source gate.
 - `tools.release.inventory`: regenerate source-license declarations (`--check` checks freshness).
 
-Use `python -m <module> --help` for each command's arguments.
+Use `uv run --no-sync python -m <module> --help` for each command's arguments.
 
 Measured counts and the counting convention are listed in
 [model parameter counts](../docs/model-parameters.md).
