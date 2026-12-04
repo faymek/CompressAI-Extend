@@ -350,6 +350,8 @@ def write_readmes():
                 + ", ".join(f"`{g}`" for g in groups_required)
                 + "."
             )
+        if family == "lalic":
+            notes.append(cards[0]["runtime"]["cuda_support"])
         if family == "iwave":
             notes.append(
                 "Affine and non-affine files use separate model variants. Full-dataset evaluation is incomplete."

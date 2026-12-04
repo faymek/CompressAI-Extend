@@ -65,6 +65,15 @@ Networks run on CUDA; entropy coders retain their documented CPU boundaries.
 Card padding and rate-accounting settings remain part of the evaluation protocol.
 GLIC uses trailing edge-replicated padding, as specified in its card.
 
+### LALIC hardware scope
+
+BiWKV4 retains the author's fixed `sm_86` cubin target without a PTX fallback.
+CUDA inference has been validated on an NVIDIA GeForce RTX 4090 (`sm_89`).
+The `sm_86` binary runs on `sm_89` under
+[NVIDIA's cubin compatibility rules](https://docs.nvidia.com/cuda/archive/12.9.2/ada-compatibility-guide/index.html#application-compatibility-on-the-nvidia-ada-gpu-architecture).
+The current build does not cover `sm_80` or a different major compute capability,
+such as `sm_90`; these require a separate build and validation.
+
 ## Author-source diagnostics
 
 These optional groups support comparisons with author implementations. They are

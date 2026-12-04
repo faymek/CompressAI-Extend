@@ -69,6 +69,11 @@ from an empty JIT cache and executed on small CUDA inputs on an RTX 4090.
 Both isolated builds and source-archive builds using locked Setuptools 77.0.3
 preserved the runtime sources and license contents.
 
+The results guide uses one `results/Readme.md` path, including the historical
+upstream benchmark protocols. LALIC's fixed `sm_86` CUDA binary and validated
+RTX 4090 (`sm_89`) scope are recorded in its card, weight README and
+[runtime guide](lic-runtime-environments.md#lalic-hardware-scope).
+
 UV is the environment entry point. Ordinary loading uses strict loading and
 lightweight checks; release acceptance verifies checkpoint SHA-256. Image and
 batch evaluation share metric aggregation. Model-card groups identify actual
@@ -82,8 +87,7 @@ runtime requirements; author-source diagnostic groups remain optional.
   13 iWave++ files have conditional reference-package coverage. Retained notices
   alone do not resolve these questions.
 - Review the final public Git refs and files. The historical EVC download URL
-  finding was matched to the author's public download script; no history has
-  been rewritten.
+  finding was matched to the author's public download script.
 - Upload the frozen candidate and verify a fixed-revision download from a clean
   Hub cache. Local snapshot checks do not establish remote acceptance.
 

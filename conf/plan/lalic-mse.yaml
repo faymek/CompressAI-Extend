@@ -19,6 +19,9 @@ card:
     native_extension_sources: compressai.ops._lalic_biwkv4
     native_extension_scope: inference-only
     cuda_toolkit_boundary: "Use a CUDA toolkit compatible with torch.version.cuda."
+    cuda_binary_target: sm_86
+    validated_gpu: "NVIDIA GeForce RTX 4090 (sm_89)"
+    cuda_support: "BiWKV4 targets sm_86 without a PTX fallback; validated on NVIDIA GeForce RTX 4090 (sm_89). Other compute-capability major versions and sm_80 require a separate build and validation."
   model_profile:
     parameters: 66133045
 

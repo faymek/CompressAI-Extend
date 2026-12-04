@@ -21,7 +21,7 @@ include docs/weight-release-exclusions.md
 include docs/lic-runtime-environments.md
 include docs/public-release-workflow.md
 prune tests
-include results/README.md
+include results/Readme.md
 include docs/public-release-acceptance.md
 include docs/model-test-coverage.md
 include docs/model-test-coverage.json

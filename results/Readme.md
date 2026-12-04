@@ -1,18 +1,37 @@
-# Results
+# Evaluation results
 
-## Evaluate and plot rate-distortion curves
-To evaluate and compare your model with existing methods:
-- use compressai.utils.eval_model to evaluate your model
-- check (and modify) the script examples/run-benchmarks.sh to run encode/decode with existing methods
-- use compressai.utils.plot to obtain the rate-distortion curves (matplootlib or plotly)
+The evaluators write detailed image-level JSON records to this directory. New
+records are local artifacts and are ignored by Git. Existing tracked benchmark
+records are retained as historical evidence.
 
-## Note on runtimes
-The provided results using Compressai implementation contain runtimes that correspond to the average encode/decode time for each image of the corresponding test set. They have been obtained on a server equipped with Nvidia Quadro RTX 8000 and 80 Intel(R) Xeon(R) Gold 5218R CPU @ 2.10GHz.
+Run a model card to produce a result:
 
-Please note that runtimes are provided as an indication. Direct comparisons with traditional codecs and standard reference models that run on 1 CPU only may not be relevant.
+```sh
+uv run --no-sync python -m compressai.evaluation.batch \
+  conf/plan/lalic-mse.yaml --labels mse-l0018 --datasets Kodak --mode both \
+  --result results/lalic-kodak.json
+```
 
-## Note on reconstructed images for metrics computations
-The original PSNR and MS-SSIM results were computed on floating point reconstructed pictures (for images models only).
-To make the comparisons fairer with traditional codecs, a folder "8bit-decoded" has been added, where json files contain metrics computed on rescaled reconstructed images on 8bit, like the inputs.
-The current implementation of compressai.utils.eval_model now includes the computation of metrics on 8bit reconstructed images.
-Note that we found there are negligible differences in PSNR and MS-SSIM on average for the considered datasets, but could be sensible for a particular image at higher bpp.
+Model cards and [reproduction results](../docs/reproduction-results.md) record
+measured coverage, aggregate results and reference boundaries. For archived full
+records, compare the file SHA-256 with the value recorded in the corresponding
+model card. Evaluator output includes the code revision and weight provenance.
+
+## Historical upstream benchmarks
+
+The tracked image and video benchmarks come from upstream CompressAI. Its
+evaluation and plotting entry points remain available:
+
+- `compressai.utils.eval_model` evaluates upstream models.
+- [run-benchmarks.sh](../examples/run-benchmarks.sh) runs reference-codec benchmarks.
+- `compressai.utils.plot` plots R-D curves with Matplotlib or Plotly.
+
+Historical CompressAI runtimes are per-image averages measured on an NVIDIA
+Quadro RTX 8000 and 80 Intel Xeon Gold 5218R CPUs at 2.10 GHz. These timings
+are separate from Extend model-card measurements and single-CPU reference-codec
+timings.
+
+Original upstream image-model PSNR and MS-SSIM used floating-point reconstructions.
+The [8bit-decoded](image/8bit-decoded) results instead use reconstructions rescaled
+to 8-bit pixels, matching the inputs. The upstream evaluator supports this 8-bit
+metric protocol; Extend cards retain their own recorded rounding settings.
