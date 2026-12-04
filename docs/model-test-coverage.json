@@ -1,6 +1,6 @@
 {
   "schema": "compressai-extend/test-coverage-v1",
-  "reviewed_on": "2026-11-26",
+  "reviewed_on": "2026-12-03",
   "publication": {
     "checkpoint_count": 202,
     "checkpoint_bytes": 46188504927,
@@ -8,7 +8,13 @@
     "operating_point_count": 441,
     "strict_load": "passed",
     "sha256": "passed",
-    "hf_download": "not-run"
+    "hf_download": "not-run",
+    "repo_id": "faymek/CompressAI-Extend",
+    "weights_tag": "weights-v0.1.0-rc1",
+    "upload_status": "not-uploaded",
+    "notice_files": [
+      "TPAMI22-iWave++/COPYING"
+    ]
   },
   "dataset_image_counts": {
     "Kodak": 24,
@@ -184,8 +190,8 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — AuxT TCM-small MSE λ=0.0018–0.0483",
-          "anchor": "2026-07-21--auxt-tcm-small-mse-λ0001800483"
+          "section": "2026-07-21 \u2014 AuxT TCM-small MSE \u03bb=0.0018\u20130.0483",
+          "anchor": "2026-07-21--auxt-tcm-small-mse-\u03bb0001800483"
         }
       },
       "official_comparison": "Published/protocol reference; no whole-curve source-equivalence claim.",
@@ -208,7 +214,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR25-AuxT"
     },
     {
       "method": "Scale Hyperprior MS-SSIM",
@@ -235,7 +242,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — Scale Hyperprior MS-SSIM operational full curve",
+          "section": "2026-07-19 \u2014 Scale Hyperprior MS-SSIM operational full curve",
           "anchor": "2026-07-19--scale-hyperprior-ms-ssim-operational-full-curve"
         }
       },
@@ -263,7 +270,8 @@
         "q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "ICLR18-ScaleHyperprior"
     },
     {
       "method": "Scale Hyperprior MSE",
@@ -290,7 +298,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `bmshj2018-hyperprior/q3` through `q8`",
+          "section": "2026-07-18 \u2014 `bmshj2018-hyperprior/q3` through `q8`",
           "anchor": "2026-07-18--bmshj2018-hyperpriorq3-through-q8"
         }
       },
@@ -318,7 +326,8 @@
         "q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR18-ScaleHyperprior"
     },
     {
       "method": "CCA MSE",
@@ -341,7 +350,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "section": "2026-07-19 \u2014 operational verdict correction for CCA, DCAE, and MBT q1",
           "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
         }
       },
@@ -361,7 +370,8 @@
         "beta-35"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "NeurIPS24-CCA"
     },
     {
       "method": "Cheng2020 Attention MS-SSIM",
@@ -386,7 +396,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "section": "2026-07-20 \u2014 MBT and Cheng2020 Attention full-curve completion",
           "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
         }
       },
@@ -410,7 +420,8 @@
         "q6"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR20-Cheng2020-Attention"
     },
     {
       "method": "Cheng2020 Attention MSE",
@@ -435,7 +446,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "section": "2026-07-20 \u2014 MBT and Cheng2020 Attention full-curve completion",
           "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
         }
       },
@@ -459,7 +470,8 @@
         "q6"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR20-Cheng2020-Attention"
     },
     {
       "method": "CMIC MSE",
@@ -485,7 +497,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — CMIC MSE q1–q7",
+          "section": "2026-07-20 \u2014 CMIC MSE q1\u2013q7",
           "anchor": "2026-07-20--cmic-mse-q1q7"
         }
       },
@@ -511,7 +523,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR26-CMIC"
     },
     {
       "method": "DCAE MSE",
@@ -536,7 +549,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "section": "2026-07-19 \u2014 operational verdict correction for CCA, DCAE, and MBT q1",
           "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
         }
       },
@@ -560,7 +573,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR25-DCAE"
     },
     {
       "method": "DCAE MS-SSIM",
@@ -585,7 +599,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — operational verdict correction for CCA, DCAE, and MBT q1",
+          "section": "2026-07-19 \u2014 operational verdict correction for CCA, DCAE, and MBT q1",
           "anchor": "2026-07-19--operational-verdict-correction-for-cca-dcae-and-mbt-q1"
         }
       },
@@ -609,7 +623,8 @@
         "msssim-l605"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR25-DCAE"
     },
     {
       "method": "DCVC-UF Intra MSE",
@@ -632,7 +647,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-27 — `dcvc-uf-intra/mse-q00-q63` MSE / PSNR curve (integrated)",
+          "section": "2026-07-27 \u2014 `dcvc-uf-intra/mse-q00-q63` MSE / PSNR curve (integrated)",
           "anchor": "2026-07-27--dcvc-uf-intramse-q00-q63-mse--psnr-curve-integrated"
         }
       },
@@ -649,7 +664,8 @@
         "q63"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR26-DCVC-UF-Intra"
     },
     {
       "method": "DeepHQ phase 3 MSE",
@@ -676,7 +692,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-25 — DeepHQ `deephq/phase3-progressive-mse` MSE / PSNR curve",
+          "section": "2026-07-25 \u2014 DeepHQ `deephq/phase3-progressive-mse` MSE / PSNR curve",
           "anchor": "2026-07-25--deephq-deephqphase3-progressive-mse-mse--psnr-curve"
         }
       },
@@ -697,7 +713,8 @@
         "q7"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "TOMM25-DeepHQ"
     },
     {
       "method": "DPICT progressive MSE",
@@ -717,7 +734,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-22 — DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (protocol/interface correction running)",
+          "section": "2026-07-22 \u2014 DPICT `dpict-mse-progressive/cvpr2022-mse-progressive` MSE / PSNR curve (protocol/interface correction running)",
           "anchor": "2026-07-22--dpict-dpict-mse-progressivecvpr2022-mse-progressive-mse--psnr-curve-protocolinterface-correction-running"
         }
       },
@@ -893,7 +910,8 @@
         "q05_001"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "protocol-accounting-correction-running"
+      "card_reproduction_status": "protocol-accounting-correction-running",
+      "publication_group": "CVPR22-DPICT"
     },
     {
       "method": "Efficient-PIC progressive MSE",
@@ -928,7 +946,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-22 — Efficient-PIC efficient-pic/progressive-mse MSE / PSNR curve (integrated with user-accepted rate-boundary problem)",
+          "section": "2026-07-22 \u2014 Efficient-PIC efficient-pic/progressive-mse MSE / PSNR curve (integrated with user-accepted rate-boundary problem)",
           "anchor": "2026-07-22--efficient-pic-efficient-picprogressive-mse-mse--psnr-curve-integrated-with-user-accepted-rate-boundary-problem"
         }
       },
@@ -957,7 +975,8 @@
         "q10"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "WACV25-EfficientPIC"
     },
     {
       "method": "ELIC Chandelier MSE",
@@ -982,7 +1001,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — explicit acceptance of near-threshold rate gaps",
+          "section": "2026-07-19 \u2014 explicit acceptance of near-threshold rate gaps",
           "anchor": "2026-07-19--explicit-acceptance-of-near-threshold-rate-gaps"
         }
       },
@@ -1006,7 +1025,8 @@
         "l45"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR22-ELIC"
     },
     {
       "method": "Entroformer unidirectional MSE",
@@ -1034,12 +1054,12 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-25 — Entroformer `entroformer/unidirectional-mse-l001-l03` MSE / PSNR candidate",
+          "section": "2026-07-25 \u2014 Entroformer `entroformer/unidirectional-mse-l001-l03` MSE / PSNR candidate",
           "anchor": "2026-07-25--entroformer-entroformerunidirectional-mse-l001-l03-mse--psnr-candidate"
         }
       },
       "official_comparison": "Fixed small-input source diagnostic at lambda=0.001 only.",
-      "notes": "Seven low-rate label/dataset gaps have explicit acceptance (3.591977%–9.740966%).",
+      "notes": "Seven low-rate label/dataset gaps have explicit acceptance (3.591977%\u20139.740966%).",
       "config": "conf/plan/entroformer-unidirectional-mse.yaml",
       "checkpoint_files": [
         "ICLR22-Entroformer/entroformer-unidirectional-mse-l001.caext.pth",
@@ -1064,7 +1084,8 @@
         "mse-l3"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR22-Entroformer"
     },
     {
       "method": "EVC LL MSE",
@@ -1087,7 +1108,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-23 — EVC LL `evc-ll/mse-r0-r3` MSE / PSNR curve",
+          "section": "2026-07-23 \u2014 EVC LL `evc-ll/mse-r0-r3` MSE / PSNR curve",
           "anchor": "2026-07-23--evc-ll-evc-llmse-r0-r3-mse--psnr-curve"
         }
       },
@@ -1104,7 +1125,8 @@
         "r3"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR23-EVC"
     },
     {
       "method": "FlashGMM Cheng2020 GMMv2 MSE",
@@ -1128,8 +1150,8 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — FlashGMM Cheng2020 GMMv2 MSE λ=0.0018–0.025",
-          "anchor": "2026-07-20--flashgmm-cheng2020-gmmv2-mse-λ000180025"
+          "section": "2026-07-20 \u2014 FlashGMM Cheng2020 GMMv2 MSE \u03bb=0.0018\u20130.025",
+          "anchor": "2026-07-20--flashgmm-cheng2020-gmmv2-mse-\u03bb000180025"
         }
       },
       "official_comparison": "No source-equivalence run recorded; operational batch is the evidence.",
@@ -1150,7 +1172,8 @@
         "mse-l025"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "VCIP25-FlashGMM"
     },
     {
       "method": "FTIC / FLIC MSE",
@@ -1175,8 +1198,8 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — FLIC / FTIC MSE λ=0.0018–0.0483",
-          "anchor": "2026-07-20--flic--ftic-mse-λ0001800483"
+          "section": "2026-07-20 \u2014 FLIC / FTIC MSE \u03bb=0.0018\u20130.0483",
+          "anchor": "2026-07-20--flic--ftic-mse-\u03bb0001800483"
         }
       },
       "official_comparison": "No source-equivalence run recorded; published/protocol comparison only.",
@@ -1199,7 +1222,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICLR24-FTIC"
     },
     {
       "method": "GLIC native-wavelets MSE",
@@ -1222,7 +1246,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — GLIC MSE q1–q6",
+          "section": "2026-07-20 \u2014 GLIC MSE q1\u2013q6",
           "anchor": "2026-07-20--glic-mse-q1q6"
         }
       },
@@ -1246,7 +1270,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR26-GLIC"
     },
     {
       "method": "HPCM Base MSE",
@@ -1271,7 +1296,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `hpcm-base/mse-l013`",
+          "section": "2026-07-18 \u2014 `hpcm-base/mse-l013`",
           "anchor": "2026-07-18--hpcm-basemse-l013"
         }
       },
@@ -1295,7 +1320,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICCV25-HPCM"
     },
     {
       "method": "HPCM Base MS-SSIM",
@@ -1320,7 +1346,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `hpcm-base/mse-l013`",
+          "section": "2026-07-18 \u2014 `hpcm-base/mse-l013`",
           "anchor": "2026-07-18--hpcm-basemse-l013"
         }
       },
@@ -1344,7 +1370,8 @@
         "msssim-l605"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICCV25-HPCM"
     },
     {
       "method": "InvCompress MSE",
@@ -1371,7 +1398,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-22 — InvCompress `invcompress/mse-q1-q8` MSE / PSNR curve",
+          "section": "2026-07-22 \u2014 InvCompress `invcompress/mse-q1-q8` MSE / PSNR curve",
           "anchor": "2026-07-22--invcompress-invcompressmse-q1-q8-mse--psnr-curve"
         }
       },
@@ -1399,7 +1426,8 @@
         "q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "MM21-InvCompress"
     },
     {
       "method": "iWave++ affine MSE",
@@ -1420,12 +1448,12 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-26 — `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
+          "section": "2026-07-26 \u2014 `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
           "anchor": "2026-07-26--iwavenonaffine-mse-and-iwaveaffine-mse-paused-candidates"
         }
       },
       "official_comparison": "No completed source-equivalence diagnostic recorded.",
-      "notes": "Paused. q5–q12 have no complete dataset verdict.",
+      "notes": "Paused. q5\u2013q12 have no complete dataset verdict.",
       "config": "conf/plan/iwave-mse-affine.yaml",
       "checkpoint_files": [
         "TPAMI22-iWave++/mse-affine-q3.caext.pth",
@@ -1452,7 +1480,8 @@
         "q12"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "in-progress"
+      "card_reproduction_status": "in-progress",
+      "publication_group": "TPAMI22-iWave++"
     },
     {
       "method": "iWave++ non-affine MSE",
@@ -1473,7 +1502,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-26 — `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
+          "section": "2026-07-26 \u2014 `iwave/nonaffine-mse` and `iwave/affine-mse` paused candidates",
           "anchor": "2026-07-26--iwavenonaffine-mse-and-iwaveaffine-mse-paused-candidates"
         }
       },
@@ -1491,7 +1520,8 @@
         "q2"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "in-progress"
+      "card_reproduction_status": "in-progress",
+      "publication_group": "TPAMI22-iWave++"
     },
     {
       "method": "LALIC MSE",
@@ -1516,7 +1546,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — LALIC MSE q1–q6",
+          "section": "2026-07-20 \u2014 LALIC MSE q1\u2013q6",
           "anchor": "2026-07-20--lalic-mse-q1q6"
         }
       },
@@ -1540,7 +1570,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR25-LALIC"
     },
     {
       "method": "MambaIC MSE",
@@ -1560,7 +1591,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — `mambaic/mse-l025` (integrated; accepted known rate-consistency problem)",
+          "section": "2026-07-21 \u2014 `mambaic/mse-l025` (integrated; accepted known rate-consistency problem)",
           "anchor": "2026-07-21--mambaicmse-l025-integrated-accepted-known-rate-consistency-problem"
         }
       },
@@ -1574,7 +1605,8 @@
         "mse-l025"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR25-MambaIC"
     },
     {
       "method": "Joint Autoregressive Hyperprior MS-SSIM",
@@ -1601,7 +1633,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "section": "2026-07-20 \u2014 MBT and Cheng2020 Attention full-curve completion",
           "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
         }
       },
@@ -1629,7 +1661,8 @@
         "q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "NeurIPS18-JointAutoregressiveHyperprior"
     },
     {
       "method": "Joint Autoregressive Hyperprior MSE",
@@ -1656,7 +1689,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-20 — MBT and Cheng2020 Attention full-curve completion",
+          "section": "2026-07-20 \u2014 MBT and Cheng2020 Attention full-curve completion",
           "anchor": "2026-07-20--mbt-and-cheng2020-attention-full-curve-completion"
         }
       },
@@ -1684,7 +1717,8 @@
         "q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "NeurIPS18-JointAutoregressiveHyperprior"
     },
     {
       "method": "MLIC++ September 2023 MS-SSIM",
@@ -1709,7 +1743,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — `mlicpp-2023-old/ms-ssim`",
+          "section": "2026-07-19 \u2014 `mlicpp-2023-old/ms-ssim`",
           "anchor": "2026-07-19--mlicpp-2023-oldms-ssim"
         }
       },
@@ -1733,7 +1767,8 @@
         "msssim-l605"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "TOMM25-MLIC++"
     },
     {
       "method": "MLIC++ September 2023 MSE",
@@ -1758,7 +1793,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-19 — `mlicpp-2023-old/mse-l0483`",
+          "section": "2026-07-19 \u2014 `mlicpp-2023-old/mse-l0483`",
           "anchor": "2026-07-19--mlicpp-2023-oldmse-l0483"
         }
       },
@@ -1782,7 +1817,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "TOMM25-MLIC++"
     },
     {
       "method": "MLIC++ updated MSE",
@@ -1801,7 +1837,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `mlicpp/mse-l025-updated`",
+          "section": "2026-07-18 \u2014 `mlicpp/mse-l025-updated`",
           "anchor": "2026-07-18--mlicppmse-l025-updated"
         }
       },
@@ -1815,7 +1851,8 @@
         "mse-l025-updated"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "not-recorded"
+      "card_reproduction_status": "not-recorded",
+      "publication_group": "TOMM25-MLIC++"
     },
     {
       "method": "MSINN-VRLIC anchor8 MSE",
@@ -1842,7 +1879,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — MSINN-VRLIC msinn-vrlic/anchor8-mse MSE / PSNR curve",
+          "section": "2026-07-21 \u2014 MSINN-VRLIC msinn-vrlic/anchor8-mse MSE / PSNR curve",
           "anchor": "2026-07-21--msinn-vrlic-msinn-vrlicanchor8-mse-mse--psnr-curve"
         }
       },
@@ -1863,7 +1900,8 @@
         "q7"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "TMM25-MSINN"
     },
     {
       "method": "pWave++ MSE",
@@ -1874,12 +1912,12 @@
         "modes": [],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-26 — `pwave-plus-plus/mse-variable-rate` candidate",
+          "section": "2026-07-26 \u2014 `pwave-plus-plus/mse-variable-rate` candidate",
           "anchor": "2026-07-26--pwave-plus-plusmse-variable-rate-candidate"
         }
       },
       "official_comparison": "Fixed q10 forward diagnostic only; author container differs.",
-      "notes": "q0/q10/q20 Kodak first-image coding recorded; full q0–q20 result is not signed off.",
+      "notes": "q0/q10/q20 Kodak first-image coding recorded; full q0\u2013q20 result is not signed off.",
       "config": "conf/plan/pwave-plus-plus-mse-variable-rate.yaml",
       "checkpoint_files": [
         "ICIP24-pWave++/pwave-plus-plus-mse-variable-rate.caext.pth"
@@ -1908,7 +1946,8 @@
         "q20"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "candidate"
+      "card_reproduction_status": "candidate",
+      "publication_group": "ICIP24-pWave++"
     },
     {
       "method": "QARV Base MSE",
@@ -1943,7 +1982,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — QARV qarv/qarv-base MSE / PSNR variable-rate curve",
+          "section": "2026-07-21 \u2014 QARV qarv/qarv-base MSE / PSNR variable-rate curve",
           "anchor": "2026-07-21--qarv-qarvqarv-base-mse--psnr-variable-rate-curve"
         }
       },
@@ -1972,7 +2011,8 @@
         "l2048"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "TPAMI24-QARV"
     },
     {
       "method": "QVRF Cheng2020 discrete MSE",
@@ -1999,7 +2039,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-23 — QVRF Cheng2020 discrete MSE q0–q7",
+          "section": "2026-07-23 \u2014 QVRF Cheng2020 discrete MSE q0\u2013q7",
           "anchor": "2026-07-23--qvrf-cheng2020-discrete-mse-q0q7"
         }
       },
@@ -2020,7 +2060,8 @@
         "q7"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ICIP23-QVRF"
     },
     {
       "method": "STF MSE",
@@ -2045,7 +2086,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `stf/mse-l013`",
+          "section": "2026-07-18 \u2014 `stf/mse-l013`",
           "anchor": "2026-07-18--stfmse-l013"
         }
       },
@@ -2069,7 +2110,8 @@
         "mse-l0483"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "fully-integrated"
+      "card_reproduction_status": "fully-integrated",
+      "publication_group": "CVPR22-STF"
     },
     {
       "method": "TCM Large MSE",
@@ -2089,7 +2131,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
+          "section": "2026-07-18 \u2014 `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
           "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
         }
       },
@@ -2103,7 +2145,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR23-TCM"
     },
     {
       "method": "TCM Small MSE",
@@ -2128,7 +2171,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-18 — `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
+          "section": "2026-07-18 \u2014 `tcm-small` complete MSE curve and `tcm-large/mse-l05`",
           "anchor": "2026-07-18--tcm-small-complete-mse-curve-and-tcm-largemse-l05"
         }
       },
@@ -2152,7 +2195,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "CVPR23-TCM"
     },
     {
       "method": "TinyLIC MSE",
@@ -2179,7 +2223,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — TinyLIC MSE q1–q8",
+          "section": "2026-07-21 \u2014 TinyLIC MSE q1\u2013q8",
           "anchor": "2026-07-21--tinylic-mse-q1q8"
         }
       },
@@ -2207,7 +2251,8 @@
         "mse-q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "arXiv22-TinyLIC"
     },
     {
       "method": "TinyLIC MS-SSIM",
@@ -2234,7 +2279,7 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-23 — TinyLIC MS-SSIM q1–q8",
+          "section": "2026-07-23 \u2014 TinyLIC MS-SSIM q1\u2013q8",
           "anchor": "2026-07-23--tinylic-ms-ssim-q1q8"
         }
       },
@@ -2262,7 +2307,8 @@
         "msssim-q8"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "arXiv22-TinyLIC"
     },
     {
       "method": "WeConvene MSE",
@@ -2287,8 +2333,8 @@
         ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-21 — WeConvene MSE λ=0.0025–0.05",
-          "anchor": "2026-07-21--weconvene-mse-λ00025005"
+          "section": "2026-07-21 \u2014 WeConvene MSE \u03bb=0.0025\u20130.05",
+          "anchor": "2026-07-21--weconvene-mse-\u03bb00025005"
         }
       },
       "official_comparison": "mse-l013/kodim01 payload diagnostic; other points have operational evidence.",
@@ -2311,7 +2357,8 @@
         "mse-l05"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "integrated"
+      "card_reproduction_status": "integrated",
+      "publication_group": "ECCV24-WeConvene"
     }
   ],
   "without_publishable_checkpoints": [
@@ -2378,5 +2425,788 @@
       "reason": "A publicly traceable author checkpoint for the N=96 TCM Base architecture.",
       "checkpoint_files": []
     }
-  ]
+  ],
+  "redistribution_review": {
+    "reviewed_on": "2026-12-03",
+    "scope": "Code permission, checkpoint scope and retained notices are recorded separately. Unresolved entries remain local candidates.",
+    "methods": [
+      {
+        "id": "CVPR20-Cheng2020-Attention",
+        "method": "Cheng2020-Attention",
+        "checkpoint_count": 12,
+        "code_license": "BSD-3-Clause-Clear",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://interdigitalinc.github.io/CompressAI/zoo.html",
+        "sources": [
+          {
+            "config": "conf/plan/cheng2020-attn-msssim.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/cheng2020-attn.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR22-DPICT",
+        "method": "DPICT",
+        "checkpoint_count": 1,
+        "code_license": "Apache-2.0 in main/post model files; remainder unresolved",
+        "code_status": "file-license-partial",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/jaehanlee-mcl/DPICT/blob/8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/dpict-mse-progressive.yaml",
+            "repository": "https://github.com/jaehanlee-mcl/DPICT",
+            "license_review_revision": "8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7",
+            "implementation_revision": "8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7"
+          }
+        ],
+        "retained_notices": [
+          "licenses/Apache-2.0-LICENSE",
+          "licenses/DPICT-NOTICE"
+        ]
+      },
+      {
+        "id": "CVPR22-ELIC",
+        "method": "ELIC / Chandelier",
+        "checkpoint_count": 6,
+        "code_license": "No license found for the Chandelier reference",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/VincentChandelier/ELiC-ReImplemetation/blob/92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/elic-chandelier.yaml",
+            "repository": "https://github.com/VincentChandelier/ELiC-ReImplemetation",
+            "license_review_revision": "92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d",
+            "implementation_revision": "92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d"
+          }
+        ],
+        "retained_notices": [
+          "LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR22-STF",
+        "method": "STF",
+        "checkpoint_count": 6,
+        "code_license": "Apache-2.0",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/Googolxx/STF/blob/bbcfe3a48f195eda1e3af4a103ae4d00b5b84331/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/stf-mse.yaml",
+            "repository": "https://github.com/Googolxx/STF",
+            "license_review_revision": "bbcfe3a48f195eda1e3af4a103ae4d00b5b84331",
+            "implementation_revision": "bbcfe3a48f195eda1e3af4a103ae4d00b5b84331",
+            "license_sources": [
+              "https://github.com/Googolxx/STF/blob/bbcfe3a48f195eda1e3af4a103ae4d00b5b84331/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Apache-2.0-LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR23-TCM",
+        "method": "TCM",
+        "checkpoint_count": 7,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/jmliu206/LIC_TCM/blob/6c6d7a364817a4c372bd210dbbcb175f9172caa0/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/tcm-large-mse-l05.yaml",
+            "repository": "https://github.com/jmliu206/LIC_TCM",
+            "license_review_revision": "6c6d7a364817a4c372bd210dbbcb175f9172caa0",
+            "implementation_revision_status": "not-recorded",
+            "license_sources": [
+              "https://github.com/jmliu206/LIC_TCM/blob/6c6d7a364817a4c372bd210dbbcb175f9172caa0/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/tcm-small.yaml",
+            "repository": "https://github.com/jmliu206/LIC_TCM",
+            "license_review_revision": "6c6d7a364817a4c372bd210dbbcb175f9172caa0",
+            "implementation_revision": "6c6d7a364817a4c372bd210dbbcb175f9172caa0",
+            "license_sources": [
+              "https://github.com/jmliu206/LIC_TCM/blob/6c6d7a364817a4c372bd210dbbcb175f9172caa0/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/TCM-LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR25-DCAE",
+        "method": "DCAE",
+        "checkpoint_count": 12,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/CVL-UESTC/DCAE/blob/e2525a00467cbc326045674c7e5e0f1d9964604b/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/dcae-mse.yaml",
+            "repository": "https://github.com/CVL-UESTC/DCAE",
+            "license_review_revision": "e2525a00467cbc326045674c7e5e0f1d9964604b",
+            "implementation_revision": "e2525a00467cbc326045674c7e5e0f1d9964604b",
+            "license_sources": [
+              "https://github.com/CVL-UESTC/DCAE/blob/e2525a00467cbc326045674c7e5e0f1d9964604b/LICENSE.txt"
+            ]
+          },
+          {
+            "config": "conf/plan/dcae-msssim.yaml",
+            "repository": "https://github.com/CVL-UESTC/DCAE",
+            "license_review_revision": "e2525a00467cbc326045674c7e5e0f1d9964604b",
+            "implementation_revision": "e2525a00467cbc326045674c7e5e0f1d9964604b",
+            "license_sources": [
+              "https://github.com/CVL-UESTC/DCAE/blob/e2525a00467cbc326045674c7e5e0f1d9964604b/LICENSE.txt"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/DCAE-LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR25-LALIC",
+        "method": "LALIC",
+        "checkpoint_count": 6,
+        "code_license": "MIT; Apache-2.0 for the Vision-RWKV-derived kernel",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/sjtu-medialab/RwkvCompress/blob/d2808464be304a956ff94687b1b0f2c1e68fe8dc/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/lalic-mse.yaml",
+            "repository": "https://github.com/sjtu-medialab/RwkvCompress",
+            "license_review_revision": "d2808464be304a956ff94687b1b0f2c1e68fe8dc",
+            "implementation_revision": "d2808464be304a956ff94687b1b0f2c1e68fe8dc",
+            "license_sources": [
+              "https://github.com/sjtu-medialab/RwkvCompress/blob/d2808464be304a956ff94687b1b0f2c1e68fe8dc/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/TCM-LICENSE",
+          "licenses/Apache-2.0-LICENSE"
+        ]
+      },
+      {
+        "id": "CVPR25-MambaIC",
+        "method": "MambaIC",
+        "checkpoint_count": 1,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://huggingface.co/AuroraZengfh/MambaIC/tree/3f584fe262a61b7d0a2b4249f95112e500ee5492",
+        "sources": [
+          {
+            "config": "conf/plan/mambaic-mse.yaml",
+            "repository": "https://github.com/AuroraZengfh/MambaIC",
+            "license_review_revision": "160c43f51cfd22f91b9782cee55b545fa8939324",
+            "implementation_revision": "160c43f51cfd22f91b9782cee55b545fa8939324"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "CVPR26-DCVC-UF-Intra",
+        "method": "DCVC-UF-Intra",
+        "checkpoint_count": 1,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/microsoft/DCVC/blob/54e88645e1b4edac0694228ab2f44ed8818e345b/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/dcvc-uf-intra-mse.yaml",
+            "repository": "https://github.com/microsoft/DCVC",
+            "license_review_revision": "54e88645e1b4edac0694228ab2f44ed8818e345b",
+            "implementation_revision": "54e88645e1b4edac0694228ab2f44ed8818e345b",
+            "license_sources": [
+              "https://github.com/microsoft/DCVC/blob/54e88645e1b4edac0694228ab2f44ed8818e345b/LICENSE.txt"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Microsoft-LICENSE",
+          "licenses/Microsoft-NOTICE"
+        ]
+      },
+      {
+        "id": "CVPR26-GLIC",
+        "method": "GLIC",
+        "checkpoint_count": 6,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/UnoC-727/GLIC/blob/53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/glic-mse.yaml",
+            "repository": "https://github.com/UnoC-727/GLIC",
+            "license_review_revision": "53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326",
+            "implementation_revision": "53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326",
+            "license_sources": [
+              "https://github.com/UnoC-727/GLIC/blob/53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "third_party/glic/LICENSE"
+        ]
+      },
+      {
+        "id": "ECCV24-WeConvene",
+        "method": "WeConvene",
+        "checkpoint_count": 6,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/fengyurenpingsheng/WeConvene/blob/7fae6c47e6841e17e4a92e7debc84ed350c0093c/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/weconvene-mse.yaml",
+            "repository": "https://github.com/fengyurenpingsheng/WeConvene",
+            "license_review_revision": "7fae6c47e6841e17e4a92e7debc84ed350c0093c",
+            "implementation_revision": "7fae6c47e6841e17e4a92e7debc84ed350c0093c"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "ICCV25-HPCM",
+        "method": "HPCM",
+        "checkpoint_count": 12,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/lyq133/LIC-HPCM/blob/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/hpcm-base-mse.yaml",
+            "repository": "https://github.com/lyq133/LIC-HPCM",
+            "license_review_revision": "d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36",
+            "implementation_revision": "d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36",
+            "license_sources": [
+              "https://github.com/lyq133/LIC-HPCM/blob/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/hpcm-base-msssim.yaml",
+            "repository": "https://github.com/lyq133/LIC-HPCM",
+            "license_review_revision": "d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36",
+            "implementation_revision": "d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36",
+            "license_sources": [
+              "https://github.com/lyq133/LIC-HPCM/blob/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "compressai/models/_hpcm_legacy/LICENSE"
+        ]
+      },
+      {
+        "id": "ICIP23-QVRF",
+        "method": "QVRF / QRAF",
+        "checkpoint_count": 1,
+        "code_license": "BSD-3-Clause-Clear-style",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/bytedance/QRAF/blob/7d8da1f7c39a193b26532e39790051b627186cd1/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/qvrf-cheng2020-discrete-mse.yaml",
+            "repository": "https://github.com/bytedance/QRAF",
+            "license_review_revision": "7d8da1f7c39a193b26532e39790051b627186cd1",
+            "implementation_revision": "7d8da1f7c39a193b26532e39790051b627186cd1",
+            "license_sources": [
+              "https://github.com/bytedance/QRAF/blob/7d8da1f7c39a193b26532e39790051b627186cd1/LICENSE",
+              "https://github.com/bytedance/QRAF/blob/7d8da1f7c39a193b26532e39790051b627186cd1/License.txt"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/QRAF-LICENSE",
+          "licenses/QRAF-NOTICE"
+        ]
+      },
+      {
+        "id": "ICIP24-pWave++",
+        "method": "pWave++",
+        "checkpoint_count": 1,
+        "code_license": "BSD-3-Clause",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/FAU-LMS/Learned-pMCTF/blob/829d3ad8bbcab72a1791994928ad3afc3806dd9b/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/pwave-plus-plus-mse-variable-rate.yaml",
+            "repository": "https://github.com/FAU-LMS/Learned-pMCTF",
+            "license_review_revision": "829d3ad8bbcab72a1791994928ad3afc3806dd9b",
+            "implementation_revision": "829d3ad8bbcab72a1791994928ad3afc3806dd9b",
+            "license_sources": [
+              "https://github.com/FAU-LMS/Learned-pMCTF/blob/829d3ad8bbcab72a1791994928ad3afc3806dd9b/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/pWave-LICENSE"
+        ]
+      },
+      {
+        "id": "ICLR18-ScaleHyperprior",
+        "method": "ScaleHyperprior",
+        "checkpoint_count": 16,
+        "code_license": "BSD-3-Clause-Clear",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://interdigitalinc.github.io/CompressAI/zoo.html",
+        "sources": [
+          {
+            "config": "conf/plan/bmshj2018-hyperprior-msssim.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/bmshj2018-hyperprior.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "LICENSE"
+        ]
+      },
+      {
+        "id": "ICLR22-Entroformer",
+        "method": "Entroformer",
+        "checkpoint_count": 9,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/damo-cv/entroformer/blob/1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/entroformer-unidirectional-mse.yaml",
+            "repository": "https://github.com/damo-cv/entroformer",
+            "license_review_revision": "1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6",
+            "implementation_revision": "1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "ICLR23-EVC",
+        "method": "EVC",
+        "checkpoint_count": 1,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/microsoft/DCVC/blob/75d9d1a8fe801015d630db8e484682afeb0eee60/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/evc-ll-mse.yaml",
+            "repository": "https://github.com/microsoft/DCVC",
+            "license_review_revision": "75d9d1a8fe801015d630db8e484682afeb0eee60",
+            "implementation_revision": "75d9d1a8fe801015d630db8e484682afeb0eee60",
+            "license_sources": [
+              "https://github.com/microsoft/DCVC/blob/75d9d1a8fe801015d630db8e484682afeb0eee60/LICENSE.txt"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Microsoft-LICENSE",
+          "licenses/Microsoft-NOTICE"
+        ]
+      },
+      {
+        "id": "ICLR24-FTIC",
+        "method": "FTIC / local FLIC name",
+        "checkpoint_count": 6,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/qingshi9974/ICLR2024-FTIC/blob/e0d488626d4744cd17bb9c6887ed64a5907fa63a/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/flic-mse.yaml",
+            "repository": "https://github.com/qingshi9974/ICLR2024-FTIC",
+            "license_review_revision": "e0d488626d4744cd17bb9c6887ed64a5907fa63a",
+            "implementation_revision": "e0d488626d4744cd17bb9c6887ed64a5907fa63a"
+          }
+        ],
+        "retained_notices": [
+          "LICENSE"
+        ]
+      },
+      {
+        "id": "ICLR25-AuxT",
+        "method": "AuxT",
+        "checkpoint_count": 6,
+        "code_license": "MIT for AuxT and TCM components",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/qingshi9974/AuxT/blob/11f9c9e2fb8d30840c8927fc36ac29efc2911f2d/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/auxt-tcm-small-mse.yaml",
+            "repository": "https://github.com/qingshi9974/AuxT",
+            "license_review_revision": "11f9c9e2fb8d30840c8927fc36ac29efc2911f2d",
+            "implementation_revision": "11f9c9e2fb8d30840c8927fc36ac29efc2911f2d",
+            "license_sources": [
+              "https://github.com/qingshi9974/AuxT/blob/11f9c9e2fb8d30840c8927fc36ac29efc2911f2d/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/AuxT-LICENSE",
+          "licenses/TCM-LICENSE"
+        ]
+      },
+      {
+        "id": "ICLR26-CMIC",
+        "method": "CMIC",
+        "checkpoint_count": 7,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/UnoC-727/CMIC/blob/3b013032928b38403cf2c10f02a764cf4f664fa4/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/cmic-mse.yaml",
+            "repository": "https://github.com/UnoC-727/CMIC",
+            "license_review_revision": "3b013032928b38403cf2c10f02a764cf4f664fa4",
+            "implementation_revision": "3b013032928b38403cf2c10f02a764cf4f664fa4"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "MM21-InvCompress",
+        "method": "InvCompress",
+        "checkpoint_count": 8,
+        "code_license": "Apache-2.0",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/xyq7/InvCompress/blob/cc68eac111a2c13579bf88871508e52de75c1950/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/invcompress-mse.yaml",
+            "repository": "https://github.com/xyq7/InvCompress",
+            "license_review_revision": "cc68eac111a2c13579bf88871508e52de75c1950",
+            "implementation_revision": "cc68eac111a2c13579bf88871508e52de75c1950",
+            "license_sources": [
+              "https://github.com/xyq7/InvCompress/blob/cc68eac111a2c13579bf88871508e52de75c1950/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Apache-2.0-LICENSE",
+          "licenses/InvCompress-NOTICE"
+        ]
+      },
+      {
+        "id": "NeurIPS18-JointAutoregressiveHyperprior",
+        "method": "JointAutoregressiveHyperprior",
+        "checkpoint_count": 16,
+        "code_license": "BSD-3-Clause-Clear",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://interdigitalinc.github.io/CompressAI/zoo.html",
+        "sources": [
+          {
+            "config": "conf/plan/mbt2018-msssim.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/mbt2018.yaml",
+            "repository": "https://github.com/InterDigitalInc/CompressAI",
+            "license_review_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "implementation_revision": "1c9e3eee83a8f4c8162d38b52f78f5b0c40de175",
+            "license_sources": [
+              "https://github.com/InterDigitalInc/CompressAI/blob/1c9e3eee83a8f4c8162d38b52f78f5b0c40de175/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "LICENSE"
+        ]
+      },
+      {
+        "id": "NeurIPS24-CCA",
+        "method": "CCA",
+        "checkpoint_count": 4,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/CVL-UESTC/CCA/blob/c7088d297dda5189d0ccc7f911fb60235dfd9cbc/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/cca-mse.yaml",
+            "repository": "https://github.com/CVL-UESTC/CCA",
+            "license_review_revision": "c7088d297dda5189d0ccc7f911fb60235dfd9cbc",
+            "implementation_revision": "c7088d297dda5189d0ccc7f911fb60235dfd9cbc",
+            "license_sources": [
+              "https://github.com/CVL-UESTC/CCA/blob/c7088d297dda5189d0ccc7f911fb60235dfd9cbc/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/CCA-LICENSE"
+        ]
+      },
+      {
+        "id": "TMM25-MSINN",
+        "method": "MSINN",
+        "checkpoint_count": 1,
+        "code_license": "No license found",
+        "code_status": "no-license-found",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/hytu99/MSINN-VRLIC/blob/ed78e3968748f9c444df0b2790f19ffe97a3d9c2/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/msinn-vrlic-anchor8-mse.yaml",
+            "repository": "https://github.com/hytu99/MSINN-VRLIC",
+            "license_review_revision": "ed78e3968748f9c444df0b2790f19ffe97a3d9c2",
+            "implementation_revision": "ed78e3968748f9c444df0b2790f19ffe97a3d9c2"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "TOMM25-DeepHQ",
+        "method": "DeepHQ",
+        "checkpoint_count": 1,
+        "code_license": "MIT for TCM; research/noncommercial grant for DeepHQ extensions",
+        "code_status": "research-noncommercial-grant-runtime-review",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/JooyoungLeeETRI/DeepHQ/blob/f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/deephq-phase3-progressive-mse.yaml",
+            "repository": "https://github.com/JooyoungLeeETRI/DeepHQ",
+            "license_review_revision": "f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4",
+            "implementation_revision": "f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4",
+            "license_sources": [
+              "https://github.com/JooyoungLeeETRI/DeepHQ/blob/f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/DeepHQ-LICENSE"
+        ],
+        "runtime_license_note": "Actual coding imports separately installed torchac 0.9.3 (GPLv3); the combined-distribution question remains open."
+      },
+      {
+        "id": "TOMM25-MLIC++",
+        "method": "MLIC++ / legacy and updated",
+        "checkpoint_count": 13,
+        "code_license": "Apache-2.0",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/mlicpp-2023-old-msssim.yaml",
+            "repository": "https://github.com/JiangWeibeta/MLIC",
+            "license_review_revision": "4aa9d2a512eb9db382172058e6c278fb0d376e17",
+            "implementation_revision": "4aa9d2a512eb9db382172058e6c278fb0d376e17",
+            "license_sources": [
+              "https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/mlicpp-2023-old.yaml",
+            "repository": "https://github.com/JiangWeibeta/MLIC",
+            "license_review_revision": "4aa9d2a512eb9db382172058e6c278fb0d376e17",
+            "implementation_revision": "4aa9d2a512eb9db382172058e6c278fb0d376e17",
+            "license_sources": [
+              "https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/mlicpp-mse-l025.yaml",
+            "repository": "https://github.com/JiangWeibeta/MLIC",
+            "license_review_revision": "4aa9d2a512eb9db382172058e6c278fb0d376e17",
+            "implementation_revision_status": "not-recorded",
+            "license_sources": [
+              "https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Apache-2.0-LICENSE"
+        ]
+      },
+      {
+        "id": "TPAMI22-iWave++",
+        "method": "iWave++",
+        "checkpoint_count": 13,
+        "code_license": "IEEE reference BSD-style; MIT for Nayuki arithmetic coding",
+        "code_status": "permissive-license-verified",
+        "weight_status": "conditional-bundled-package-license",
+        "author_weights": "https://gitlab.com/iWave/iwave/-/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model",
+        "sources": [
+          {
+            "config": "conf/plan/iwave-mse-affine.yaml",
+            "repository": "https://gitlab.com/iWave/iwave",
+            "license_review_revision": "8a5387fedddbd4418df7b57051918e6ced0f0b9c",
+            "implementation_revision": "8a5387fedddbd4418df7b57051918e6ced0f0b9c",
+            "license_sources": [
+              "https://gitlab.com/iWave/iwave/-/blob/8a5387fedddbd4418df7b57051918e6ced0f0b9c/COPYING"
+            ]
+          },
+          {
+            "config": "conf/plan/iwave-mse-nonaffine.yaml",
+            "repository": "https://gitlab.com/iWave/iwave",
+            "license_review_revision": "8a5387fedddbd4418df7b57051918e6ced0f0b9c",
+            "implementation_revision": "8a5387fedddbd4418df7b57051918e6ced0f0b9c",
+            "license_sources": [
+              "https://gitlab.com/iWave/iwave/-/blob/8a5387fedddbd4418df7b57051918e6ced0f0b9c/COPYING"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/iWave-COPYING",
+          "licenses/Nayuki-LICENSE"
+        ],
+        "weight_notice": "TPAMI22-iWave++/COPYING",
+        "weight_scope_note": "Package-scope interpretation of the bundled reference models; not an express model-specific license."
+      },
+      {
+        "id": "TPAMI24-QARV",
+        "method": "QARV",
+        "checkpoint_count": 1,
+        "code_license": "Noncommercial use statement; redistribution not specified",
+        "code_status": "noncommercial-use-redistribution-unspecified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://huggingface.co/duanzh0/my-model-weights/blob/19ae671d16d4d50db3852009a6721ba8dd59dd56/qarv_base-2022-dec-12.pt",
+        "sources": [
+          {
+            "config": "conf/plan/qarv-base-mse.yaml",
+            "repository": "https://gitlab.com/viper-purdue/qarv-release",
+            "license_review_revision": "dc058e5ff6beeede0e68a718185406aa5be4f8b5",
+            "implementation_revision": "dc058e5ff6beeede0e68a718185406aa5be4f8b5"
+          }
+        ],
+        "retained_notices": []
+      },
+      {
+        "id": "VCIP25-FlashGMM",
+        "method": "FlashGMM",
+        "checkpoint_count": 5,
+        "code_license": "BSD-3-Clause-Clear",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/tokkiwa/FlashGMM/releases/tag/weight-release",
+        "sources": [
+          {
+            "config": "conf/plan/flashgmm-cheng2020-gmmv2-mse.yaml",
+            "repository": "https://github.com/tokkiwa/FlashGMM",
+            "license_review_revision": "fe307d2d994a5abbf0c358a6e20e990c6779c67f",
+            "implementation_revision": "fe307d2d994a5abbf0c358a6e20e990c6779c67f",
+            "license_sources": [
+              "https://github.com/tokkiwa/FlashGMM/blob/fe307d2d994a5abbf0c358a6e20e990c6779c67f/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/FlashGMM-LICENSE"
+        ]
+      },
+      {
+        "id": "WACV25-EfficientPIC",
+        "method": "Efficient-PIC",
+        "checkpoint_count": 1,
+        "code_license": "MIT",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking/blob/030c416bdbb313422c04be907dd5687fab4052d9/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/efficient-pic-progressive-mse.yaml",
+            "repository": "https://github.com/EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking",
+            "license_review_revision": "030c416bdbb313422c04be907dd5687fab4052d9",
+            "implementation_revision": "030c416bdbb313422c04be907dd5687fab4052d9",
+            "license_sources": [
+              "https://github.com/EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking/blob/030c416bdbb313422c04be907dd5687fab4052d9/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/EfficientPIC-LICENSE"
+        ]
+      },
+      {
+        "id": "arXiv22-TinyLIC",
+        "method": "TinyLIC",
+        "checkpoint_count": 16,
+        "code_license": "Apache-2.0",
+        "code_status": "permissive-license-verified",
+        "weight_status": "license-scope-unconfirmed",
+        "author_weights": "https://github.com/lumingzzz/TinyLIC/blob/b9081f7c4d18fc704babeb50f68c610ccff8791e/README.md",
+        "sources": [
+          {
+            "config": "conf/plan/tinylic-mse.yaml",
+            "repository": "https://github.com/lumingzzz/TinyLIC",
+            "license_review_revision": "b9081f7c4d18fc704babeb50f68c610ccff8791e",
+            "implementation_revision": "b9081f7c4d18fc704babeb50f68c610ccff8791e",
+            "license_sources": [
+              "https://github.com/lumingzzz/TinyLIC/blob/b9081f7c4d18fc704babeb50f68c610ccff8791e/LICENSE"
+            ]
+          },
+          {
+            "config": "conf/plan/tinylic-msssim.yaml",
+            "repository": "https://github.com/lumingzzz/TinyLIC",
+            "license_review_revision": "b9081f7c4d18fc704babeb50f68c610ccff8791e",
+            "implementation_revision": "b9081f7c4d18fc704babeb50f68c610ccff8791e",
+            "license_sources": [
+              "https://github.com/lumingzzz/TinyLIC/blob/b9081f7c4d18fc704babeb50f68c610ccff8791e/LICENSE"
+            ]
+          }
+        ],
+        "retained_notices": [
+          "licenses/Apache-2.0-LICENSE",
+          "compressai/ops/_tinylic_natten/LICENSE"
+        ]
+      }
+    ]
+  }
 }

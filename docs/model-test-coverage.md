@@ -1,8 +1,57 @@
-# Model test coverage
+# Model coverage
 
-Reviewed: 2026-11-26. Covers 50 model cards: 41 with selected weights and nine awaiting compatible assets.
+Reviewed: 2026-12-03. Covers 50 model cards: 41 with selected weights and nine awaiting compatible assets.
 
 The local publication contains **202 checkpoints and 441 operating points**. All files passed fresh strict loading, tensor/metadata preservation checks and SHA-256 verification. Complete-dataset results below come from the recorded preparation-artifact evaluations. Public-format coding checks are listed separately.
+
+## Weights and redistribution
+
+The author links below identify original releases. The Hugging Face candidate
+has not been uploaded. Code-license findings do not automatically license the
+checkpoint files; unresolved scopes remain marked for confirmation.
+
+<!-- publication-coverage:start -->
+
+| Method | Checkpoints | Author weights | Code terms | Weight redistribution |
+| --- | ---: | --- | --- | --- |
+| CVPR20-Cheng2020-Attention | 12 | [Release](https://interdigitalinc.github.io/CompressAI/zoo.html) | BSD-3-Clause-Clear | Scope unconfirmed |
+| CVPR22-DPICT | 1 | [Release](https://github.com/jaehanlee-mcl/DPICT/blob/8fc9cc5bd981c7d57f37d18315a1ba6ae64615d7/README.md) | Apache-2.0 in main/post model files; remainder unresolved | Scope unconfirmed |
+| CVPR22-ELIC | 6 | [Release](https://github.com/VincentChandelier/ELiC-ReImplemetation/blob/92a9ece1e6e1a188a12dfd7a58f9b51c554f9f2d/README.md) | No license found for the Chandelier reference | Scope unconfirmed |
+| CVPR22-STF | 6 | [Release](https://github.com/Googolxx/STF/blob/bbcfe3a48f195eda1e3af4a103ae4d00b5b84331/README.md) | Apache-2.0 | Scope unconfirmed |
+| CVPR23-TCM | 7 | [Release](https://github.com/jmliu206/LIC_TCM/blob/6c6d7a364817a4c372bd210dbbcb175f9172caa0/README.md) | MIT | Scope unconfirmed |
+| CVPR25-DCAE | 12 | [Release](https://github.com/CVL-UESTC/DCAE/blob/e2525a00467cbc326045674c7e5e0f1d9964604b/README.md) | MIT | Scope unconfirmed |
+| CVPR25-LALIC | 6 | [Release](https://github.com/sjtu-medialab/RwkvCompress/blob/d2808464be304a956ff94687b1b0f2c1e68fe8dc/README.md) | MIT; Apache-2.0 for the Vision-RWKV-derived kernel | Scope unconfirmed |
+| CVPR25-MambaIC | 1 | [Release](https://huggingface.co/AuroraZengfh/MambaIC/tree/3f584fe262a61b7d0a2b4249f95112e500ee5492) | No license found | Scope unconfirmed |
+| CVPR26-DCVC-UF-Intra | 1 | [Release](https://github.com/microsoft/DCVC/blob/54e88645e1b4edac0694228ab2f44ed8818e345b/README.md) | MIT | Scope unconfirmed |
+| CVPR26-GLIC | 6 | [Release](https://github.com/UnoC-727/GLIC/blob/53e6d4e3aff5bde6abd0bf19a2c18f3d0877e326/README.md) | MIT | Scope unconfirmed |
+| ECCV24-WeConvene | 6 | [Release](https://github.com/fengyurenpingsheng/WeConvene/blob/7fae6c47e6841e17e4a92e7debc84ed350c0093c/README.md) | No license found | Scope unconfirmed |
+| ICCV25-HPCM | 12 | [Release](https://github.com/lyq133/LIC-HPCM/blob/d37e2b3dc06f0400f5b0b0527578ef4d78bf5b36/README.md) | MIT | Scope unconfirmed |
+| ICIP23-QVRF | 1 | [Release](https://github.com/bytedance/QRAF/blob/7d8da1f7c39a193b26532e39790051b627186cd1/README.md) | BSD-3-Clause-Clear-style | Scope unconfirmed |
+| ICIP24-pWave++ | 1 | [Release](https://github.com/FAU-LMS/Learned-pMCTF/blob/829d3ad8bbcab72a1791994928ad3afc3806dd9b/README.md) | BSD-3-Clause | Scope unconfirmed |
+| ICLR18-ScaleHyperprior | 16 | [Release](https://interdigitalinc.github.io/CompressAI/zoo.html) | BSD-3-Clause-Clear | Scope unconfirmed |
+| ICLR22-Entroformer | 9 | [Release](https://github.com/damo-cv/entroformer/blob/1c359bfdd8b77522bfb8adc2c157f4dfd4298ad6/README.md) | No license found | Scope unconfirmed |
+| ICLR23-EVC | 1 | [Release](https://github.com/microsoft/DCVC/blob/75d9d1a8fe801015d630db8e484682afeb0eee60/README.md) | MIT | Scope unconfirmed |
+| ICLR24-FTIC | 6 | [Release](https://github.com/qingshi9974/ICLR2024-FTIC/blob/e0d488626d4744cd17bb9c6887ed64a5907fa63a/README.md) | No license found | Scope unconfirmed |
+| ICLR25-AuxT | 6 | [Release](https://github.com/qingshi9974/AuxT/blob/11f9c9e2fb8d30840c8927fc36ac29efc2911f2d/README.md) | MIT for AuxT and TCM components | Scope unconfirmed |
+| ICLR26-CMIC | 7 | [Release](https://github.com/UnoC-727/CMIC/blob/3b013032928b38403cf2c10f02a764cf4f664fa4/README.md) | No license found | Scope unconfirmed |
+| MM21-InvCompress | 8 | [Release](https://github.com/xyq7/InvCompress/blob/cc68eac111a2c13579bf88871508e52de75c1950/README.md) | Apache-2.0 | Scope unconfirmed |
+| NeurIPS18-JointAutoregressiveHyperprior | 16 | [Release](https://interdigitalinc.github.io/CompressAI/zoo.html) | BSD-3-Clause-Clear | Scope unconfirmed |
+| NeurIPS24-CCA | 4 | [Release](https://github.com/CVL-UESTC/CCA/blob/c7088d297dda5189d0ccc7f911fb60235dfd9cbc/README.md) | MIT | Scope unconfirmed |
+| TMM25-MSINN | 1 | [Release](https://github.com/hytu99/MSINN-VRLIC/blob/ed78e3968748f9c444df0b2790f19ffe97a3d9c2/README.md) | No license found | Scope unconfirmed |
+| TOMM25-DeepHQ | 1 | [Release](https://github.com/JooyoungLeeETRI/DeepHQ/blob/f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4/README.md) | MIT for TCM; research/noncommercial grant for DeepHQ extensions | Scope unconfirmed |
+| TOMM25-MLIC++ | 13 | [Release](https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/README.md) | Apache-2.0 | Scope unconfirmed |
+| TPAMI22-iWave++ | 13 | [Release](https://gitlab.com/iWave/iwave/-/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model) | IEEE reference BSD-style; MIT for Nayuki arithmetic coding | Conditional: bundled-package terms |
+| TPAMI24-QARV | 1 | [Release](https://huggingface.co/duanzh0/my-model-weights/blob/19ae671d16d4d50db3852009a6721ba8dd59dd56/qarv_base-2022-dec-12.pt) | Noncommercial use statement; redistribution not specified | Scope unconfirmed |
+| VCIP25-FlashGMM | 5 | [Release](https://github.com/tokkiwa/FlashGMM/releases/tag/weight-release) | BSD-3-Clause-Clear | Scope unconfirmed |
+| WACV25-EfficientPIC | 1 | [Release](https://github.com/EIDOSLAB/Efficient-PIC-with-Variance-Aware-Masking/blob/030c416bdbb313422c04be907dd5687fab4052d9/README.md) | MIT | Scope unconfirmed |
+| arXiv22-TinyLIC | 16 | [Release](https://github.com/lumingzzz/TinyLIC/blob/b9081f7c4d18fc704babeb50f68c610ccff8791e/README.md) | Apache-2.0 | Scope unconfirmed |
+
+<!-- publication-coverage:end -->
+
+The iWave++ package-scope entry is conditional on the reference-package terms;
+it is not a new model-specific author grant. Retained licenses and component
+attributions are listed in [third-party notices](third-party-notices.md).
+Dataset and coding evidence below retain their original measured scope.
 
 ## Dataset coverage by configuration
 

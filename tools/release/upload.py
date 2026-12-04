@@ -49,7 +49,13 @@ def validate_release(folder: Path, expected_count: int = 202) -> list[str]:
     if actual != names:
         raise ValueError("Publication folder contains unselected checkpoints")
     cards = {p.relative_to(folder).as_posix() for p in folder.rglob("README.md")}
-    return sorted(names | cards | {"manifest.json"})
+    notice_names = {"LICENSE", "LICENSE.txt", "COPYING", "NOTICE", "NOTICE.txt"}
+    notices = {
+        p.relative_to(folder).as_posix()
+        for p in folder.rglob("*")
+        if p.is_file() and p.name in notice_names
+    }
+    return sorted(names | cards | notices | {"manifest.json"})
 
 
 def upload_private(api, folder: Path, repo_id: str, tag: str, files: list[str]):

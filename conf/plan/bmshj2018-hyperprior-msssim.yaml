@@ -20,7 +20,7 @@ card:
   implementation:
     url: https://github.com/InterDigitalInc/CompressAI
     revision: 1c9e3eee83a8f4c8162d38b52f78f5b0c40de175
-    license: BSD-3-Clause
+    license: BSD-3-Clause-Clear
     provenance: compressai-maintained-model-zoo
 
   model_profile:

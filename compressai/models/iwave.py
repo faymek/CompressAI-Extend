@@ -1,5 +1,6 @@
 # Copyright (c) 2021-2022, IEEE 1857.11 Working Group
 # All rights reserved.
+# Complete reference-software terms: licenses/iWave-COPYING.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the copyright notice, this list of

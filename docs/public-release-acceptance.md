@@ -10,7 +10,7 @@ the publication manifest.
 
 - 202 independent PyTorch state dictionaries in 31 method directories.
 - 41 model configurations and 441 model/runtime recipes.
-- 46,188,504,927 checkpoint bytes; 32 English READMEs and one manifest.
+- 46,188,504,927 checkpoint bytes; 32 English READMEs, one manifest and the iWave++ COPYING file.
 - Original 209 preparation checkpoints retained; seven superseded candidates
   remain outside the publication selection.
 
@@ -27,14 +27,14 @@ hashing. Unchanged checkpoint files retain that validation record.
 | Model-card and dispatch baseline | 54 passed |
 | Parameter counts | 50 cards, 55 constructor configurations |
 | Card-to-manifest mapping | All 441 recipes matched |
-| Source archive and wheel | Lock, packaged revision, model cards, seven JIT source files and six distinct license files checked |
+| Source archive and wheel | Lock, packaged revision, model cards, seven JIT source files and 22 retained license/notice files checked |
 | Installed-package evaluation | TCM Small actual coding and likelihood estimation on one Kodak image |
 | Entropy backends | torchac float-CDF and bundled FLIC range-coder round trips |
 
-The regression baseline comes from the runtime-guidance revision `80a252b`.
+The regression baseline comes from the runtime-guidance revision `c3c2039`.
 Subsequent documentation and packaging checks are recorded in the local candidate
 receipt. Model-specific dataset and source-comparison results are listed in the
-[test coverage table](model-test-coverage.md).
+[model coverage table](model-test-coverage.md).
 
 The source archive was built and installed with UV in a reused independent
 environment. The evaluation and DeepHQ dependency groups matched 87 locked
@@ -76,9 +76,11 @@ runtime requirements; author-source diagnostic groups remain optional.
 
 ## Remaining release work
 
-- Complete source-code and weight redistribution review. The 50-card declaration
-  inventory has 39 entries to verify, nine unclear and two restricted. See
-  [third-party notices](third-party-notices.md).
+- Resolve the permission scopes recorded in the [model coverage table](model-test-coverage.md):
+  seven method groups have no located code license; DPICT, QARV and DeepHQ have
+  the separately recorded boundaries. Weight scope is unconfirmed for 189 files;
+  13 iWave++ files have conditional reference-package coverage. Retained notices
+  alone do not resolve these questions.
 - Review the final public Git refs and files. The historical EVC download URL
   finding was matched to the author's public download script; no history has
   been rewritten.

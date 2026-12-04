@@ -63,7 +63,9 @@ def test_private_upload_refuses_public_target_or_frozen_tag(payload, state):
 def test_private_upload_verifies_inventory_then_tags_exact_commit(payload):
     root, entry = payload
     calls = []
+    (root / "Test/COPYING").write_text("Original reference-package license")
     files = validate_release(root, 1)
+    assert "Test/COPYING" in files
     siblings = [
         SimpleNamespace(
             rfilename=n,

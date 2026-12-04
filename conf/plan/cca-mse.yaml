@@ -15,7 +15,7 @@ card:
     year: 2024
 
   implementation:
-    url: https://github.com/LabShuHangGU/CCA
+    url: https://github.com/CVL-UESTC/CCA
     revision: c7088d297dda5189d0ccc7f911fb60235dfd9cbc
     license: MIT
     provenance: author-release

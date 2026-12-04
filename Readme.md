@@ -11,7 +11,7 @@ Hugging Face weights are being prepared for release. See the
 
 ## Model coverage
 
-- [Supported configurations and test coverage](docs/model-test-coverage.md)
+- [Model coverage, weights and licenses](docs/model-test-coverage.md)
 - [Measured parameter counts](docs/model-parameters.md)
 - [Evaluation results and reproduction evidence](docs/reproduction-results.md)
 

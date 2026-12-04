@@ -4,7 +4,7 @@
 
 - [Load and evaluate pretrained models](getting-started-extend.md)
 - [Model runtime dependencies](lic-runtime-environments.md)
-- [Test coverage by model](model-test-coverage.md)
+- [Model coverage, weights and licenses](model-test-coverage.md)
 - [Measured parameter counts](model-parameters.md)
 - [Evaluation results and reproduction evidence](reproduction-results.md)
 

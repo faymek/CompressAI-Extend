@@ -1,5 +1,7 @@
 # Copyright (c) 2021-2025, InterDigital Communications, Inc
 # All rights reserved.
+# Original CCA: Copyright (c) 2024 Minghao Han (MIT).
+# Full original notice: licenses/CCA-LICENSE.
 #
 # This file adapts code from https://github.com/CVL-UESTC/CCA
 # (originally distributed under the MIT License). The upstream copyright

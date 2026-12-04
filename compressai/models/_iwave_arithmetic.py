@@ -1,5 +1,6 @@
 # Copyright (c) 2018 Project Nayuki
 # SPDX-License-Identifier: MIT
+# Complete source notice: licenses/Nayuki-LICENSE.
 
 """Small in-memory adaptation of iWave's embedded Nayuki arithmetic coder.
 

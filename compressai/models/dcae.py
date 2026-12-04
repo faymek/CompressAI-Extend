@@ -1,3 +1,6 @@
+# Original DCAE: Copyright (c) 2025 Jingbo Lu (MIT).
+# Full original notice: licenses/DCAE-LICENSE.
+
 """DCAE (Dictionary-based Channel-wise Auto-regressive Entropy) model.
 
 J. Lu, L. Zhang, X. Zhou, M. Li, W. Li, S. Gu, "Learned Image Compression

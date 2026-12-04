@@ -93,7 +93,42 @@ def parameter_text(points):
     return "; ".join(one(p) for p in points)
 
 
+def write_coverage(methods):
+    path = ROOT / "docs/model-test-coverage.md"
+    if not path.exists() or not methods:
+        return
+    rows = [
+        "| Method | Checkpoints | Author weights | Code terms | Weight redistribution |",
+        "| --- | ---: | --- | --- | --- |",
+    ]
+    for method in methods.values():
+        weight_terms = (
+            "Conditional: bundled-package terms"
+            if method["weight_status"] == "conditional-bundled-package-license"
+            else "Scope unconfirmed"
+        )
+        rows.append(
+            f"| {cell(method['id'])} | {method['checkpoint_count']} | "
+            f"[Release]({method['author_weights']}) | "
+            f"{cell(method['code_license'])} | {weight_terms} |"
+        )
+    text = re.sub(
+        r"(?<=<!-- publication-coverage:start -->).*?(?=<!-- publication-coverage:end -->)",
+        "\n\n" + "\n".join(rows) + "\n\n",
+        path.read_text(),
+        flags=re.S,
+    )
+    path.write_text(text)
+
+
 def write_readmes():
+    coverage_path = ROOT / "docs/model-test-coverage.json"
+    coverage = json.loads(coverage_path.read_text()) if coverage_path.exists() else {}
+    reviews = {
+        method["id"]: method
+        for method in coverage.get("redistribution_review", {}).get("methods", [])
+    }
+    write_coverage(reviews)
     output = ROOT / "weight-release"
     release_path = output / "manifest.json"
     release_metadata = (
@@ -412,22 +447,38 @@ def write_readmes():
                 return "MIT"
             return declaration
 
-        if family == "deephq":
-            licenses = ["Research and non-commercial use only"]
+        review = reviews.get(folder)
         lines += ["", "## License", ""]
-        if licenses:
-            lines.append(
-                "Source code: "
-                + "; ".join(license_name(value) for value in licenses)
-                + "."
-            )
-        if codes:
-            lines += ["", f"Weight terms: see the [author release]({codes[0]})."]
+        if review:
+            lines.append("Source code: " + review["code_license"] + ".")
+            lines += [
+                "",
+                f"Original weights: [author release]({review['author_weights']}).",
+            ]
+            if review["weight_status"] == "conditional-bundled-package-license":
+                lines += [
+                    "",
+                    "Weight redistribution: conditional on the reference-package "
+                    "[COPYING](COPYING) terms; no separate model-specific grant was found.",
+                ]
+            else:
+                lines += ["", "Weight redistribution: license scope unconfirmed."]
+            if review.get("runtime_license_note"):
+                lines += ["", review["runtime_license_note"]]
+        else:
+            if licenses:
+                lines.append(
+                    "Source code: " + "; ".join(license_name(v) for v in licenses) + "."
+                )
+            if codes:
+                lines += ["", f"Weight terms: see the [author release]({codes[0]})."]
         lines.append("")
         (output / folder / "README.md").write_text(
             re.sub(r"\n{3,}", "\n\n", "\n".join(lines))
         )
     root_lines += [
+        "",
+        "Hugging Face upload is pending.",
         "",
         "## Usage",
         "",

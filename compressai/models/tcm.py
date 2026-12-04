@@ -1,5 +1,8 @@
 # Copyright (c) 2021-2025, InterDigital Communications, Inc
 # All rights reserved.
+# Original TCM: Copyright (c) 2023 jmliu206 (MIT).
+# AuxT: Copyright (c) 2025 han (MIT).
+# Full original notices: licenses/TCM-LICENSE and licenses/AuxT-LICENSE.
 #
 # This file adapts code from https://github.com/jmliu206/LIC_TCM
 # (originally distributed under the MIT License). The upstream copyright

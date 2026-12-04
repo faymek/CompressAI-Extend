@@ -13,7 +13,7 @@ card:
   curve_metric: psnr
   paper: https://doi.org/10.1109/TPAMI.2020.3026003
   implementation:
-    url: https://github.com/iWave/iwave
+    url: https://gitlab.com/iWave/iwave
     revision: 8a5387fedddbd4418df7b57051918e6ced0f0b9c
     license: BSD-style-reference-software-third-party-and-patent-notice-retained
     provenance: official-author-reference-software-in-repository-mse-checkpoints
@@ -148,7 +148,7 @@ multi_run:
 prepare:
   _defaults:
     source:
-      url: https://github.com/iWave/iwave/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model
+      url: https://gitlab.com/iWave/iwave/-/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model
       state_dict_key: state_dict
       weights_only: true
     load: {strict: true}
