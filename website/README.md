@@ -14,6 +14,8 @@ log rate over the curves' overlapping PSNR interval, without extrapolation.
 Negative percentages indicate rate savings against VTM. Missing curves and
 single-point results display a dash. The reference file, its SHA-256 and
 each comparison's PSNR interval are retained in the catalog.
+The Kodak / PSNR / VTM context appears once above both layouts; cards retain
+the configuration name when it differs from the method name.
 Methods with recorded curves also offer an R-D entry.
 One badge describes the displayed configuration: Evaluated (accepted recorded
 benchmark), Partial (some operating points evaluated), Needs review (diagnostic
@@ -34,7 +36,8 @@ licenses and evaluation metadata remain in the source catalog and model document
   compact rows with a fixed header and a pinned method column.
 - Select table rows and open Compare R-D. Selections survive filtering,
   searching, view changes and reloads; chips remove individual methods.
-  Comparisons open on Kodak MSE actual-coding measurements. Different rate
+  Clearing the selection keeps the current layout and browsing position.
+  Comparisons open on Kodak MSE PSNR actual-coding measurements. Different rate
   definitions are selected separately, preserving the explorer's accounting.
 - Copy link shares the current comparison, including dataset, objective,
   metric and chosen curves. If clipboard access is unavailable, a selected
@@ -43,18 +46,31 @@ licenses and evaluation metadata remain in the source catalog and model document
 Gallery layout, filters, sorting and selections are kept in the URL.
 Browser back/forward restores that state. Paper, Code and individual R-D
 entries remain available in both layouts.
+Returning from a curve restores the gallery's scroll position. Opening a new
+comparison starts at the plot; the keyboard skip link stays in the active view.
 
 Publication order uses the paper's formal date, independently of checkpoint
 folder names; date precision is retained when only a year or month is known.
-Dataset changes preserve compatible selections and method styles.
+Dataset and rate changes retain selected methods, including those without
+results in the current view, so switching back restores them. Changing the
+training objective follows the same named configuration when a unique
+counterpart exists. Unavailable results stay empty without selecting other
+methods automatically. Method styles remain stable.
 Rate accounting follows the chosen model automatically: entropy payload by
 default, with full-file measurements kept separate. Mobile plots use
 their actual available width, with additional plot settings under Plot options.
-Selected curves have a legend beside the plot; mobile cards show full titles.
+Selected curves have a legend beside the plot; long mobile legends scroll
+within a bounded area. Mobile cards show full titles.
 Mouse hover follows the nearest point across the plotting area and clears on
 exit. Touch taps select nearby points; keyboard focus shows the same readout.
+Point details appear in a bounded overlay without reserving blank space or
+moving the plot. Display names match the gallery, including baseline models.
+Escape dismisses the point readout.
+The chart has one Tab stop. Left/Right browse operating points, Home/End
+reach the first/last point, and Tab leaves the chart.
 The Methods search filters the selection list without redrawing the chart or
-removing selected curves. Select matches adds only the search results;
+removing selected curves. All query words match independently, including
+publication names and years. Select matches adds only the search results;
 Clear all clears the comparison. The search is kept in the URL.
 Export data (CSV) downloads the selected methods and operating points with
 dataset, objective, coding protocol, rate, PSNR, MS-SSIM and image counts.

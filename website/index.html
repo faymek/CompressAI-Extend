@@ -18,7 +18,7 @@
         </nav>
       </div>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <div class="overview" data-overview>
         <div class="intro"><h1>Model gallery</h1></div>
       </div>
@@ -29,16 +29,16 @@
           <label>Status<select id="status"><option value="">All statuses</option><option value="evaluated">Evaluated</option><option value="partial">Partial</option><option value="review">Needs review</option><option value="weights">No weights</option></select></label>
           <button id="reset" class="button quiet">Reset</button>
         </div>
-        <div class="list-heading"><span id="result-count" aria-live="polite"></span><input id="layout" type="hidden" value="cards" /><div class="gallery-tools"><div class="layout-toggle" role="group" aria-label="Gallery view"><button data-layout="cards" aria-pressed="true">Cards</button><button data-layout="table" aria-pressed="false">Table</button></div><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="bd-rate">Lower BD-rate</option><option value="parameters">Fewer params</option></select></label></div></div>
+        <div class="list-heading"><div class="gallery-summary"><span id="result-count" aria-live="polite"></span><span id="measurement-context">Kodak · PSNR · vs VTM</span></div><input id="layout" type="hidden" value="cards" /><div class="gallery-tools"><div class="layout-toggle" role="group" aria-label="Gallery view"><button data-layout="cards" aria-pressed="true">Cards</button><button data-layout="table" aria-pressed="false">Table</button></div><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="bd-rate">Lower BD-rate</option><option value="parameters">Fewer params</option></select></label></div></div>
         <div id="cards" class="cards"></div>
         <div id="model-table-wrap" class="table-wrap" role="region" aria-label="Methods table" tabindex="0" hidden>
-          <table class="model-table"><caption>Kodak · PSNR · vs VTM</caption><thead><tr><th scope="col">Compare</th><th scope="col">Method</th><th scope="col">Publication</th><th scope="col">Status</th><th scope="col">BD-rate</th><th scope="col">Parameters</th><th scope="col">Links</th></tr></thead><tbody id="model-rows"></tbody></table>
+          <table class="model-table" aria-label="Methods, Kodak PSNR BD-rate versus VTM and parameters"><thead><tr><th scope="col">Compare</th><th scope="col">Method</th><th scope="col">Publication</th><th scope="col">Status</th><th scope="col">BD-rate</th><th scope="col">Parameters</th><th scope="col">Links</th></tr></thead><tbody id="model-rows"></tbody></table>
         </div>
         <div id="no-models" class="empty-state" hidden><strong>No matches</strong><button id="empty-reset" class="button secondary">Clear filters</button></div>
       </section>
 
       <section id="benchmark" class="view" hidden aria-labelledby="explorer-heading">
-        <div class="section-top"><div><h1 id="explorer-heading">R-D explorer</h1></div><div class="explorer-actions"><button id="copy-link" class="button secondary">Copy link</button><button id="download-csv" class="button secondary">Export data (CSV)</button></div></div><input id="comparison-url" aria-label="Comparison link" readonly hidden />
+        <div class="section-top"><div><h1 id="explorer-heading" tabindex="-1">R-D explorer</h1></div><div class="explorer-actions"><button id="copy-link" class="button secondary">Copy link</button><button id="download-csv" class="button secondary">Export data (CSV)</button></div></div><input id="comparison-url" aria-label="Comparison link" readonly hidden />
         <div class="curve-controls">
           <label>Dataset<select id="dataset"></select></label>
           <label>Objective<select id="curve-objective"></select></label>

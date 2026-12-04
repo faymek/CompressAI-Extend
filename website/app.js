@@ -10,8 +10,11 @@ const methodNames = {
 const galleryControls = ["search", "status", "sort"];
 const curveControls = ["dataset", "curve-objective", "metric", "rate", "method-search"];
 let catalog, methodGroups, urlDefaults, codingProtocol = "entropy-payload", rows = [], selected = new Set(), picked = new Set(), colors = new Map(), patterns = new Map(), lastChartWidth = 0;
+let currentView = null;
+let dismissPoint = () => {};
+const scrollPositions = new Map();
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-const family = (m) => names[m.id] || m.method || m.family.toUpperCase().replace(/-/g, " ");
+const family = (m) => names[m.id] || methodNames[m.method] || m.method || m.family.toUpperCase().replace(/-/g, " ");
 const methodName = (m) => methodNames[m.method] || m.method;
 const color = (m) => colors.get(m.publicationGroup || m.family);
 const pattern = (m) => patterns.get(m.id);
@@ -41,10 +44,15 @@ function remember() {
   if (codingProtocol === "entropy-payload") url.searchParams.delete("protocol");
   else url.searchParams.set("protocol",codingProtocol);
   history.replaceState(null, "", url);
+  if (!$("comparison-url").hidden) $("comparison-url").value = url.href;
 }
 function showView() {
+  $("comparison-url").hidden = true;
   const requested = location.hash.slice(1);
   const view = ["models", "benchmark"].includes(requested) ? requested : "models";
+  const changed = currentView !== view;
+  if (changed && currentView) scrollPositions.set(currentView,window.scrollY);
+  currentView = view;
   for (const id of ["models", "benchmark"]) $(id).hidden = id !== view;
   document.querySelector("[data-overview]").hidden = view !== "models";
   document.querySelectorAll("[data-view]").forEach((a) => {
@@ -52,8 +60,10 @@ function showView() {
     else a.removeAttribute("aria-current");
   });
   updateComparison();
-  window.scrollTo({top:0, behavior:"instant"});
-  if (view === "benchmark") requestAnimationFrame(draw);
+  requestAnimationFrame(() => {
+    if (view === "benchmark") draw();
+    if (changed) window.scrollTo({top:scrollPositions.get(view) || 0,behavior:"instant"});
+  });
 }
 function restoreURL() {
   const params = new URL(location.href).searchParams;
@@ -72,6 +82,9 @@ function restoreURL() {
 function resetGallery() {
   galleryControls.forEach((id) => $(id).value = id === "sort" ? "newest" : "");
   renderCards(); remember();
+}
+function focusGalleryLayout() {
+  document.querySelector(`[data-layout="${$("layout").value}"]`).focus({preventScroll:true});
 }
 function presentation(group) {
   const scored = group.models.find((m) => m.bdRate);
@@ -121,12 +134,12 @@ function cardMarkup(group) {
   const parameters = parameterText(parameterModels);
   const [status, statusLabel] = evaluationStatus(m);
   const value = m.bdRate?.percent;
-  const variant = m.bdRate && family(m) !== methodName(m) ? `${family(m)} · ` : "";
+  const variant = family(m) !== methodName(m) ? family(m) : "";
   return `<article class="card" data-method="${esc(group.key)}" data-model="${esc(m.id)}">
     <div class="card-heading"><h3 class="family">${esc(methodName(m))}</h3><div class="card-meta"><span class="publication">${esc(m.release)}</span><span class="status-badge status-${status}">${statusLabel}</span></div></div>
     <p class="paper-title">${esc(m.paperTitle)}</p>
     <div class="card-performance">
-      <p class="measurement-context">Kodak · ${esc(variant)}PSNR · vs ${esc(catalog.bdRateReference.name)}</p>
+      ${variant ? `<p class="measurement-variant">${esc(variant)}</p>` : ""}
       <dl class="card-metrics">
         <div><dt>BD-rate</dt><dd class="bd-rate ${Number.isFinite(value) ? value < 0 ? "savings" : "increase" : "unavailable"}">${Number.isFinite(value) ? `${value > 0 ? "+" : ""}${value.toFixed(2)}<span>%</span>` : "—"}</dd></div>
         ${parameters ? `<div class="parameter-metric"><dt>Parameters</dt><dd class="${parameters.includes("–") ? "parameter-range" : ""}">${esc(parameters)}<span>M</span></dd></div>` : ""}
@@ -148,6 +161,7 @@ function tableMarkup(group) {
 function renderCards() {
   const visible = galleryGroups(), layout = $("layout").value;
   $("result-count").textContent = `${visible.length} ${visible.length === 1 ? "method" : "methods"}`;
+  $("measurement-context").hidden = !visible.length;
   $("no-models").hidden = visible.length > 0;
   $("cards").hidden = layout !== "cards" || !visible.length;
   $("model-table-wrap").hidden = layout !== "table" || !visible.length;
@@ -175,16 +189,19 @@ function updateComparison() {
 }
 function openComparison(models) {
   if (!models.length) return;
+  scrollPositions.set("benchmark",0);
   const curve = kodakCurve(models[0]) || models[0].curves[0];
   $("dataset").value = curve.dataset;
   $("curve-objective").value = models[0].objective;
   $("rate").value = "bpp";
+  $("metric").value = "psnr";
   syncProtocol(curve.protocol);
   $("method-search").value = "";
   selected = new Set(models.map((m) => m.id));
   renderExplorer(); remember();
   if (location.hash !== "#benchmark") location.hash = "benchmark";
   else showView();
+  requestAnimationFrame(() => $("explorer-heading").focus({preventScroll:true}));
 }
 function openCurve(model) {openComparison([model]);}
 async function copyLink() {
@@ -202,10 +219,10 @@ async function copyLink() {
     $("comparison-url").focus(); $("comparison-url").select();
   }
 }
-function matchingCurve(m) {
+function matchingCurve(m, protocol = codingProtocol) {
   if (m.objective !== $("curve-objective").value) return undefined;
   return m.curves.find((c) => c.dataset === $("dataset").value &&
-    c.protocol === codingProtocol &&
+    (protocol === null || c.protocol === protocol) &&
     ($("rate").value !== "estimated_bpp" || c.points.every((p) => Number.isFinite(p.estimated_bpp))));
 }
 function syncProtocol(preferred = codingProtocol) {
@@ -218,19 +235,29 @@ function syncProtocol(preferred = codingProtocol) {
 }
 function eligible() {return catalog.models.filter((m) => matchingCurve(m));}
 function filterMethods() {
-  const query = $("method-search").value.trim().toLowerCase();
+  const terms = $("method-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const options = [...$("curve-models").querySelectorAll(".curve-option")];
-  options.forEach((option) => option.hidden = !option.dataset.search.includes(query));
+  options.forEach((option) => option.hidden = !terms.every((term) => option.dataset.search.includes(term)));
   const visible = options.filter((option) => !option.hidden).length;
   $("no-methods").hidden = visible > 0 || options.length === 0;
-  $("select-all").textContent = query ? "Select matches" : "Select all";
+  $("select-all").textContent = terms.length ? "Select matches" : "Select all";
   $("select-all").disabled = visible === 0;
 }
 function renderExplorer(contextChanged = false) {
-  const available = eligible(), hadSelection = selected.size > 0;
-  selected = new Set([...selected].filter((id) => available.some((m) => m.id === id)));
-  if (contextChanged && hadSelection && selected.size === 0) selected = new Set(available.slice(0,4).map((m) => m.id));
-  $("curve-models").innerHTML = available.map((m) => `<label class="curve-option" data-search="${esc(`${family(m)} ${m.id} ${m.name} ${m.paperTitle || ""}`.toLowerCase())}"><input type="checkbox" value="${esc(m.id)}" ${selected.has(m.id) ? "checked" : ""}><svg class="swatch" viewBox="0 0 18 8" aria-hidden="true"><line x1="0" x2="18" y1="4" y2="4" stroke="${color(m)}" stroke-width="3" stroke-dasharray="${pattern(m)}"/></svg><span>${esc(family(m))}</span></label>`).join("") || "<p>No curves for this selection.</p>";
+  selected = new Set([...selected].flatMap((id) => {
+    const previous = catalog.models.find((m) => m.id === id && m.curves.length);
+    if (!previous) return [];
+    if (!contextChanged || previous.objective === $("curve-objective").value) return [id];
+    const counterparts = catalog.models.filter((m) => m.curves.length && m.objective === $("curve-objective").value &&
+      m.publicationGroup === previous.publicationGroup && family(m) === family(previous));
+    return [counterparts.length === 1 ? counterparts[0].id : id];
+  }));
+  let available = eligible();
+  if (contextChanged && !available.some((m) => selected.has(m.id))) {
+    const remaining = catalog.models.find((m) => selected.has(m.id) && matchingCurve(m,null));
+    if (remaining) {syncProtocol(matchingCurve(remaining,null).protocol); available = eligible();}
+  }
+  $("curve-models").innerHTML = available.map((m) => `<label class="curve-option" data-search="${esc(`${family(m)} ${m.id} ${m.name} ${m.release} ${m.paperTitle || ""}`.toLowerCase())}"><input type="checkbox" value="${esc(m.id)}" ${selected.has(m.id) ? "checked" : ""}><svg class="swatch" viewBox="0 0 18 8" aria-hidden="true"><line x1="0" x2="18" y1="4" y2="4" stroke="${color(m)}" stroke-width="3" stroke-dasharray="${pattern(m)}"/></svg><span>${esc(family(m))}</span></label>`).join("") || "<p>No curves for this selection.</p>";
   filterMethods();
   $("curve-models").querySelectorAll("input").forEach((input) => input.addEventListener("change", () => {
     input.checked ? selected.add(input.value) : selected.delete(input.value);
@@ -239,17 +266,18 @@ function renderExplorer(contextChanged = false) {
   draw();
 }
 function draw() {
+  dismissPoint = () => {};
   const models = eligible().filter((m) => selected.has(m.id)), metric = $("metric").value, rate = $("rate").value;
   const curves = models.map((m) => ({m, points:matchingCurve(m).points, color:color(m)}));
   $("chart-legend").innerHTML = curves.map(({m, color}) => `<span><svg class="swatch" viewBox="0 0 18 8" aria-hidden="true"><line x1="0" x2="18" y1="4" y2="4" stroke="${color}" stroke-width="3" stroke-dasharray="${pattern(m)}"/></svg>${esc(family(m))}</span>`).join("");
   rows = curves.flatMap((c) => c.points.map((p) => ({...p, method:family(c.m), id:c.m.id})));
-  $("selection-count").textContent = `${models.length} selected`;
+  $("selection-count").textContent = models.length === selected.size ? `${models.length} selected` : `${models.length} of ${selected.size} shown`;
   $("chart-title").textContent = $("dataset").value;
   $("chart-caption").textContent = rate === "estimated_bpp" ? "Estimated rate" : codingProtocol === "entropy-payload" ? "Entropy payload" : "Full-file rate";
   $("point-detail").textContent = "";
   $("download-csv").disabled = !rows.length;
   $("chart").classList.toggle("is-empty",!rows.length);
-  if (!rows.length) {$("chart").textContent = "Select a method"; return;}
+  if (!rows.length) {$("chart").textContent = selected.size ? "No results for the selected methods in this view." : "Select a method"; return;}
   const measuredWidth = $("chart").clientWidth;
   if (!measuredWidth || $("benchmark").hidden) return;
   lastChartWidth = measuredWidth;
@@ -280,12 +308,13 @@ function draw() {
     points.forEach((p) => {
       const index = rows.findIndex((r) => r.id === c.m.id && r.label === p.label);
       const label = `${family(c.m)}, ${p.operatingPoint || p.label}: ${p[rate].toFixed(6)} bpp, ${p.psnr.toFixed(4)} dB, MS-SSIM ${p.ms_ssim.toFixed(6)}, ${p.images} images${p.rateWarning ? "; accepted estimated/actual rate difference" : ""}`;
-      svg += `<g class="plot-point" tabindex="0" role="button" aria-label="${esc(label)}" data-point="${index}" transform="translate(${x(p[rate])} ${y(p[metric])})" style="color:${c.color}"><circle class="point-hit" r="14" fill="transparent"/><circle class="point-dot" r="4" fill="white" stroke="${c.color}" stroke-width="2"/></g>`;
+      svg += `<g class="plot-point" tabindex="-1" role="button" aria-label="${esc(label)}" data-point="${index}" transform="translate(${x(p[rate])} ${y(p[metric])})" style="color:${c.color}"><circle class="point-hit" r="14" fill="transparent"/><circle class="point-dot" r="4" fill="white" stroke="${c.color}" stroke-width="2"/></g>`;
     });
   });
   $("chart").innerHTML = svg+"</svg>";
   const plotted = [...$("chart").querySelectorAll("[data-point]")];
-  let activePoint = null;
+  let activePoint = null, tabStop = plotted[0];
+  tabStop?.setAttribute("tabindex","0");
   const showPoint = (point) => {
     if (point === activePoint) return;
     activePoint?.classList.remove("is-active");
@@ -294,12 +323,36 @@ function draw() {
     if (point) {
       const row = rows[Number(point.dataset.point)];
       $("point-detail").innerHTML = `<strong>${esc(row.method)} · ${esc(row.operatingPoint || row.label)}</strong> <span>${row[rate].toFixed(4)} bpp · ${metric === "psnr" ? `${row.psnr.toFixed(2)} dB` : `MS-SSIM ${row.ms_ssim.toFixed(6)}`}${row.rateWarning ? " · Rate difference" : ""}</span>`;
+      const panel = $("point-detail").offsetParent.getBoundingClientRect(), target = point.getBoundingClientRect();
+      const detail = $("point-detail").getBoundingClientRect();
+      const px = target.x + target.width/2 - panel.x, py = target.y + target.height/2 - panel.y;
+      const left = Math.max(12,Math.min(px + 16,panel.width - detail.width - 12));
+      const above = py - detail.height - 16;
+      const top = Math.max(12,Math.min(above >= 12 ? above : py + 16,panel.height - detail.height - 12));
+      $("point-detail").style.left = `${left}px`;
+      $("point-detail").style.top = `${top}px`;
     } else $("point-detail").textContent = "";
   };
+  dismissPoint = () => showPoint(null);
   plotted.forEach((point) => {
-    const show = () => showPoint(point);
+    const show = () => {
+      if (tabStop !== point) {
+        tabStop?.setAttribute("tabindex","-1");
+        point.setAttribute("tabindex","0");
+        tabStop = point;
+      }
+      showPoint(point);
+    };
     point.addEventListener("focus",show);
-    point.addEventListener("keydown",(e) => {if (e.key === "Enter" || e.key === " ") {e.preventDefault(); show();}});
+    point.addEventListener("blur",() => {if (activePoint === point) showPoint(null);});
+    point.addEventListener("keydown",(e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const index = plotted.indexOf(point);
+      const target = e.key === "Home" ? plotted[0] : e.key === "End" ? plotted.at(-1) :
+        e.key === "ArrowLeft" ? plotted[Math.max(0,index-1)] : e.key === "ArrowRight" ? plotted[Math.min(plotted.length-1,index+1)] : null;
+      if (target) {e.preventDefault(); target.focus(); showPoint(target);}
+      else if (e.key === "Enter" || e.key === " ") {e.preventDefault(); show();}
+    });
   });
   // Mouse hover follows the nearest point throughout the plot, without gaps
   // between hit circles. Touch taps keep a bounded target for intentional picks.
@@ -349,6 +402,11 @@ async function init() {
     const grouped = new Map();
     catalog.models.forEach((m) => {if (!grouped.has(m.method)) grouped.set(m.method,[]); grouped.get(m.method).push(m);});
     methodGroups = [...grouped].map(([key,models]) => ({key,models}));
+    document.querySelector(".skip-link").addEventListener("click",(event) => {
+      event.preventDefault();
+      $("main").focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:"instant"});
+    });
     $("models").addEventListener("click",(event) => {
       const button = event.target.closest("[data-compare]");
       if (button) openCurve(catalog.models.find((m) => m.id === button.dataset.compare));
@@ -371,9 +429,9 @@ async function init() {
       if (!button) return;
       picked.delete(button.dataset.removePick); updateComparison(); remember();
       if (picked.size) $("open-comparison").focus();
-      else document.querySelector('[data-layout="table"]').focus();
+      else focusGalleryLayout();
     });
-    $("clear-picks").addEventListener("click",() => {picked.clear(); updateComparison(); remember(); document.querySelector('[data-layout="table"]').focus();});
+    $("clear-picks").addEventListener("click",() => {picked.clear(); updateComparison(); remember(); focusGalleryLayout();});
     $("open-comparison").addEventListener("click",() => openComparison([...picked].map((id) => catalog.models.find((m) => m.id === id))));
     $("copy-link").addEventListener("click",copyLink);
     $("reset").addEventListener("click",resetGallery); $("empty-reset").addEventListener("click",resetGallery);
@@ -387,6 +445,7 @@ async function init() {
     $("select-all").addEventListener("click",() => {$("curve-models").querySelectorAll(".curve-option:not([hidden]) input").forEach((input) => selected.add(input.value)); renderExplorer(); remember();});
     $("clear-curves").addEventListener("click",() => {selected.clear(); renderExplorer(); remember();});
     $("download-csv").addEventListener("click",exportCSV);
+    document.addEventListener("keydown",(event) => {if (event.key === "Escape") dismissPoint();});
     window.addEventListener("hashchange",showView);
     window.addEventListener("popstate",() => {restoreURL(); renderCards(); renderExplorer(); showView();});
     new ResizeObserver(([entry]) => {
