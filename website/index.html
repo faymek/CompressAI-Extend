@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Learned image compression models, author weights and recorded rate–distortion curves in CompressAI-Extend." />
+    <title>CompressAI-Extend · Model Gallery</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#models" aria-label="CompressAI-Extend home"><span class="brand-icon">C<span>+</span></span><span>CompressAI<span class="light">-Extend</span></span></a>
+        <nav aria-label="Main">
+          <a href="#models" data-view="models">Model gallery</a>
+          <a href="#benchmark" data-view="benchmark">R-D explorer</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <div class="overview" data-overview>
+        <div class="intro"><h1>Model gallery</h1></div>
+        <div class="stats" aria-label="Catalog overview">
+          <div><strong id="stat-models">—</strong><span>Methods with weights</span></div>
+          <div><strong id="stat-datasets">—</strong><span>Checkpoints</span></div>
+          <div><strong id="stat-operating-points">—</strong><span>Operating points</span></div>
+          <div><strong id="stat-points">—</strong><span>With curves</span></div>
+        </div>
+      </div>
+
+      <section id="models" class="view" aria-label="Model configurations">
+        <div class="filters">
+          <label class="search">Search<input id="search" type="search" placeholder="Method, title or publication" /></label>
+          <label>Objective<select id="objective"><option value="">All objectives</option></select></label>
+          <label>R-D data<select id="evidence"><option value="">All</option><option value="verified">With curves</option><option value="unverified">No curves</option></select></label>
+          <button id="toggle-filters" class="button secondary" aria-expanded="false" aria-controls="advanced-filters">More filters</button>
+          <button id="reset" class="button quiet">Reset</button>
+          <div id="advanced-filters" class="advanced-filters" hidden>
+            <label>Weights<select id="weights-filter"><option value="">All</option><option value="local">With weights</option><option value="waiting">No weights</option></select></label>
+            <label>Code license<select id="license-filter"><option value="">All terms</option><option value="permissive">Permissive</option><option value="restricted">Noncommercial / restricted</option><option value="unresolved">Unspecified / unreviewed</option></select></label>
+          </div>
+        </div>
+        <div class="list-heading"><span id="result-count" aria-live="polite"></span><label class="sort-control"><span>Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option></select></label></div>
+        <div id="cards" class="cards"></div>
+        <div id="no-models" class="empty-state" hidden><strong>No matches</strong><button id="empty-reset" class="button secondary">Clear filters</button></div>
+      </section>
+
+      <section id="benchmark" class="view" hidden aria-labelledby="explorer-heading">
+        <div class="section-top"><div><h1 id="explorer-heading">R-D explorer</h1></div><button id="download-csv" class="button secondary">Export data (CSV)</button></div>
+        <div class="curve-controls">
+          <label>Dataset<select id="dataset"></select></label>
+          <label>Objective<select id="curve-objective"></select></label>
+          <button id="toggle-chart-options" class="text-button chart-options-button" aria-expanded="false" aria-controls="advanced-chart">Plot options</button>
+          <div id="advanced-chart" class="advanced-chart">
+            <label>Metric<select id="metric"><option value="psnr">PSNR (dB)</option><option value="ms_ssim">MS-SSIM</option></select></label>
+            <label>Rate<select id="rate"><option value="bpp">Actual coding</option><option value="estimated_bpp">Estimated rate</option></select></label>
+          </div>
+        </div>
+        <div class="explorer">
+          <aside aria-label="Curve selection"><div class="legend-heading"><strong>Methods</strong><span id="selection-count"></span></div><input id="method-search" type="search" placeholder="Search methods…" aria-label="Search methods" aria-controls="curve-models" /><div class="selection-actions"><button id="select-all" class="text-button">Select all</button><button id="clear-curves" class="text-button">Clear all</button></div><div id="curve-models"></div><p id="no-methods" hidden>No matching methods.</p></aside>
+          <div class="chart-panel"><div class="chart-heading"><strong id="chart-title">Loading measurements…</strong><span id="chart-caption"></span></div><div id="chart-legend" aria-label="Selected curves"></div><div id="chart" role="region" aria-label="Interactive rate distortion chart"></div><div id="point-detail" role="status"></div></div>
+        </div>
+      </section>
+
+      <div id="error" role="alert" hidden></div>
+    </main>
+    <footer><span>Built on CompressAI</span></footer>
+    <script src="app.js" defer></script>
+  </body>
+</html>
