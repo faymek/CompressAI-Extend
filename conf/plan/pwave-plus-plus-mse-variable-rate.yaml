@@ -28,13 +28,13 @@ card:
     parameters: 31490468
 
   reproduction:
-    status: candidate
+    status: integrated
     reference_type: author-source-fixed-cuda-forward-diagnostic-and-paper-protocol
     reference_protocol: "The author image path uses RGB channels as a batch of independent 0–255 single-channel transforms, right/bottom zero pads to 64, applies four learned lifting levels, and uses a 16-byte author container header. Its published pWave++ discussion reports a speed/RD trade-off against iWave++; target standard bpp excludes header syntax under this repository's research convention."
     source_equivalence: "Diagnostic only: fixed CUDA 64×64 q10 source/target released-forward graph matches x_hat and bpp exactly after direct raw strict load. Standard estimate uses decoder-equivalent LL materialization so actual/estimate quality is tested under one target coding contract."
-    standard_batch: {status: pending, result: null, sha256: null, records: null}
-    integrated_points: []
-    remaining_points: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20]
+    standard_batch: {status: passed, result: results/pwave-plus-plus-mse-variable-rate.json, sha256: a758eaa5920839b6d74df8c5bc26f6f47d18b7090e08df03d2c86aa97486533b, records: 6930}
+    integrated_points: [q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18, q19, q20]
+    remaining_points: []
 
 model:
   type: compressai.models.pwave.PWavePlusPlus

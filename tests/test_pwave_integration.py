@@ -22,7 +22,7 @@ def test_pwave_card_is_one_twenty_one_point_cuda_curve_without_converter():
 
     assert config["id"] == "pwave-plus-plus"
     assert config["card"]["objective"] == "mse"
-    assert config["card"]["reproduction"]["status"] == "candidate"
+    assert config["card"]["reproduction"]["status"] == "integrated"
     assert config["eval"]["required_device"] == "cuda"
     assert config["eval"]["input_multiple"] == 64
     assert config["eval"]["actual_coding_protocol"] == "standard"

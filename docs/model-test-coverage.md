@@ -1,6 +1,6 @@
 # Model coverage
 
-Reviewed: 2026-12-03. Covers 50 model cards: 41 with selected weights and nine awaiting compatible assets.
+Reviewed: 2026-12-05. Covers 50 model cards: 41 with selected weights and nine awaiting compatible assets.
 
 The local publication contains **202 checkpoints and 441 operating points**. All files passed fresh strict loading, tensor/metadata preservation checks and SHA-256 verification. Complete-dataset results below come from the recorded preparation-artifact evaluations. Public-format coding checks are listed separately.
 
@@ -91,7 +91,7 @@ K = Kodak (24 images), C = CLIC20-pro-val (41), T = Tecnick (100). Dataset resul
 | [MLIC++ September 2023 MSE](../conf/plan/mlicpp-2023-old.yaml) | 6 / 6 | K/C/T: 6/6 points ([record](reproduction-results.md#2026-07-19--mlicpp-2023-oldmse-l0483)) | All six points source-equivalent with native stream-grouping boundary. |
 | [MLIC++ updated MSE](../conf/plan/mlicpp-mse-l025.yaml) | 1 / 1 | K/C/T: **actual only** ([record](reproduction-results.md#2026-07-18--mlicppmse-l025-updated)) | Full-Kodak source semantics match; native stream grouping differs. |
 | [MSINN-VRLIC anchor8 MSE](../conf/plan/msinn-vrlic-anchor8-mse.yaml) | 1 / 8 | K/C/T: 8/8 points ([record](reproduction-results.md#2026-07-21--msinn-vrlic-msinn-vrlicanchor8-mse-mse--psnr-curve)) | Published author RD arrays; no whole-curve source-equivalence run. |
-| [pWave++ MSE](../conf/plan/pwave-plus-plus-mse-variable-rate.yaml) | 1 / 21 | Pending; no completed full-card verdict ([record](reproduction-results.md#2026-07-26--pwave-plus-plusmse-variable-rate-candidate)) | Fixed q10 forward diagnostic only; author container differs. |
+| [pWave++ MSE](../conf/plan/pwave-plus-plus-mse-variable-rate.yaml) | 1 / 21 | K/C/T: 21/21 points ([record](reproduction-results.md#2026-12-05--pwave-completed-target-benchmark-review)) | Fixed q10 forward diagnostic only; author container differs. |
 | [QARV Base MSE](../conf/plan/qarv-base-mse.yaml) | 1 / 16 | K/C/T: 16/16 points ([record](reproduction-results.md#2026-07-21--qarv-qarvqarv-base-mse--psnr-variable-rate-curve)) | l16 fixed-image source/container diagnostic only. |
 | [QVRF Cheng2020 discrete MSE](../conf/plan/qvrf-cheng2020-discrete-mse.yaml) | 1 / 8 | K/C/T: 8/8 points ([record](reproduction-results.md#2026-07-23--qvrf-cheng2020-discrete-mse-q0q7)) | Published Kodak discrete curve; legacy author-source actual rerun not established. |
 | [STF MSE](../conf/plan/stf-mse.yaml) | 6 / 6 | K/C/T: 6/6 points ([record](reproduction-results.md#2026-07-18--stfmse-l013)) | All six points source-equivalent with native stream-grouping boundary. |
@@ -118,7 +118,7 @@ K = Kodak (24 images), C = CLIC20-pro-val (41), T = Tecnick (100). Dataset resul
 - **MambaIC MSE:** CLIC gap 8.950450% and Tecnick gap 4.181856% have explicit acceptance.
 - **Joint Autoregressive Hyperprior MSE:** q2 Kodak gap 4.275600% has explicit acceptance.
 - **MLIC++ updated MSE:** Three-dataset actual coding and Kodak likelihood/source comparison recorded; no complete three-dataset estimate claim.
-- **pWave++ MSE:** q0/q10/q20 Kodak first-image coding recorded; full q0–q20 result is not signed off.
+- **pWave++ MSE:** All 21 points have complete actual/estimate results on K/C/T (6,930 records); all 63 rate checks pass. Author comparison remains a fixed q10 forward diagnostic.
 - **QARV Base MSE:** File-container rate; current CLIC20-pro-val is not the author CLIC 2022 test set.
 
 ## Public-format checkpoint coding checks

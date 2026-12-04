@@ -2816,3 +2816,33 @@ Copy this section for each newly integrated work point; leave a metric as
 
 ### Boundary / explanation
 ```
+
+
+## 2026-12-05 — pWave++ completed target benchmark review
+
+The existing July 26 result completed the full q0–q20 target benchmark, but
+the card and coverage table retained their pre-run pending state. This review
+checks that archived run; it does not execute models again.
+
+- Result: `results/pwave-plus-plus-mse-variable-rate.json`.
+- SHA-256: `a758eaa5920839b6d74df8c5bc26f6f47d18b7090e08df03d2c86aa97486533b`.
+- Coverage: all 21 labels on Kodak (24 images), CLIC20-pro-val (41) and Tecnick
+  (100), in actual and estimate modes: 6,930 image-mode records.
+- Every recorded rate, PSNR and MS-SSIM is finite. Actual and estimate records
+  have the same image identities, image processing sizes and quality metrics.
+- All 63 aggregate rate-gap checks pass: 0.242396741%–0.415519652%.
+- Operational target benchmark: complete. The existing q10 fixed-input author
+  forward diagnostic remains its reference boundary; this review adds no
+  author-container identity or exact publication-curve claim.
+
+| Label | Dataset | Actual bpp | PSNR (dB) | MS-SSIM | Rate gap |
+|---|---|---:|---:|---:|---:|
+| q0 | Kodak | 0.906840007 | 32.651173882 | 0.970119953 | 0.404070% |
+| q0 | CLIC20-pro-val | 0.626692549 | 34.424071827 | 0.974802081 | 0.334822% |
+| q0 | Tecnick | 0.590517556 | 34.751447134 | 0.979026992 | 0.331209% |
+| q10 | Kodak | 1.880065918 | 36.807152308 | 0.988154660 | 0.297149% |
+| q10 | CLIC20-pro-val | 1.337159726 | 38.108107724 | 0.988739611 | 0.243508% |
+| q10 | Tecnick | 1.191169556 | 38.539184255 | 0.990375514 | 0.276949% |
+| q20 | Kodak | 3.436537001 | 40.949361613 | 0.995282670 | 0.323378% |
+| q20 | CLIC20-pro-val | 2.621074744 | 41.891119506 | 0.995311135 | 0.283442% |
+| q20 | Tecnick | 2.323166222 | 42.194567264 | 0.995682340 | 0.383860% |

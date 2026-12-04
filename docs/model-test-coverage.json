@@ -1,6 +1,6 @@
 {
   "schema": "compressai-extend/test-coverage-v1",
-  "reviewed_on": "2026-12-03",
+  "reviewed_on": "2026-12-05",
   "publication": {
     "checkpoint_count": 202,
     "checkpoint_bytes": 46188504927,
@@ -1906,18 +1906,47 @@
     {
       "method": "pWave++ MSE",
       "full_dataset_evaluation": {
-        "status": "pending",
-        "labels": [],
-        "datasets": [],
-        "modes": [],
+        "status": "complete",
+        "labels": [
+          "q0",
+          "q1",
+          "q2",
+          "q3",
+          "q4",
+          "q5",
+          "q6",
+          "q7",
+          "q8",
+          "q9",
+          "q10",
+          "q11",
+          "q12",
+          "q13",
+          "q14",
+          "q15",
+          "q16",
+          "q17",
+          "q18",
+          "q19",
+          "q20"
+        ],
+        "datasets": [
+          "Kodak",
+          "CLIC20-pro-val",
+          "Tecnick"
+        ],
+        "modes": [
+          "actual",
+          "estimate"
+        ],
         "evidence": {
           "file": "docs/reproduction-results.md",
-          "section": "2026-07-26 \u2014 `pwave-plus-plus/mse-variable-rate` candidate",
-          "anchor": "2026-07-26--pwave-plus-plusmse-variable-rate-candidate"
+          "section": "2026-12-05 \u2014 pWave++ completed target benchmark review",
+          "anchor": "2026-12-05--pwave-completed-target-benchmark-review"
         }
       },
       "official_comparison": "Fixed q10 forward diagnostic only; author container differs.",
-      "notes": "q0/q10/q20 Kodak first-image coding recorded; full q0\u2013q20 result is not signed off.",
+      "notes": "Complete q0-q20 target benchmark: 6,930 finite image-mode records; actual/estimate PSNR and MS-SSIM agree per image; all 63 rate gaps pass (0.242397%-0.415520%). The existing author comparison remains a fixed q10 forward diagnostic.",
       "config": "conf/plan/pwave-plus-plus-mse-variable-rate.yaml",
       "checkpoint_files": [
         "ICIP24-pWave++/pwave-plus-plus-mse-variable-rate.caext.pth"
@@ -1946,7 +1975,7 @@
         "q20"
       ],
       "strict_load": "passed",
-      "card_reproduction_status": "candidate",
+      "card_reproduction_status": "integrated",
       "publication_group": "ICIP24-pWave++"
     },
     {
