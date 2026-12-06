@@ -31,9 +31,8 @@
       "evidence": "conf/plan/dcvc-uf-intra-mse.yaml"
     },
     "deephq": {
-      "destination": "TOMM25-DeepHQ",
-      "evidence": "https://doi.org/10.1145/3773994",
-      "note": "The retained TOMM25-DeepHQ path is a staging identifier. The article was published in TOMM 22(1), January 2026; publication labels use card.paper."
+      "destination": "TOMM26-DeepHQ",
+      "evidence": "https://doi.org/10.1145/3773994"
     },
     "dpict": {
       "destination": "CVPR22-DPICT",

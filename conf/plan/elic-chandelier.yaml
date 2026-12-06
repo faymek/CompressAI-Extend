@@ -15,7 +15,7 @@ card:
     title: ELIC - Efficient Learned Image Compression with Unevenly Grouped Space-Channel Contextual Adaptive Coding
     venue: CVPR
     year: 2022
-    url: https://openaccess.thecvf.com/content/CVPR2022/html/He_ELIC_Efficient_Learned_Image_Compression_With_Unevenly_Grouped_Space-Channel_Contextual_Adaptive_Coding_CVPR_2022_paper.html
+    url: https://openaccess.thecvf.com/content/CVPR2022/html/He_ELIC_Efficient_Learned_Image_Compression_With_Unevenly_Grouped_Space-Channel_Contextual_CVPR_2022_paper.html
 
   implementation:
     url: https://github.com/VincentChandelier/ELiC-ReImplemetation

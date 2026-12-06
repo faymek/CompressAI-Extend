@@ -1,6 +1,6 @@
 # Release status
 
-Updated: 2026-12-05.
+Updated: 2026-12-07.
 
 Hugging Face upload and remote-download acceptance are pending. The reserved
 weight tag is `weights-v0.1.0-rc1`. The compatible source commit is recorded in
@@ -58,6 +58,9 @@ results and accepted rate-gap exceptions retain their recorded boundaries.
 The [README](../Readme.md) provides one installation, loading and evaluation
 example. The [documentation index](Readme.md) links current guides; earlier
 release-readiness notes and weight-folder audits are marked as historical.
+Weight cards link the compatible source, installation and runtime guides.
+ELIC and STF use their canonical CVF paper URLs. DPICT records its incomplete
+full-curve evaluation and measured estimated/actual rate gaps.
 The source package includes the documents linked by the current user guides.
 Development tests and their existing resources remain in Git and are excluded
 from source archives and wheels.

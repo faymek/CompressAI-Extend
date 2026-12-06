@@ -13,7 +13,7 @@ card:
     title: The Devil Is in the Details - Window-based Attention for Image Compression
     venue: CVPR
     year: 2022
-    url: https://openaccess.thecvf.com/content/CVPR2022/html/Zou_The_Devil_Is_in_the_Details_Window-Based_Attention_for_Image_Compression_CVPR_2022_paper.html
+    url: https://openaccess.thecvf.com/content/CVPR2022/html/Zou_The_Devil_Is_in_the_Details_Window-Based_Attention_for_Image_CVPR_2022_paper.html
 
   implementation:
     url: https://github.com/Googolxx/STF

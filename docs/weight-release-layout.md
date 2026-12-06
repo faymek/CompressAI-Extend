@@ -36,8 +36,6 @@ and original-file identities are saved in ignored
 - TinyLIC uses `arXiv22-TinyLIC` following its author repository citation,
   rather than assigning an unverified conference.
 - Journal issue years are used for QARV (`TPAMI24`) and iWave++ (`TPAMI22`).
-  DeepHQ's article is TOMM 2026 (DOI: 10.1145/3773994). Its retained staging
-  path is `TOMM25-DeepHQ`; publication labels come from the paper metadata.
 
 The public `manifest.json` lists checkpoint names, sizes, objectives, compatible
 configuration filenames, and operating points. It contains no source filesystem

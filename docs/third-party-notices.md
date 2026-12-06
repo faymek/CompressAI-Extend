@@ -28,7 +28,7 @@ source revisions in its [JSON record](model-test-coverage.json).
 | MM21-InvCompress | [licenses/Apache-2.0-LICENSE](../licenses/Apache-2.0-LICENSE), [licenses/InvCompress-NOTICE](../licenses/InvCompress-NOTICE) |
 | NeurIPS18-JointAutoregressiveHyperprior | [LICENSE](../LICENSE) |
 | NeurIPS24-CCA | [licenses/CCA-LICENSE](../licenses/CCA-LICENSE) |
-| TOMM25-DeepHQ | [licenses/DeepHQ-LICENSE](../licenses/DeepHQ-LICENSE) |
+| TOMM26-DeepHQ | [licenses/DeepHQ-LICENSE](../licenses/DeepHQ-LICENSE) |
 | TOMM25-MLIC++ | [licenses/Apache-2.0-LICENSE](../licenses/Apache-2.0-LICENSE) |
 | TPAMI22-iWave++ | [licenses/iWave-COPYING](../licenses/iWave-COPYING), [licenses/Nayuki-LICENSE](../licenses/Nayuki-LICENSE) |
 | VCIP25-FlashGMM | [licenses/FlashGMM-LICENSE](../licenses/FlashGMM-LICENSE) |

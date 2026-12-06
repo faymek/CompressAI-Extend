@@ -43,7 +43,14 @@ card:
       status: intentionally-retained-research-prototype-limitation
       scope: "DPICT progressive rANS streams only; no verdict is inherited by another card or objective."
       behavior: "The standard estimate is the continuous z/trit-plane PMF likelihood. It intentionally omits the mandatory 64-bit terminal state emitted by every independently flushed y/z rANS stream, while actual bpp counts all returned strings bytes."
-      observed_control: "q03_001 complete CUDA audit: Kodak 9.373032%, CLIC20-pro-val 2.927724%, Tecnick 2.217122% estimated/actual gap."
+      labels: [q03_001]
+      affected_datasets:
+        Kodak:
+          observed_relative_gap_percent: 9.373032
+        CLIC20-pro-val:
+          observed_relative_gap_percent: 2.927724
+        Tecnick:
+          observed_relative_gap_percent: 2.217122
       disposition: "Do not change the target model, strings layout, actual-coding protocol, or generic evaluator for this research prototype. A future codec-aware rate estimator may model terminal/renormalization cost; this card records the phenomenon instead."
     integrated_points: []
     remaining_points: [all-163-common-trit-plane-prefixes]

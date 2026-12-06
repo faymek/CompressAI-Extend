@@ -57,7 +57,7 @@ load:
   hub:
     repo_id: faymek/CompressAI-Extend
     revision: weights-v0.1.0-rc1
-    filename: TOMM25-DeepHQ/deephq-phase3-progressive-mse.caext.pth
+    filename: TOMM26-DeepHQ/deephq-phase3-progressive-mse.caext.pth
   prepare_pretrained: true
   default: q0
   state_dict_key: state_dict

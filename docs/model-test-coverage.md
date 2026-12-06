@@ -38,7 +38,7 @@ checkpoint files; unresolved scopes remain marked for confirmation.
 | NeurIPS18-JointAutoregressiveHyperprior | 16 | [Release](https://interdigitalinc.github.io/CompressAI/zoo.html) | BSD-3-Clause-Clear | Scope unconfirmed |
 | NeurIPS24-CCA | 4 | [Release](https://github.com/CVL-UESTC/CCA/blob/c7088d297dda5189d0ccc7f911fb60235dfd9cbc/README.md) | MIT | Scope unconfirmed |
 | TMM25-MSINN | 1 | [Release](https://github.com/hytu99/MSINN-VRLIC/blob/ed78e3968748f9c444df0b2790f19ffe97a3d9c2/README.md) | No license found | Scope unconfirmed |
-| TOMM25-DeepHQ | 1 | [Release](https://github.com/JooyoungLeeETRI/DeepHQ/blob/f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4/README.md) | MIT for TCM; research/noncommercial grant for DeepHQ extensions | Scope unconfirmed |
+| TOMM26-DeepHQ | 1 | [Release](https://github.com/JooyoungLeeETRI/DeepHQ/blob/f90a08946ec7c857eef9873bdedbfcdfcbc6f7f4/README.md) | MIT for TCM; research/noncommercial grant for DeepHQ extensions | Scope unconfirmed |
 | TOMM25-MLIC++ | 13 | [Release](https://github.com/JiangWeibeta/MLIC/blob/4aa9d2a512eb9db382172058e6c278fb0d376e17/README.md) | Apache-2.0 | Scope unconfirmed |
 | TPAMI22-iWave++ | 13 | [Release](https://gitlab.com/iWave/iwave/-/tree/8a5387fedddbd4418df7b57051918e6ced0f0b9c/model) | IEEE reference BSD-style; MIT for Nayuki arithmetic coding | Conditional: bundled-package terms |
 | TPAMI24-QARV | 1 | [Release](https://huggingface.co/duanzh0/my-model-weights/blob/19ae671d16d4d50db3852009a6721ba8dd59dd56/qarv_base-2022-dec-12.pt) | Noncommercial use statement; redistribution not specified | Scope unconfirmed |

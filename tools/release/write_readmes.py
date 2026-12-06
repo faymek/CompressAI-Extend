@@ -134,6 +134,9 @@ def write_readmes():
     release_metadata = (
         json.loads(release_path.read_text()) if release_path.exists() else {}
     )
+    source_repo = "https://github.com/faymek/CompressAI-Extend"
+    source_revision = release_metadata.get("code_revision") or "master"
+    source_files = f"{source_repo}/blob/{source_revision}"
     manifest = json.loads((ROOT / "build/weight-release-manifest.json").read_text())
     layout = json.loads((ROOT / "conf/weight-release-layout.json").read_text())[
         "folders"
@@ -358,6 +361,11 @@ def write_readmes():
             notes.append(
                 "Affine and non-affine files use separate model variants. Full-dataset evaluation is incomplete."
             )
+        if family == "dpict":
+            notes.append(
+                "Full-curve evaluation is incomplete; see the "
+                f"[evaluation coverage]({source_files}/docs/model-test-coverage.md#configuration-specific-boundaries)."
+            )
         if family.startswith("mlicpp"):
             notes.append(
                 "`legacy-2023/`: September 2023 release. `updated/`: corrected checkpoint release."
@@ -368,9 +376,11 @@ def write_readmes():
             )
         gap_rows = []
         for k in config_keys:
-            for issue in (
-                configs[k]["card"].get("reproduction", {}).get("known_issues", [])
-            ):
+            reproduction = configs[k]["card"].get("reproduction", {})
+            issues = list(reproduction.get("known_issues", []))
+            if reproduction.get("known_rate_estimate_limitation"):
+                issues.append(reproduction["known_rate_estimate_limitation"])
+            for issue in issues:
                 if not isinstance(issue, dict):
                     continue
                 for dataset, measured in issue.get("affected_datasets", {}).items():
@@ -486,7 +496,9 @@ def write_readmes():
         "",
         "## Usage",
         "",
-        "Install the compatible CompressAI-Extend source release and the model dependency group listed in its README:",
+        f"Follow the [installation guide]({source_files}/Readme.md#install). "
+        "The LALIC example below also requires the `lic-lalic` "
+        f"[dependency group]({source_files}/docs/lic-runtime-environments.md).",
         "",
         "```python",
         "from compressai.hub import from_pretrained",
@@ -524,7 +536,8 @@ def write_readmes():
     if release_metadata.get("code_revision"):
         root_lines[root_lines.index("## Usage") : root_lines.index("## Usage")] = [
             "",
-            f"Compatible CompressAI-Extend code commit: `{release_metadata['code_revision']}`.",
+            "Compatible CompressAI-Extend source: "
+            f"[{release_metadata['code_revision']}]({source_repo}/tree/{source_revision}).",
             "",
         ]
     (output / "README.md").write_text("\n".join(root_lines))

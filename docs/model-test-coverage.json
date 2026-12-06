@@ -700,7 +700,7 @@
       "notes": "Final stable-mask runtime has its own operational batch; old exact streams do not transfer.",
       "config": "conf/plan/deephq-phase3-progressive-mse.yaml",
       "checkpoint_files": [
-        "TOMM25-DeepHQ/deephq-phase3-progressive-mse.caext.pth"
+        "TOMM26-DeepHQ/deephq-phase3-progressive-mse.caext.pth"
       ],
       "operating_points": [
         "q0",
@@ -714,7 +714,7 @@
       ],
       "strict_load": "passed",
       "card_reproduction_status": "integrated",
-      "publication_group": "TOMM25-DeepHQ"
+      "publication_group": "TOMM26-DeepHQ"
     },
     {
       "method": "DPICT progressive MSE",
@@ -3040,7 +3040,7 @@
         "retained_notices": []
       },
       {
-        "id": "TOMM25-DeepHQ",
+        "id": "TOMM26-DeepHQ",
         "method": "DeepHQ",
         "checkpoint_count": 1,
         "code_license": "MIT for TCM; research/noncommercial grant for DeepHQ extensions",
