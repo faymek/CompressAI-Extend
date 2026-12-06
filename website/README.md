@@ -161,7 +161,16 @@ MS-SSIM axis bounds, reload and browser history, keyboard points, CSV agreement
 with source metrics and mobile readability.
 Screenshots are written to `/tmp`; Playwright is not a website dependency.
 
-## Publish later
+## Deployment
 
-The website payload is `index.html`, `style.css`, `app.js` and `catalog.json`.
-Local preview does not upload weights or publish the site.
+The gallery is hosted at <https://faymek.github.io/CompressAI-Extend/>.
+
+The [Pages workflow](../.github/workflows/pages.yml) publishes only `index.html`,
+`style.css`, `app.js` and `catalog.json`. It runs when website files or the
+workflow change on the default branch, and also supports manual deployment.
+GitHub Pages uses GitHub Actions as its publishing source.
+
+The initial `gh-pages` publication branch contains the static gallery and its
+deployment workflow. Model implementations and checkpoints are released
+separately. Deployment uses the committed catalog without running models or
+installing Python, CUDA or frontend dependencies.
