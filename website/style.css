@@ -51,7 +51,7 @@ h1, #gallery-heading { font-size: 50px; font-weight: 720; line-height: 1.15; let
 #models { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
 #gallery-heading { font-size: 36px; letter-spacing: -1.3px; }
 .title-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-#result-count { border-left: 1px solid #cecec5; padding-left: 22px; color: var(--muted); font-size: 18px; font-weight: 450; }
+
 #measurement-context { margin-top: 12px; color: var(--muted); font-size: 14px; letter-spacing: .15px; }
 footer { max-width: 1440px; margin: auto; padding: 20px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
@@ -170,9 +170,16 @@ body.has-comparison { padding-bottom: 120px; }
 #chart-legend { display: flex; flex-wrap: wrap; gap: 7px 18px; margin-bottom: 12px; font-size: 12px; }
 #chart-legend:empty { display: none; }
 #chart-legend>span { display: flex; align-items: center; gap: 6px; }
-#chart { display: flex; justify-content: center; align-items: center; min-height: 300px; color: var(--muted); font-size: 14px; text-align: center; }
-#chart.is-empty { min-height: 120px; }
+#chart { display: block; width: 100%; height: 440px; color: var(--muted); font-size: 14px; }
+#chart.is-empty { display: flex; align-items: center; justify-content: center; height: 120px; }
 #chart.is-empty + #point-detail { display: none; }
+#chart .modebar { display: flex; gap: 6px; padding: 0; right: 0; top: 0; }
+#chart .modebar-group { display: flex; float: none; padding: 0; border: 1px solid var(--line); border-radius: 7px; }
+#chart .modebar-btn { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; }
+#chart .modebar-btn:hover { background: var(--soft); }
+#chart .modebar-btn.active { background: var(--soft); }
+#chart .modebar-btn svg { width: 16px; height: 16px; }
+#point-detail { display: none; }
 #chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 #chart svg text { fill: var(--muted); font-family: inherit; }
 #chart svg>path { stroke: var(--line-soft); }
@@ -181,8 +188,8 @@ body.has-comparison { padding-bottom: 120px; }
 #point-detail strong { font-weight: 600; }
 #point-detail span { font-variant-numeric: tabular-nums; }
 .plot-point { cursor: pointer; outline: none; }
-.plot-point.is-active .point-dot { r: 6; fill: currentColor; }
-.plot-point:focus-visible .point-hit { stroke: currentColor; stroke-dasharray: 2 2; }
+.plot-point.is-active { stroke-width: 3px !important; fill: currentColor !important; }
+.plot-point:focus-visible { stroke-dasharray: 2 2; }
 #error { margin-top: 20px; padding: 24px; border-radius: 10px; background: #fff0e8; color: #92381c; }
 
 @media (max-width: 1180px) {
@@ -221,7 +228,6 @@ body.has-comparison { padding-bottom: 120px; }
   #models { margin-top: 32px; padding-top: 28px; }
   #gallery-heading { font-size: clamp(27px, 8.2vw, 35px); }
   .title-row { gap: 12px; flex-wrap: nowrap; }
-  #result-count { flex-shrink: 0; padding-left: 12px; font-size: 12px; white-space: nowrap; }
   #measurement-context { margin-top: 10px; font-size: 13px; }
   .filters { grid-template-columns: minmax(0, 1fr) 44px; gap: 10px; margin-bottom: 20px; }
   .filters .search { grid-column: 1 / -1; }
@@ -247,7 +253,9 @@ body.has-comparison { padding-bottom: 120px; }
   .chart-panel { order: -1; padding: 17px 12px; }
   .chart-heading { flex-direction: column; gap: 3px; font-size: 14px; }
   #chart-legend { max-height: 96px; overflow: auto; gap: 7px 13px; font-size: 12px; }
-  #chart { min-height: 290px; }
+  #chart { height: 360px; }
+  #chart .modebar { gap: 4px; }
+  #chart .modebar-btn { width: 28px; height: 32px; }
   #point-detail { padding: 9px 10px; font-size: 14px; }
   .explorer aside { padding: 16px; border: 0; border-top: 1px solid var(--line); }
   #curve-models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; max-height: 170px; }
@@ -267,7 +275,6 @@ body.has-comparison { padding-bottom: 120px; }
   main { padding-left: 14px; padding-right: 14px; }
   h1 { font-size: 27px; }
   .title-row { gap: 10px; }
-  #result-count { padding-left: 10px; font-size: 11px; }
   .sort-control select { min-width: 132px; max-width: 132px; padding-left: 10px; }
   .layout-toggle button { padding: 8px; gap: 4px; }
   .layout-toggle svg { width: 13px; height: 13px; }

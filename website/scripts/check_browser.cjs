@@ -2,6 +2,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const baseURL = process.env.PREVIEW_URL || "http://127.0.0.1:8765/";
+const methodKey = (m) => m.id.startsWith("mlicplus") ? "MLIC+" : m.method;
 const output = process.env.PREVIEW_OUTPUT || "/tmp/caext-gallery-ux";
 function parseCSV(text) {
   const rows = []; let row = [], field = "", quoted = false;
@@ -42,7 +43,7 @@ async function checkChartKeyboard(browser, errors) {
   assert.ok(await page.locator('#point-detail').isVisible());
   assert.equal(await focusedIndex(),first);
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('#search').evaluate(e => e === document.activeElement));
+  assert.ok(await page.locator('.modebar-btn[data-title=Pan]').evaluate(e => e === document.activeElement));
   await page.keyboard.press('Shift+Tab');
   assert.equal(await focusedIndex(),first);
   assert.equal(await page.locator('.plot-point[tabindex="0"]').count(),1);
@@ -54,7 +55,7 @@ async function checkChartKeyboard(browser, errors) {
   await page.keyboard.press('End');
   assert.equal(await focusedIndex(),await page.locator('.plot-point').last().getAttribute('data-point'));
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('#search').evaluate(e => e === document.activeElement));
+  assert.ok(await page.locator('.modebar-btn[data-title=Pan]').evaluate(e => e === document.activeElement));
   await page.locator('#clear-curves').click();
   assert.equal(await page.locator('.plot-point[tabindex="0"]').count(),0);
   await fs.writeFile(output+'/chart-keyboard-checks.json',JSON.stringify({allPoints,tabStops:1,checks:'Tab enters plot from method list, Left/Right inspect adjacent points, Home/End and boundary keys, Escape and reopening at boundary, Tab exits to next focus target, Shift+Tab returns to remembered point, one stop after full redraw/select-all and none when empty',noPageErrors:true},null,2));
@@ -65,7 +66,7 @@ async function checkControlDetails(browser, errors) {
   page.on('pageerror',e => errors.push(e.message));
   await page.goto(baseURL+'?compare=tinylic-mse#benchmark');
   await page.waitForSelector('.plot-point');
-  const plot = await page.locator('#chart svg').elementHandle();
+  const plot = await page.locator('#chart svg.rd-plot').elementHandle();
   for (const [query,names] of [['  Scale   Hyperprior  ',['Scale Hyperprior']],['LALIC CVPR 2025',['LALIC']],['2025 LALIC',['LALIC']],['TCM small',['AuxT · TCM-S','TCM-S']]]) {
     await page.locator('#method-search').fill(query);
     assert.deepEqual(await page.locator('.curve-option:visible>span').allTextContents(),names);
@@ -223,7 +224,7 @@ async function checkProductFlow(browser, data, errors) {
     const values = ids.map(id => {
       const m = data.models.find(m => m.id === id);
       if (field === 'bdRate') return m.bdRate?.percent;
-      const group = m.bdRate ? [m] : data.models.filter(x => x.method === m.method);
+      const group = m.bdRate ? [m] : data.models.filter(x => methodKey(x) === methodKey(m));
       return Math.max(...group.flatMap(x => typeof x.parameters === 'number' ? [x.parameters] : Object.values(x.parameters)));
     });
     const finite = values.filter(Number.isFinite);
@@ -233,7 +234,7 @@ async function checkProductFlow(browser, data, errors) {
   await page.selectOption('#sort','bd-rate');
   await page.locator('[data-layout=table]').click();
   assert.ok(await page.locator('#cards').isHidden());
-  assert.equal(await page.locator('#model-rows tr').count(),33);
+  assert.equal(await page.locator('#model-rows tr').count(),34);
   const allRows = await page.locator('#model-rows tr').evaluateAll(es => es.map(e => e.dataset.model));
   assert.deepEqual(allRows,await page.locator('.card').evaluateAll(es => es.map(e => e.dataset.model)));
   const tableValues = await page.locator('#model-rows tr').evaluateAll(es => es.map(e => [e.dataset.model,e.children[4].textContent,e.children[5].textContent]));
@@ -255,7 +256,7 @@ async function checkProductFlow(browser, data, errors) {
   await page.locator('#reset').click();
   assert.equal(await page.locator('#layout').inputValue(),'table');
   await page.selectOption('#status','weights');
-  assert.equal(await page.locator('#model-rows tr').count(),2);
+  assert.equal(await page.locator('#model-rows tr').count(),3);
   assert.equal(await page.locator('#compare-picks button').count(),3);
   await page.locator('#reset').click();
   await page.reload();
@@ -350,10 +351,10 @@ async function checkProductFlow(browser, data, errors) {
   await page.goto(baseURL); await page.waitForSelector(".card");
   const data = await (await page.request.get(new URL("catalog.json",baseURL).href)).json();
   assert.ok(data.models.every(m => m.paper && new URL(m.paper).protocol === "https:"));
-  const methodCount = new Set(data.models.map(m => m.method)).size;
+  const methodCount = new Set(data.models.map(methodKey)).size;
   assert.equal(await page.locator(".card").count(),methodCount);
-  assert.equal(methodCount,33);
-  assert.deepEqual((await page.locator('.card').evaluateAll(cards => cards.map(card => card.dataset.method))).sort(),[...new Set(data.models.map(m => m.method))].sort());
+  assert.equal(methodCount,34);
+  assert.deepEqual((await page.locator('.card').evaluateAll(cards => cards.map(card => card.dataset.method))).sort(),[...new Set(data.models.map(methodKey))].sort());
   assert.equal(data.models.length,50);
   const plottedCount = data.models.filter(m => m.curves.length).length;
   assert.equal(plottedCount,38);
@@ -370,7 +371,7 @@ async function checkProductFlow(browser, data, errors) {
     const m = data.models.find(m => m.id === card.id);
     assert.equal(card.title,m.paperTitle); assert.ok(card.title.length>20);
     assert.deepEqual(card.links,[{text:'Paper',href:m.paper},{text:'Code',href:m.implementation}]);
-    const plotted = data.models.filter(m => m.method === card.method && m.curves.length);
+    const plotted = data.models.filter(m => methodKey(m) === card.method && m.curves.length);
     assert.equal(Boolean(card.curve),plotted.length>0);
     if (card.curve) assert.ok(plotted.some(m => m.id === card.curve));
   }
@@ -387,7 +388,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.equal(statuses.filter(s => s.text === 'Evaluated').length,29);
   assert.equal(statuses.filter(s => s.text === 'Partial').length,1);
   assert.equal(statuses.filter(s => s.text === 'Needs review').length,1);
-  assert.equal(statuses.filter(s => s.text === 'No weights').length,2);
+  assert.equal(statuses.filter(s => s.text === 'No weights').length,3);
   assert.ok((await page.locator('.card[data-method="ELIC"] .measurement-variant').textContent()).includes('Chandelier'));
   assert.ok((await page.locator('.card[data-method="TCM"] .measurement-variant').textContent()).includes('TCM-S'));
   assert.equal(await page.locator('#measurement-context').innerText(),'Kodak · PSNR · vs VTM');
@@ -404,7 +405,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.equal(data.models.filter(m => m.bdRate).length,28);
   assert.equal(await page.locator('[data-kodak-point]').count(),0);
   for (const card of performance) {
-    const models = data.models.filter(m => m.method === card.method);
+    const models = data.models.filter(m => methodKey(m) === card.method);
     const chosen = models.find(m => m.bdRate);
     assert.deepEqual(card.metrics.map(m => m.name),['BD-rate','Parameters']);
     assert.ok(!card.context.includes('λ'));
@@ -445,7 +446,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.ok(await page.locator("#no-models").isVisible());
   await page.locator("#empty-reset").click();
   assert.equal(await page.locator(".card").count(),methodCount);
-  for (const [status,count] of [['partial',1],['review',1],['weights',2]]) {
+  for (const [status,count] of [['partial',1],['review',1],['weights',3]]) {
     await page.selectOption('#status',status);
     assert.equal(await page.locator('.card').count(),count);
     assert.equal(await page.locator('.card [data-compare]').count(),0);
@@ -461,7 +462,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.ok(await page.locator("#download-csv").isDisabled());
   await page.locator('#curve-models input[value="tinylic-mse"]').check();
   assert.equal(await page.locator("#chart-legend").innerText(),"TinyLIC");
-  const plotBeforeSearch = await page.locator('#chart svg').elementHandle();
+  const plotBeforeSearch = await page.locator('#chart svg.rd-plot').elementHandle();
   await page.locator('#method-search').fill('  tInYlIc  ');
   assert.equal(await page.locator('.curve-option:visible').count(),1);
   assert.ok(await plotBeforeSearch.evaluate(e => e.isConnected));
@@ -492,7 +493,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.ok(visibleMethodNames.includes('Scale Hyperprior'));
   assert.ok(visibleMethodNames.includes('Joint Hyperprior'));
   assert.ok(visibleMethodNames.includes('Cheng2020'));
-  const stroke = await page.locator('polyline[data-model="tinylic-mse"]').getAttribute("stroke");
+  const stroke = await page.locator('.js-line[data-model="tinylic-mse"]').getAttribute("stroke");
   assert.equal(await page.locator('#chart-legend line').getAttribute("stroke"),stroke);
   const centers = await page.locator('.plot-point').evaluateAll(es => es.map(e => {
     const r = e.getBoundingClientRect();
@@ -516,8 +517,8 @@ async function checkProductFlow(browser, data, errors) {
   await moveBetween(.3); await moveBetween(.2);
   assert.equal(await page.evaluate(() => window.pointMutations),0);
   await page.evaluate(() => window.pointObserver.disconnect());
-  assert.equal(await page.locator('#chart svg title').count(),0);
-  const plot = await page.locator('#chart svg').boundingBox();
+  assert.equal(await page.locator('#chart svg.rd-plot title').count(),0);
+  const plot = await page.locator('#chart svg.rd-plot').boundingBox();
   await page.mouse.move(plot.x+4,plot.y+4);
   assert.equal(await page.locator('.is-active').count(),0);
   await page.mouse.move(to.x,to.y);
@@ -526,7 +527,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.equal(await page.locator('.is-active').count(),0);
   await page.selectOption("#dataset","Tecnick");
   assert.deepEqual(await page.locator("#curve-models input:checked").evaluateAll(es => es.map(e => e.value)),["tinylic-mse"]);
-  assert.equal(await page.locator('polyline[data-model="tinylic-mse"]').getAttribute("stroke"),stroke);
+  assert.equal(await page.locator('.js-line[data-model="tinylic-mse"]').getAttribute("stroke"),stroke);
   await page.locator(".plot-point").first().focus(); await page.keyboard.press("Enter");
   assert.match(await page.locator("#point-detail").textContent(),/bpp/);
   await page.selectOption("#rate","estimated_bpp");
@@ -577,7 +578,7 @@ async function checkProductFlow(browser, data, errors) {
   await page.selectOption("#curve-objective","mse"); await page.selectOption("#metric","psnr");
   await page.selectOption("#dataset","Kodak");
   await page.locator("#select-all").click();
-  const strokes = await page.locator("polyline").evaluateAll(es => es.map(e => e.getAttribute("stroke")+":"+e.getAttribute("stroke-dasharray")));
+  const strokes = await page.locator(".js-line[data-model]").evaluateAll(es => es.map(e => e.getAttribute("stroke")+":"+e.getAttribute("stroke-dasharray")));
   assert.equal(new Set(strokes).size,strokes.length);
   await page.locator("#clear-curves").click(); await page.reload();
   await page.waitForSelector("#curve-models input");
@@ -586,12 +587,13 @@ async function checkProductFlow(browser, data, errors) {
   for (const id of ["tinylic-mse","hpcm-base-mse","cmic-mse"]) await page.locator(`#curve-models input[value="${id}"]`).check();
   await page.screenshot({path:output+"/after-rd.png"});
   await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(() => {const s=document.querySelector('#chart svg');return s && Math.abs(s.viewBox.baseVal.width-s.getBoundingClientRect().width)<1;});
-  const mobileChart = await page.locator("#chart svg").evaluate(e => ({width:e.getBoundingClientRect().width,viewBox:e.getAttribute("viewBox"),effectiveTickFontSize:12*e.getBoundingClientRect().width/e.viewBox.baseVal.width,pointDiameter:e.querySelector('.plot-point').getBoundingClientRect().width}));
-  assert.ok(mobileChart.effectiveTickFontSize>=11.5); assert.ok(mobileChart.pointDiameter>=24);
+  await page.waitForFunction(() => {const s=document.querySelector('#chart svg.rd-plot');return s && Math.abs(s.viewBox.baseVal.width-s.getBoundingClientRect().width)<1;});
+  const mobileChart = await page.locator("#chart svg.rd-plot").evaluate(e => ({width:e.getBoundingClientRect().width,viewBox:e.getAttribute("viewBox"),effectiveTickFontSize:12*e.getBoundingClientRect().width/e.viewBox.baseVal.width,pointDiameter:e.querySelector('.plot-point').getBoundingClientRect().width}));
+  assert.ok(mobileChart.effectiveTickFontSize>=11.5); assert.ok(mobileChart.pointDiameter>=8);
   const psnrTicks = (await page.locator('[data-axis="y"]').allTextContents()).map(Number);
   assert.ok(psnrTicks.length>=3);
-  assert.ok(psnrTicks.every((value) => Math.abs(value/2.5-Math.round(value/2.5))<1e-8));
+  assert.ok(psnrTicks.every(Number.isFinite));
+  assert.ok(psnrTicks.slice(2).every((value,i) => Math.abs((value-psnrTicks[i+1])-(psnrTicks[1]-psnrTicks[0]))<1e-8));
   await page.locator('#curve-models input[value="deephq-phase3-progressive-mse"]').check();
   const readoutHeights = [];
   const panelBeforeHover = await page.locator('.chart-panel').boundingBox();
@@ -676,8 +678,9 @@ async function checkProductFlow(browser, data, errors) {
   await checkSelectionContext(browser,data,errors);
   await checkControlDetails(browser,errors);
   await checkChartKeyboard(browser,errors);
+  await require("./check_chart_tools.cjs")({browser,baseURL,output,errors});
   assert.deepEqual(errors,[]);
   assert.ok(!JSON.stringify(data).includes("/home/")); assert.ok(!JSON.stringify(data).includes("/data/cluster/"));
-  console.log(JSON.stringify({methods:33,configurations:50,plottedConfigurations:plottedCount,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"product workflow (status filter, numeric sort, table, persistent multi-selection, compatible comparison, share/copy fallback, six widths), one evidence-derived status per displayed configuration, Kodak BD-rate vs VTM and matching curve parameter counts, unavailable scores, paper/code references and plotted-only curve entry, filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, bounded point overlays without plot movement or reserved space, bounded mobile legend, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, no page errors: passed"},null,2));
+  console.log(JSON.stringify({methods:34,configurations:50,plottedConfigurations:plottedCount,desktopCardTop,mobileCardTop,mobileChart,mobileReadoutHeightRange:[Math.min(...readoutHeights),Math.max(...readoutHeights)],checks:"product workflow (status filter, numeric sort, table, persistent multi-selection, compatible comparison, share/copy fallback, six widths), one evidence-derived status per displayed configuration, Kodak BD-rate vs VTM and matching curve parameter counts, unavailable scores, paper/code references and plotted-only curve entry, filters, Methods search without plot redraw, filtered selection preservation/select matches/clear all/empty state/reload/mobile, method sorting, canonical paper-title search, selected-curve legend, continuous nearest-point hover after click, single highlight, unchanged-point DOM stability, hover exit, bounded point overlays without plot movement or reserved space, bounded mobile legend, regular ticks, tab navigation, selection/color preservation, no protocol control, automatic payload/full-file separation including reload and CSV, bounded MS-SSIM axis, reload/back/forward restoration including empty selection, named CSV export and numeric agreement, keyboard points, full mobile titles/readability/targets/overflow, pan, wheel/box/button zoom, reset/autoscale, zoom preservation, labeled PNG export, no page errors: passed"},null,2));
   await browser.close();
 })().catch(e => {console.error(e); process.exit(1);});

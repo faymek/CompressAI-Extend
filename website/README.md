@@ -1,8 +1,8 @@
 # CompressAI-Extend Model Gallery
 
 A single page with the R-D explorer first, followed by method cards and filters.
-Plain HTML, CSS and JavaScript; no build step, CDN, external fonts or website
-runtime dependencies.
+Plain HTML, CSS and JavaScript with a self-hosted Plotly basic bundle.
+No build step, external fonts or CDN requests are needed at runtime.
 
 ## Visual design
 
@@ -12,8 +12,8 @@ then emphasize BD-rate and parameters. Green and terracotta metric colors retain
 their savings/increase meaning. The gallery and explorer share controls, spacing
 and focus styles; mobile layouts keep full titles and the plot above its method list.
 
-The gallery groups the 50 configurations into 33 method cards. Each card
-shows the method name, full paper title, publication and year, followed by
+The gallery groups 50 configurations into 34 method cards; MLIC and MLIC+
+have separate cards. Each card shows the method name, full paper title, publication and year, followed by
 Paper and Code links. Cards show Kodak BD-rate against the tracked VTM
 reference, using RGB-PSNR and the MSE configurations, alongside parameter
 counts for the corresponding curve. Size-dependent parameter counts appear
@@ -23,7 +23,7 @@ log rate over the curves' overlapping PSNR interval, without extrapolation.
 Negative percentages indicate rate savings against VTM. Missing curves and
 single-point results display a dash. The reference file, its SHA-256 and
 each comparison's PSNR interval are retained in the catalog.
-The Kodak / PSNR / VTM context appears once above both layouts; cards retain
+The Kodak / PSNR / VTM context appears once above both card/table layouts; cards retain
 the configuration name when it differs from the method name.
 Methods with recorded curves also offer an R-D entry.
 One badge describes the displayed configuration: Evaluated (accepted recorded
@@ -74,6 +74,10 @@ Selected curves have a legend beside the plot; long mobile legends scroll
 within a bounded area. Mobile cards show full titles.
 Mouse hover follows the nearest point across the plotting area and clears on
 exit. Touch taps select nearby points; keyboard focus shows the same readout.
+The chart toolbar supports drag-to-pan, box zoom, zoom in/out, autoscale,
+reset and PNG export. The mouse wheel zooms around the cursor. Exported images
+include the method legend and measurement context. Zoom persists when selecting
+methods or resizing; changing dataset, objective, metric or rate resets the axes.
 Point details appear in a bounded overlay without reserving blank space or
 moving the plot. Display names match the gallery, including baseline models.
 Escape dismisses the point readout.
@@ -178,10 +182,11 @@ Screenshots are written to `/tmp`; Playwright is not a website dependency.
 The gallery is hosted at <https://faymek.github.io/CompressAI-Extend/>.
 
 The [Pages workflow](../.github/workflows/pages.yml) publishes only `index.html`,
-`style.css`, `app.js` and `catalog.json`. It runs when website files or the
+`style.css`, `app.js`, `rd-chart.js`, `catalog.json` and the self-hosted `vendor/`
+assets (including their license). It runs when website files or the
 workflow change on the default branch, and also supports manual deployment.
 GitHub Pages uses GitHub Actions as its publishing source.
 
 The default `master` branch maintains the source and website together. Pretrained
 checkpoints are hosted on Hugging Face. Deployment uses the committed catalog without running models or
-installing Python, CUDA or frontend dependencies.
+installing Python, CUDA or a frontend build environment.

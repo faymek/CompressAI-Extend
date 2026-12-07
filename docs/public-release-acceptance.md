@@ -83,8 +83,9 @@ full-curve evaluation and measured estimated/actual rate gaps.
 The source package includes the documents linked by the current user guides.
 Development tests and their existing resources remain in Git and are excluded
 from source archives and wheels.
-The Git checkout also provides 33 method cards and an R-D explorer with all
-38 accepted evaluation configurations, including single-point results.
+The Git checkout provides 34 method cards (MLIC and MLIC+ are separate) and
+an R-D explorer with all 38 accepted evaluation configurations, including
+single-point results.
 
 LALIC and TinyLIC runtime CUDA sources are included in wheels. License files
 retain their source paths under `dist-info/licenses/`, avoiding collisions

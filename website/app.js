@@ -14,19 +14,14 @@ let currentView = null;
 let dismissPoint = () => {};
 let galleryInView = false;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-const family = (m) => names[m.id] || methodNames[m.method] || m.method || m.family.toUpperCase().replace(/-/g, " ");
-const methodName = (m) => methodNames[m.method] || m.method;
+const family = (m) => names[m.id] || methodNames[methodKey(m)] || methodKey(m) || m.family.toUpperCase().replace(/-/g, " ");
+const methodKey = (m) => m.id.startsWith("mlicplus") ? "MLIC+" : m.method;
+const methodName = (m) => methodNames[methodKey(m)] || methodKey(m);
 const color = (m) => colors.get(m.publicationGroup || m.family);
 const pattern = (m) => patterns.get(m.id);
 const safeURL = (s) => {try {const u = new URL(s); return ["http:", "https:"].includes(u.protocol) ? u.href : null;} catch {return null;}};
 const comparisonLink = () => {const url = new URL(location.href); url.hash = "benchmark"; return url.href;};
 
-function axisRange(min, max, count) {
-  const rough = (max-min)/count, magnitude = 10**Math.floor(Math.log10(rough));
-  const step = [1,2,2.5,5,10].map((factor) => factor*magnitude).reduce((a,b) => Math.abs(a-rough) <= Math.abs(b-rough) ? a : b);
-  const low = Math.floor(min/step+1e-10)*step, high = Math.ceil(max/step-1e-10)*step;
-  return {min:low, max:high, ticks:Array.from({length:Math.round((high-low)/step)+1},(_,i) => low+i*step)};
-}
 
 function options(id, values, preferred) {
   const previous = preferred ?? $(id).value;
@@ -168,7 +163,7 @@ function tableMarkup(group) {
 }
 function renderCards() {
   const visible = galleryGroups(), layout = $("layout").value;
-  $("result-count").textContent = `${visible.length} ${visible.length === 1 ? "method" : "methods"}`;
+  $("result-count").textContent = `${visible.length} results`;
   $("measurement-context").hidden = !visible.length;
   $("no-models").hidden = visible.length > 0;
   $("cards").hidden = layout !== "cards" || !visible.length;
@@ -283,105 +278,17 @@ function draw() {
   $("point-detail").textContent = "";
   $("download-csv").disabled = !rows.length;
   $("chart").classList.toggle("is-empty",!rows.length);
-  if (!rows.length) {$("chart").textContent = selected.size ? "No results for the selected methods in this view." : "Select a method"; return;}
+  if (!rows.length) {RDChart.clear($("chart"),selected.size ? "No results for the selected methods in this view." : "Select a method"); return;}
   const measuredWidth = $("chart").clientWidth;
   if (!measuredWidth) return;
   lastChartWidth = measuredWidth;
-  const W = measuredWidth, compact = W < 500, H = compact ? 300 : 400,
-    L = 56, R = 18, T = 24, B = 56, tickCount = compact ? 3 : 5;
-  const xAxis = axisRange(0,Math.max(...rows.map((p) => p[rate]))*1.04,tickCount);
-  let ymin = Math.min(...rows.map((p) => p[metric])), ymax = Math.max(...rows.map((p) => p[metric]));
-  const pad = Math.max((ymax - ymin) * .15, metric === "psnr" ? .5 : .002);
-  ymin -= pad; ymax += pad;
-  if (metric === "ms_ssim") {ymin = Math.max(0,ymin); ymax = Math.min(1,ymax);}
-  const yAxis = axisRange(ymin,ymax,tickCount);
-  if (metric === "ms_ssim") {
-    yAxis.min = Math.max(0,yAxis.min); yAxis.max = Math.min(1,yAxis.max);
-    yAxis.ticks = yAxis.ticks.map((v) => Math.max(0,Math.min(1,v)));
-  }
-  const x = (v) => L + v / xAxis.max * (W-L-R), y = (v) => H-B-(v-yAxis.min)/(yAxis.max-yAxis.min)*(H-T-B);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc($("dataset").value)} ${metric === "psnr" ? "PSNR" : "MS-SSIM"} rate distortion chart">`;
-  yAxis.ticks.forEach((v) => {
-    svg += `<path d="M${L} ${y(v)}H${W-R}" stroke="#e2e9ed"/><text data-axis="y" x="${L-10}" y="${y(v)+4}" text-anchor="end" fill="#526773" font-size="12">${v.toFixed(metric === "psnr" ? 1 : 3)}</text>`;
+  RDChart.render($("chart"),curves.map((c) => ({...c,name:family(c.m),dash:pattern(c.m)})),rows,{
+    rate,metric,context:[$("dataset").value,$("curve-objective").value,metric,rate,codingProtocol].join("-"),
+    title:[$("dataset").value,$("curve-objective").value.toUpperCase(),metric === "psnr" ? "PSNR" : "MS-SSIM",$("chart-caption").textContent].join(" · ")
   });
-  xAxis.ticks.forEach((v) => {
-    svg += `<text data-axis="x" x="${x(v)}" y="${H-B+23}" text-anchor="middle" fill="#526773" font-size="12">${v.toFixed(2)}</text>`;
-  });
-  svg += `<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle" fill="#526773" font-size="12">${rate === "bpp" ? "Actual rate" : "Estimated rate"} (bpp)</text><text transform="translate(14 ${H/2-10}) rotate(-90)" text-anchor="middle" fill="#526773" font-size="12">${metric === "psnr" ? "PSNR (dB)" : "MS-SSIM"}</text>`;
-  curves.forEach((c) => {
-    const points = [...c.points].sort((a,b) => a[rate]-b[rate]);
-    svg += `<polyline data-model="${esc(c.m.id)}" points="${points.map((p) => `${x(p[rate])},${y(p[metric])}`).join(" ")}" fill="none" stroke="${c.color}" stroke-width="2.5" stroke-dasharray="${pattern(c.m)}"/>`;
-    points.forEach((p) => {
-      const index = rows.findIndex((r) => r.id === c.m.id && r.label === p.label);
-      const label = `${family(c.m)}, ${p.operatingPoint || p.label}: ${p[rate].toFixed(6)} bpp, ${p.psnr.toFixed(4)} dB, MS-SSIM ${p.ms_ssim.toFixed(6)}, ${p.images} images${p.rateWarning ? "; accepted estimated/actual rate difference" : ""}`;
-      svg += `<g class="plot-point" tabindex="-1" role="button" aria-label="${esc(label)}" data-point="${index}" transform="translate(${x(p[rate])} ${y(p[metric])})" style="color:${c.color}"><circle class="point-hit" r="14" fill="transparent"/><circle class="point-dot" r="4" fill="white" stroke="${c.color}" stroke-width="2"/></g>`;
-    });
-  });
-  $("chart").innerHTML = svg+"</svg>";
-  const plotted = [...$("chart").querySelectorAll("[data-point]")];
-  let activePoint = null, tabStop = plotted[0];
-  tabStop?.setAttribute("tabindex","0");
-  const showPoint = (point) => {
-    if (point === activePoint) return;
-    activePoint?.classList.remove("is-active");
-    activePoint = point;
-    point?.classList.add("is-active");
-    if (point) {
-      const row = rows[Number(point.dataset.point)];
-      $("point-detail").innerHTML = `<strong>${esc(row.method)} · ${esc(row.operatingPoint || row.label)}</strong> <span>${row[rate].toFixed(4)} bpp · ${metric === "psnr" ? `${row.psnr.toFixed(2)} dB` : `MS-SSIM ${row.ms_ssim.toFixed(6)}`}${row.rateWarning ? " · Rate difference" : ""}</span>`;
-      const panel = $("point-detail").offsetParent.getBoundingClientRect(), target = point.getBoundingClientRect();
-      const detail = $("point-detail").getBoundingClientRect();
-      const px = target.x + target.width/2 - panel.x, py = target.y + target.height/2 - panel.y;
-      const left = Math.max(12,Math.min(px + 16,panel.width - detail.width - 12));
-      const above = py - detail.height - 16;
-      const top = Math.max(12,Math.min(above >= 12 ? above : py + 16,panel.height - detail.height - 12));
-      $("point-detail").style.left = `${left}px`;
-      $("point-detail").style.top = `${top}px`;
-    } else $("point-detail").textContent = "";
-  };
-  dismissPoint = () => showPoint(null);
-  plotted.forEach((point) => {
-    const show = () => {
-      if (tabStop !== point) {
-        tabStop?.setAttribute("tabindex","-1");
-        point.setAttribute("tabindex","0");
-        tabStop = point;
-      }
-      showPoint(point);
-    };
-    point.addEventListener("focus",show);
-    point.addEventListener("blur",() => {if (activePoint === point) showPoint(null);});
-    point.addEventListener("keydown",(e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      const index = plotted.indexOf(point);
-      const target = e.key === "Home" ? plotted[0] : e.key === "End" ? plotted.at(-1) :
-        e.key === "ArrowLeft" ? plotted[Math.max(0,index-1)] : e.key === "ArrowRight" ? plotted[Math.min(plotted.length-1,index+1)] : null;
-      if (target) {e.preventDefault(); target.focus(); showPoint(target);}
-      else if (e.key === "Enter" || e.key === " ") {e.preventDefault(); show();}
-    });
-  });
-  // Mouse hover follows the nearest point throughout the plot, without gaps
-  // between hit circles. Touch taps keep a bounded target for intentional picks.
-  const svgElement = $("chart").querySelector("svg");
-  const positions = plotted.map((point) => {
-    const row = rows[Number(point.dataset.point)];
-    return {point, x:x(row[rate]), y:y(row[metric])};
-  });
-  const nearestPoint = (event) => {
-    const bounds = svgElement.getBoundingClientRect();
-    const px = (event.clientX-bounds.left)*W/bounds.width, py = (event.clientY-bounds.top)*H/bounds.height;
-    if (px<L || px>W-R || py<T || py>H-B) {showPoint(null); return;}
-    let nearest = null, distance = event.pointerType === "touch" ? 15*15 : Infinity;
-    for (const position of positions) {
-      const delta = (position.x-px)**2+(position.y-py)**2;
-      if (delta<distance) {nearest=position.point; distance=delta;}
-    }
-    showPoint(nearest);
-  };
-  svgElement.addEventListener("pointermove",(event) => {if (event.pointerType !== "touch") nearestPoint(event);});
-  svgElement.addEventListener("pointerleave",(event) => {if (event.pointerType !== "touch") showPoint(null);});
-  svgElement.addEventListener("click",nearestPoint);
+  dismissPoint = RDChart.dismiss;
 }
+
 function exportCSV() {
   const rate = $("rate").value;
   const header = ["method","operating_point","dataset","objective","protocol","rate_type","bpp","psnr","ms_ssim","images","rate_exception"];
@@ -406,7 +313,7 @@ async function init() {
       return [m.id,["", "7 3", "2 3", "8 3 2 3"][style % 4]];
     }));
     const grouped = new Map();
-    catalog.models.forEach((m) => {if (!grouped.has(m.method)) grouped.set(m.method,[]); grouped.get(m.method).push(m);});
+    catalog.models.forEach((m) => {const key = methodKey(m); if (!grouped.has(key)) grouped.set(key,[]); grouped.get(key).push(m);});
     methodGroups = [...grouped].map(([key,models]) => ({key,models}));
     document.querySelector(".skip-link").addEventListener("click",(event) => {
       event.preventDefault();
@@ -420,9 +327,17 @@ async function init() {
     }));
     new IntersectionObserver(([entry]) => {
       galleryInView = entry.isIntersecting;
-      markSection(galleryInView ? "models" : "benchmark");
       updateTrayVisibility();
     },{rootMargin:"-150px 0px -100px 0px"}).observe($("models"));
+    let navigationFrame = false;
+    window.addEventListener("scroll",() => {
+      if (navigationFrame) return;
+      navigationFrame = true;
+      requestAnimationFrame(() => {
+        markSection($("models").getBoundingClientRect().top < innerHeight*.45 ? "models" : "benchmark");
+        navigationFrame = false;
+      });
+    },{passive:true});
     $("models").addEventListener("click",(event) => {
       const button = event.target.closest("[data-compare]");
       if (button) openCurve(catalog.models.find((m) => m.id === button.dataset.compare));

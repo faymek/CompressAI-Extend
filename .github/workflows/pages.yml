@@ -32,7 +32,8 @@ jobs:
       - name: Stage static website
         run: |
           mkdir -p _site
-          cp website/index.html website/style.css website/app.js website/catalog.json _site/
+          cp website/index.html website/style.css website/app.js website/rd-chart.js website/catalog.json _site/
+          cp -R website/vendor _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
