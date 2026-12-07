@@ -136,7 +136,7 @@ function cardMarkup(group) {
   const value = m.bdRate?.percent;
   const variant = family(m) !== methodName(m) ? family(m) : "";
   return `<article class="card" data-method="${esc(group.key)}" data-model="${esc(m.id)}">
-    <div class="card-heading"><h3 class="family">${esc(methodName(m))}</h3><div class="card-meta"><span class="publication">${esc(m.release)}</span><span class="status-badge status-${status}">${statusLabel}</span></div></div>
+    <div class="card-heading"><div class="card-meta"><span class="publication">${esc(m.release)}</span><span class="status-badge status-${status}">${statusLabel}</span></div><h3 class="family">${esc(methodName(m))}</h3></div>
     <p class="paper-title">${esc(m.paperTitle)}</p>
     <div class="card-performance">
       ${variant ? `<p class="measurement-variant">${esc(variant)}</p>` : ""}

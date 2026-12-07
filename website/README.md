@@ -3,6 +3,14 @@
 Static method cards, filters and an R-D explorer. Plain HTML, CSS and JavaScript;
 no build step, CDN, external fonts or website runtime dependencies.
 
+## Visual design
+
+The interface uses warm off-white surfaces, dark text and restrained terracotta
+actions. Cards place publication and status above the method and paper title,
+then emphasize BD-rate and parameters. Green and terracotta metric colors retain
+their savings/increase meaning. The gallery and explorer share controls, spacing
+and focus styles; mobile layouts keep full titles and the plot above its method list.
+
 The gallery groups the 50 configurations into 33 method cards. Each card
 shows the method name, full paper title, publication and year, followed by
 Paper and Code links. Cards show Kodak BD-rate against the tracked VTM
@@ -111,10 +119,11 @@ local publication manifest and existing result JSONs. It does not run models,
 read checkpoint tensors, rehash checkpoints or require datasets. The former
 standalone result validator is not used.
 
-The snapshot contains 50 configurations: 41 with selected local weights and
-nine awaiting compatible weights. The 202 unique candidate checkpoints belong
+The snapshot contains 50 configurations: 41 with published weights and
+nine awaiting compatible weights. The 202 unique published checkpoints belong
 to 31 method directories. Counts of configurations and papers are distinct.
-The page links papers and author code; Hugging Face upload remains pending. Code and
+The page links papers, author code and the
+[published weights](https://huggingface.co/faymek/CompressAI-Extend). Code and
 weight permission statuses come from the reviewed coverage record.
 
 ## Curves
@@ -170,7 +179,6 @@ The [Pages workflow](../.github/workflows/pages.yml) publishes only `index.html`
 workflow change on the default branch, and also supports manual deployment.
 GitHub Pages uses GitHub Actions as its publishing source.
 
-The initial `gh-pages` publication branch contains the static gallery and its
-deployment workflow. Model implementations and checkpoints are released
-separately. Deployment uses the committed catalog without running models or
+The default `master` branch maintains the source and website together. Pretrained
+checkpoints are hosted on Hugging Face. Deployment uses the committed catalog without running models or
 installing Python, CUDA or frontend dependencies.
