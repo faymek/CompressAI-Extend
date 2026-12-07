@@ -42,7 +42,7 @@ async function checkChartKeyboard(browser, errors) {
   assert.ok(await page.locator('#point-detail').isVisible());
   assert.equal(await focusedIndex(),first);
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('footer').evaluate(e => e === document.activeElement));
+  assert.ok(await page.locator('#search').evaluate(e => e === document.activeElement));
   await page.keyboard.press('Shift+Tab');
   assert.equal(await focusedIndex(),first);
   assert.equal(await page.locator('.plot-point[tabindex="0"]').count(),1);
@@ -54,7 +54,7 @@ async function checkChartKeyboard(browser, errors) {
   await page.keyboard.press('End');
   assert.equal(await focusedIndex(),await page.locator('.plot-point').last().getAttribute('data-point'));
   await page.keyboard.press('Tab');
-  assert.ok(await page.locator('footer').evaluate(e => e === document.activeElement));
+  assert.ok(await page.locator('#search').evaluate(e => e === document.activeElement));
   await page.locator('#clear-curves').click();
   assert.equal(await page.locator('.plot-point[tabindex="0"]').count(),0);
   await fs.writeFile(output+'/chart-keyboard-checks.json',JSON.stringify({allPoints,tabStops:1,checks:'Tab enters plot from method list, Left/Right inspect adjacent points, Home/End and boundary keys, Escape and reopening at boundary, Tab exits to next focus target, Shift+Tab returns to remembered point, one stop after full redraw/select-all and none when empty',noPageErrors:true},null,2));
@@ -184,24 +184,25 @@ async function checkSelectionContext(browser, data, errors) {
     assert.ok(await page.locator('#'+view).isVisible());
     assert.ok(await page.locator('#main').evaluate(e => e === document.activeElement));
     await page.keyboard.press('Tab');
-    assert.ok(await page.locator(view === 'benchmark' ? '#copy-link' : '#search').evaluate(e => e === document.activeElement));
+    assert.ok(await page.locator('#copy-link').evaluate(e => e === document.activeElement));
   }
   for (const width of [1440,390]) {
     await page.setViewportSize({width,height:900});
     await page.goto(baseURL+'#models'); await page.waitForSelector('.card');
     const entry = page.locator('.card[data-method="TCM"] [data-compare]');
     await entry.scrollIntoViewIfNeeded();
-    const galleryY = await page.evaluate(() => scrollY);
-    assert.ok(galleryY>1000);
+    await entry.evaluate(e => e.addEventListener('click',() => {window.galleryEntryY = scrollY;},{once:true,capture:true}));
     await entry.click(); await page.waitForSelector('.plot-point');
-    await page.waitForFunction(() => scrollY === 0);
+    const galleryY = await page.evaluate(() => window.galleryEntryY);
+    assert.ok(galleryY>1000);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#benchmark').getBoundingClientRect().top-112)<2 || scrollY === 0);
     await page.goBack();
     await page.waitForFunction(y => !document.querySelector('#models').hidden && Math.abs(scrollY-y)<2,galleryY);
     await page.goForward(); await page.waitForSelector('.plot-point');
     await page.locator('nav [data-view=models]').click();
-    await page.waitForFunction(y => Math.abs(scrollY-y)<2,galleryY);
+    await page.waitForFunction(() => Math.abs(document.querySelector('#models').getBoundingClientRect().top-(innerWidth<=850 ? 160 : 112))<2);
   }
-  await fs.writeFile(output+'/selection-context-checks.json',JSON.stringify({objectivePairs:pairs.length,checks:'unique same-configuration objective counterparts and return, missing dataset/estimate retained through reload, mixed availability, no updated/old variant substitution, QARV rate accounting on return, clear removes hidden selection, keyboard skip retains route/history and reaches active controls, desktop/mobile gallery scroll restored via history and navigation',noPageErrors:true},null,2));
+  await fs.writeFile(output+'/selection-context-checks.json',JSON.stringify({objectivePairs:pairs.length,checks:'unique same-configuration objective counterparts and return, missing dataset/estimate retained through reload, mixed availability, no updated/old variant substitution, QARV rate accounting on return, clear removes hidden selection, keyboard skip retains route/history and reaches active controls, desktop/mobile gallery scroll restored via history, section navigation lands below the fixed header',noPageErrors:true},null,2));
   await page.close();
 }
 async function checkProductFlow(browser, data, errors) {
@@ -276,7 +277,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.equal(await page.locator('#layout').inputValue(),'cards');
   await page.goForward();
   await page.waitForSelector('.plot-point');
-  assert.ok(await page.locator('#models').isHidden());
+  assert.ok(await page.locator('#models').isVisible());
   assert.deepEqual(await page.locator('#curve-models input:checked').evaluateAll(es => es.map(e => e.value).sort()),[...chosen].sort());
 
   await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(base).origin});
@@ -422,12 +423,13 @@ async function checkProductFlow(browser, data, errors) {
   assert.deepEqual(await page.locator('.card .family').evaluateAll(es => es.slice(0,4).map(e => e.textContent)),['DCVC-UF · Intra','GLIC','CMIC','DeepHQ']);
   assert.ok((await page.locator('.card').nth(3).locator('.publication').textContent()).includes('TOMM 2026'));
   assert.ok(data.models.every(m => Number(m.publicationDate.slice(0,4)) === m.publicationYear));
-  assert.ok(await page.locator("#benchmark").isHidden());
+  assert.ok(await page.locator("#benchmark").isVisible());
+  assert.ok(await page.locator("#benchmark").evaluate(e => Boolean(e.compareDocumentPosition(document.querySelector("#models")) & Node.DOCUMENT_POSITION_FOLLOWING)));
   assert.equal(await page.locator('#benchmark table').count(),0);
   assert.equal(await page.locator('#protocol').count(),0);
   assert.equal(await page.locator('.curve-controls select').count(),4);
   const desktopCardTop = await page.locator(".card").first().evaluate(e => e.getBoundingClientRect().top);
-  assert.ok(desktopCardTop<550,`First desktop card at ${desktopCardTop}px`);
+  assert.ok(desktopCardTop>await page.locator("#benchmark").evaluate(e => e.getBoundingClientRect().bottom),"Cards follow the R-D explorer");
   await page.screenshot({path:output+"/after-desktop.png"});
   await page.selectOption("#sort","name");
   const methodNames = await page.locator(".card .family").allTextContents();
@@ -452,7 +454,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.equal(await page.locator('.card').count(),29);
   await page.locator(".card [data-compare]").first().click();
   await page.waitForSelector(".plot-point");
-  assert.ok(await page.locator("#models").isHidden());
+  assert.ok(await page.locator("#models").isVisible());
   assert.equal(await page.locator("#curve-models input:checked").count(),1);
   await page.locator("#clear-curves").click();
   assert.equal(await page.locator(".plot-point").count(),0);
@@ -612,7 +614,7 @@ async function checkProductFlow(browser, data, errors) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth));
   await page.goto(baseURL); await page.waitForSelector(".card");
   const mobileCardTop = await page.locator(".card").first().evaluate(e => e.getBoundingClientRect().top);
-  assert.ok(mobileCardTop<800,`First mobile card at ${mobileCardTop}px`);
+  assert.ok(mobileCardTop>await page.locator("#benchmark").evaluate(e => e.getBoundingClientRect().bottom),"Mobile cards follow the R-D explorer");
   await page.screenshot({path:output+"/after-mobile.png"});
   await page.locator("#search").fill("tinylic");
   const fullTitle = await page.locator(".paper-title").first().evaluate(e => ({display:getComputedStyle(e).display,height:e.clientHeight,contentHeight:e.scrollHeight}));
@@ -657,16 +659,16 @@ async function checkProductFlow(browser, data, errors) {
   await historyPage.selectOption("#dataset","Tecnick");
   await historyPage.selectOption("#metric","ms_ssim");
   await historyPage.goBack();
-  await historyPage.waitForFunction(() => !document.querySelector('#models').hidden);
+  await historyPage.waitForFunction(() => location.hash === '#models');
   assert.equal(await historyPage.locator("#dataset").inputValue(),"Kodak");
   assert.equal(await historyPage.locator("#search").inputValue(),"TinyLIC");
   assert.equal(await historyPage.locator("#sort").inputValue(),"name");
   await historyPage.goBack();
-  await historyPage.waitForFunction(() => !document.querySelector('#benchmark').hidden);
+  await historyPage.waitForFunction(() => location.hash === '#benchmark');
   assert.equal(await historyPage.locator("#dataset").inputValue(),"Kodak");
   assert.equal(await historyPage.locator("#metric").inputValue(),"psnr");
-  await historyPage.goForward(); await historyPage.waitForFunction(() => !document.querySelector('#models').hidden);
-  await historyPage.goForward(); await historyPage.waitForFunction(() => !document.querySelector('#benchmark').hidden);
+  await historyPage.goForward(); await historyPage.waitForFunction(() => location.hash === '#models');
+  await historyPage.goForward(); await historyPage.waitForFunction(() => location.hash === '#benchmark');
   assert.equal(await historyPage.locator("#dataset").inputValue(),"Tecnick");
   assert.equal(await historyPage.locator("#metric").inputValue(),"ms_ssim");
   await historyPage.close();

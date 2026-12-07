@@ -39,14 +39,17 @@ h1, h2, h3, p { margin: 0; }
 nav { display: flex; align-items: center; gap: 7px; margin: 0 auto; font-size: 14px; font-weight: 600; white-space: nowrap; }
 nav a { padding: 9px 17px; border-radius: 9px; transition: background .15s; }
 nav a:hover { background: #edede7; }
-nav a[aria-current=page] { color: #fff; background: var(--ink); box-shadow: 0 1px 2px #24282212; }
+nav a[aria-current=location] { color: #fff; background: var(--ink); box-shadow: 0 1px 2px #24282212; }
 .header-links { display: flex; gap: 22px; align-items: center; flex-shrink: 0; font-size: 13px; font-weight: 550; }
 .header-links a { display: inline-flex; align-items: center; gap: 5px; padding: 8px 0; }
 .header-links a:hover { color: var(--accent); }
 .header-links span { color: var(--muted); }
 main { max-width: 1440px; margin: auto; padding: 36px 48px 52px; min-height: calc(100vh - 145px); }
-h1 { font-size: 50px; font-weight: 720; line-height: 1.15; letter-spacing: -2px; }
+h1, #gallery-heading { font-size: 50px; font-weight: 720; line-height: 1.15; letter-spacing: -2px; }
 .overview { margin-bottom: 28px; }
+#benchmark, #models { scroll-margin-top: 112px; }
+#models { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
+#gallery-heading { font-size: 36px; letter-spacing: -1.3px; }
 .title-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 #result-count { border-left: 1px solid #cecec5; padding-left: 22px; color: var(--muted); font-size: 18px; font-weight: 450; }
 #measurement-context { margin-top: 12px; color: var(--muted); font-size: 14px; letter-spacing: .15px; }
@@ -201,6 +204,7 @@ body.has-comparison { padding-bottom: 120px; }
   .header-links { margin-left: auto; }
   nav { width: 100%; order: 1; justify-content: center; }
   h1 { font-size: 43px; }
+  #benchmark, #models { scroll-margin-top: 160px; }
 }
 
 @media (max-width: 650px) {
@@ -214,6 +218,8 @@ body.has-comparison { padding-bottom: 120px; }
   main { padding: 24px 18px 32px; }
   h1 { font-size: clamp(27px, 8.2vw, 35px); letter-spacing: -1.3px; }
   .overview { margin-bottom: 24px; }
+  #models { margin-top: 32px; padding-top: 28px; }
+  #gallery-heading { font-size: clamp(27px, 8.2vw, 35px); }
   .title-row { gap: 12px; flex-wrap: nowrap; }
   #result-count { flex-shrink: 0; padding-left: 12px; font-size: 12px; white-space: nowrap; }
   #measurement-context { margin-top: 10px; font-size: 13px; }

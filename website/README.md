@@ -1,7 +1,8 @@
 # CompressAI-Extend Model Gallery
 
-Static method cards, filters and an R-D explorer. Plain HTML, CSS and JavaScript;
-no build step, CDN, external fonts or website runtime dependencies.
+A single page with the R-D explorer first, followed by method cards and filters.
+Plain HTML, CSS and JavaScript; no build step, CDN, external fonts or website
+runtime dependencies.
 
 ## Visual design
 
@@ -54,8 +55,10 @@ licenses and evaluation metadata remain in the source catalog and model document
 Gallery layout, filters, sorting and selections are kept in the URL.
 Browser back/forward restores that state. Paper, Code and individual R-D
 entries remain available in both layouts.
-Returning from a curve restores the gallery's scroll position. Opening a new
-comparison starts at the plot; the keyboard skip link stays in the active view.
+The header links jump to sections on the same page. Opening a curve or comparison
+scrolls to the plot; browser Back restores the previous browsing position. Both
+sections stay available, and the keyboard skip link reaches the start of the content.
+The comparison tray appears while browsing the model section.
 
 Publication order uses the paper's formal date, independently of checkpoint
 folder names; date precision is retained when only a year or month is known.
@@ -164,7 +167,7 @@ The checks exercise status filters, numeric sorting, card/table agreement,
 persistent multi-selection, compatible comparison routing, link copying and
 its fallback, paper-title search, Kodak BD-rate and curve parameter matching,
 paper/code links, curve entry,
-view navigation, selection preservation, chart legends, continuous point hover,
+section navigation, selection preservation, chart legends, continuous point hover,
 hover exit, unchanged-point DOM stability, automatic rate accounting,
 MS-SSIM axis bounds, reload and browser history, keyboard points, CSV agreement
 with source metrics and mobile readability.

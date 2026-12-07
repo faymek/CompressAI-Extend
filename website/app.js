@@ -12,13 +12,14 @@ const curveControls = ["dataset", "curve-objective", "metric", "rate", "method-s
 let catalog, methodGroups, urlDefaults, codingProtocol = "entropy-payload", rows = [], selected = new Set(), picked = new Set(), colors = new Map(), patterns = new Map(), lastChartWidth = 0;
 let currentView = null;
 let dismissPoint = () => {};
-const scrollPositions = new Map();
+let galleryInView = false;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 const family = (m) => names[m.id] || methodNames[m.method] || m.method || m.family.toUpperCase().replace(/-/g, " ");
 const methodName = (m) => methodNames[m.method] || m.method;
 const color = (m) => colors.get(m.publicationGroup || m.family);
 const pattern = (m) => patterns.get(m.id);
 const safeURL = (s) => {try {const u = new URL(s); return ["http:", "https:"].includes(u.protocol) ? u.href : null;} catch {return null;}};
+const comparisonLink = () => {const url = new URL(location.href); url.hash = "benchmark"; return url.href;};
 
 function axisRange(min, max, count) {
   const rough = (max-min)/count, magnitude = 10**Math.floor(Math.log10(rough));
@@ -43,27 +44,34 @@ function remember() {
   else url.searchParams.delete("picked");
   if (codingProtocol === "entropy-payload") url.searchParams.delete("protocol");
   else url.searchParams.set("protocol",codingProtocol);
-  history.replaceState(null, "", url);
-  if (!$("comparison-url").hidden) $("comparison-url").value = url.href;
+  history.replaceState(history.state, "", url);
+  if (!$("comparison-url").hidden) $("comparison-url").value = comparisonLink();
 }
-function showView() {
-  $("comparison-url").hidden = true;
-  const requested = location.hash.slice(1);
-  const view = ["models", "benchmark"].includes(requested) ? requested : "models";
-  const changed = currentView !== view;
-  if (changed && currentView) scrollPositions.set(currentView,window.scrollY);
-  currentView = view;
-  for (const id of ["models", "benchmark"]) $(id).hidden = id !== view;
-  document.querySelector("[data-overview]").hidden = view !== "models";
+function sectionFromHash() {return location.hash === "#models" ? "models" : "benchmark";}
+function markSection(id) {
   document.querySelectorAll("[data-view]").forEach((a) => {
-    if (a.dataset.view === view) a.setAttribute("aria-current", "page");
+    if (a.dataset.view === id) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   });
-  updateComparison();
+}
+function showSection(top) {
+  $("comparison-url").hidden = true;
+  currentView = sectionFromHash();
+  markSection(currentView);
   requestAnimationFrame(() => {
-    if (view === "benchmark") draw();
-    if (changed) window.scrollTo({top:scrollPositions.get(view) || 0,behavior:"instant"});
+    if (Number.isFinite(top)) window.scrollTo({top,behavior:"instant"});
+    else $(currentView).scrollIntoView({block:"start",behavior:"instant"});
   });
+}
+function navigateSection(id, newEntry = false, returnTop = window.scrollY) {
+  history.replaceState({...history.state,scrollY:returnTop}, "");
+  if (newEntry || location.hash !== "#"+id) history.pushState(null, "", "#"+id);
+  showSection();
+}
+function updateTrayVisibility() {
+  const visible = picked.size > 0 && galleryInView;
+  $("compare-tray").hidden = !visible;
+  document.body.classList.toggle("has-comparison",visible);
 }
 function restoreURL() {
   const params = new URL(location.href).searchParams;
@@ -183,13 +191,11 @@ function updateComparison() {
   });
   $("compare-count").textContent = `${models.length} selected`;
   $("compare-picks").innerHTML = models.map((m) => `<button data-remove-pick="${esc(m.id)}" aria-label="Remove ${esc(family(m))} from comparison">${esc(family(m))}<span aria-hidden="true">×</span></button>`).join("");
-  const visible = models.length > 0 && !$("models").hidden;
-  $("compare-tray").hidden = !visible;
-  document.body.classList.toggle("has-comparison",visible);
+  updateTrayVisibility();
 }
 function openComparison(models) {
   if (!models.length) return;
-  scrollPositions.set("benchmark",0);
+  const returnTop = window.scrollY;
   const curve = kodakCurve(models[0]) || models[0].curves[0];
   $("dataset").value = curve.dataset;
   $("curve-objective").value = models[0].objective;
@@ -198,15 +204,15 @@ function openComparison(models) {
   syncProtocol(curve.protocol);
   $("method-search").value = "";
   selected = new Set(models.map((m) => m.id));
-  renderExplorer(); remember();
-  if (location.hash !== "#benchmark") location.hash = "benchmark";
-  else showView();
+  renderExplorer();
+  navigateSection("benchmark",true,returnTop);
+  remember();
   requestAnimationFrame(() => $("explorer-heading").focus({preventScroll:true}));
 }
 function openCurve(model) {openComparison([model]);}
 async function copyLink() {
   remember();
-  const url = location.href;
+  const url = comparisonLink();
   try {
     await navigator.clipboard.writeText(url);
     $("comparison-url").hidden = true;
@@ -279,7 +285,7 @@ function draw() {
   $("chart").classList.toggle("is-empty",!rows.length);
   if (!rows.length) {$("chart").textContent = selected.size ? "No results for the selected methods in this view." : "Select a method"; return;}
   const measuredWidth = $("chart").clientWidth;
-  if (!measuredWidth || $("benchmark").hidden) return;
+  if (!measuredWidth) return;
   lastChartWidth = measuredWidth;
   const W = measuredWidth, compact = W < 500, H = compact ? 300 : 400,
     L = 56, R = 18, T = 24, B = 56, tickCount = compact ? 3 : 5;
@@ -407,6 +413,16 @@ async function init() {
       $("main").focus({preventScroll:true});
       window.scrollTo({top:0,behavior:"instant"});
     });
+    document.querySelectorAll("[data-view], .brand").forEach((link) => link.addEventListener("click",(event) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigateSection(link.hash.slice(1));
+    }));
+    new IntersectionObserver(([entry]) => {
+      galleryInView = entry.isIntersecting;
+      markSection(galleryInView ? "models" : "benchmark");
+      updateTrayVisibility();
+    },{rootMargin:"-150px 0px -100px 0px"}).observe($("models"));
     $("models").addEventListener("click",(event) => {
       const button = event.target.closest("[data-compare]");
       if (button) openCurve(catalog.models.find((m) => m.id === button.dataset.compare));
@@ -446,12 +462,12 @@ async function init() {
     $("clear-curves").addEventListener("click",() => {selected.clear(); renderExplorer(); remember();});
     $("download-csv").addEventListener("click",exportCSV);
     document.addEventListener("keydown",(event) => {if (event.key === "Escape") dismissPoint();});
-    window.addEventListener("hashchange",showView);
-    window.addEventListener("popstate",() => {restoreURL(); renderCards(); renderExplorer(); showView();});
+    window.addEventListener("hashchange",() => {if (currentView !== sectionFromHash()) showSection();});
+    window.addEventListener("popstate",(event) => {restoreURL(); renderCards(); renderExplorer(); showSection(event.state?.scrollY);});
     new ResizeObserver(([entry]) => {
-      if (!$("benchmark").hidden && entry.contentRect.width && Math.abs(entry.contentRect.width-lastChartWidth) > .5) requestAnimationFrame(draw);
+      if (entry.contentRect.width && Math.abs(entry.contentRect.width-lastChartWidth) > .5) requestAnimationFrame(draw);
     }).observe($("chart"));
-    renderCards(); renderExplorer(); showView();
+    renderCards(); renderExplorer(); showSection(location.hash ? undefined : 0);
   } catch (error) {
     $("error").hidden = false;
     $("error").textContent = "Could not load the catalog. Please reload.";

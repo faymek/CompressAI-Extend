@@ -5,42 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Learned image compression models, author weights and recorded rate–distortion curves in CompressAI-Extend." />
     <title>CompressAI-Extend · Model Gallery</title>
-    <link rel="stylesheet" href="style.css?v=20261207" />
+    <link rel="stylesheet" href="style.css?v=20261207-single" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="#models" aria-label="CompressAI-Extend home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="17" width="15" height="13" rx="2"/><rect x="15" y="2" width="15" height="13" rx="2"/></svg></span><span>CompressAI<span class="light">-Extend</span></span></a>
+        <a class="brand" href="#benchmark" aria-label="CompressAI-Extend home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="17" width="15" height="13" rx="2"/><rect x="15" y="2" width="15" height="13" rx="2"/></svg></span><span>CompressAI<span class="light">-Extend</span></span></a>
         <nav aria-label="Main">
-          <a href="#models" data-view="models">Model gallery</a>
           <a href="#benchmark" data-view="benchmark">R-D explorer</a>
+          <a href="#models" data-view="models">Model gallery</a>
         </nav>
         <div class="header-links"><a href="https://github.com/faymek/CompressAI-Extend" target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a><a class="weights-link" href="https://huggingface.co/faymek/CompressAI-Extend" target="_blank" rel="noopener noreferrer">Weights<span aria-hidden="true">↗</span></a></div>
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <div class="overview" data-overview>
-        <div class="title-row"><h1>Model gallery</h1><span id="result-count" aria-live="polite"></span></div>
-        <p id="measurement-context">Kodak · PSNR · vs VTM</p>
-      </div>
-
-      <section id="models" class="view" aria-label="Methods">
-        <div class="filters">
-          <label class="search"><span class="sr-only">Search</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Search methods, papers, publications" /></label>
-          <label class="status-control"><span class="sr-only">Status</span><select id="status"><option value="">All statuses</option><option value="evaluated">Evaluated</option><option value="partial">Partial</option><option value="review">Needs review</option><option value="weights">No weights</option></select></label>
-          <button id="reset" class="button quiet reset-button" aria-label="Reset" title="Reset filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button>
-          <input id="layout" type="hidden" value="cards" />
-          <div class="gallery-tools"><label class="sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="bd-rate">Lower BD-rate</option><option value="parameters">Fewer params</option></select></label><div class="layout-toggle" role="group" aria-label="Gallery view"><button data-layout="cards" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Cards</button><button data-layout="table" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h10M7 10h10M7 16h10M3 4h.1M3 10h.1M3 16h.1"/></svg>Table</button></div></div>
-        </div>
-        <div id="cards" class="cards"></div>
-        <div id="model-table-wrap" class="table-wrap" role="region" aria-label="Methods table" tabindex="0" hidden>
-          <table class="model-table" aria-label="Methods, Kodak PSNR BD-rate versus VTM and parameters"><thead><tr><th scope="col">Compare</th><th scope="col">Method</th><th scope="col">Publication</th><th scope="col">Status</th><th scope="col">BD-rate</th><th scope="col">Parameters</th><th scope="col">Links</th></tr></thead><tbody id="model-rows"></tbody></table>
-        </div>
-        <div id="no-models" class="empty-state" hidden><strong>No matches</strong><button id="empty-reset" class="button secondary">Clear filters</button></div>
-      </section>
-
-      <section id="benchmark" class="view" hidden aria-labelledby="explorer-heading">
+      <section id="benchmark" aria-labelledby="explorer-heading">
         <div class="section-top"><div><h1 id="explorer-heading" tabindex="-1">R-D explorer</h1></div><div class="explorer-actions"><button id="copy-link" class="button secondary">Copy link</button><button id="download-csv" class="button secondary">Export data (CSV)</button></div></div><input id="comparison-url" aria-label="Comparison link" readonly hidden />
         <div class="curve-controls">
           <label>Dataset<select id="dataset"></select></label>
@@ -57,6 +37,25 @@
         </div>
       </section>
 
+      <section id="models" aria-labelledby="gallery-heading">
+        <div class="overview">
+          <div class="title-row"><h2 id="gallery-heading" tabindex="-1">Model gallery</h2><span id="result-count" aria-live="polite"></span></div>
+          <p id="measurement-context">Kodak · PSNR · vs VTM</p>
+        </div>
+        <div class="filters">
+          <label class="search"><span class="sr-only">Search</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Search methods, papers, publications" /></label>
+          <label class="status-control"><span class="sr-only">Status</span><select id="status"><option value="">All statuses</option><option value="evaluated">Evaluated</option><option value="partial">Partial</option><option value="review">Needs review</option><option value="weights">No weights</option></select></label>
+          <button id="reset" class="button quiet reset-button" aria-label="Reset" title="Reset filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button>
+          <input id="layout" type="hidden" value="cards" />
+          <div class="gallery-tools"><label class="sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="bd-rate">Lower BD-rate</option><option value="parameters">Fewer params</option></select></label><div class="layout-toggle" role="group" aria-label="Gallery view"><button data-layout="cards" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/></svg>Cards</button><button data-layout="table" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h10M7 10h10M7 16h10M3 4h.1M3 10h.1M3 16h.1"/></svg>Table</button></div></div>
+        </div>
+        <div id="cards" class="cards"></div>
+        <div id="model-table-wrap" class="table-wrap" role="region" aria-label="Methods table" tabindex="0" hidden>
+          <table class="model-table" aria-label="Methods, Kodak PSNR BD-rate versus VTM and parameters"><thead><tr><th scope="col">Compare</th><th scope="col">Method</th><th scope="col">Publication</th><th scope="col">Status</th><th scope="col">BD-rate</th><th scope="col">Parameters</th><th scope="col">Links</th></tr></thead><tbody id="model-rows"></tbody></table>
+        </div>
+        <div id="no-models" class="empty-state" hidden><strong>No matches</strong><button id="empty-reset" class="button secondary">Clear filters</button></div>
+      </section>
+
       <section id="compare-tray" class="compare-tray" aria-label="Selected methods for comparison" hidden>
         <div class="compare-selection"><strong id="compare-count"></strong><div id="compare-picks" class="compare-picks"></div></div>
         <div class="compare-actions"><button id="clear-picks" class="button quiet">Clear</button><button id="open-comparison" class="button">Compare R-D</button></div>
@@ -64,6 +63,6 @@
       <div id="error" role="alert" hidden></div>
     </main>
     <footer><span>Built on CompressAI</span></footer>
-    <script src="app.js?v=20261207" defer></script>
+    <script src="app.js?v=20261207-single" defer></script>
   </body>
 </html>
