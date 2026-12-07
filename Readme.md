@@ -6,8 +6,8 @@ evaluation, built on [CompressAI](https://github.com/InterDigitalInc/CompressAI)
 The release selection contains **202 checkpoints across 41 configurations**, with
 **441 operating points**. Methods include LALIC, TinyLIC, TCM, GLIC and CMIC.
 
-Hugging Face weights are being prepared for release. See the
-[current release status](docs/public-release-acceptance.md).
+Pretrained weights: [faymek/CompressAI-Extend on Hugging Face](https://huggingface.co/faymek/CompressAI-Extend).
+See the [release status](docs/public-release-acceptance.md) for validated coverage.
 
 ## Model coverage
 
@@ -17,7 +17,8 @@ Hugging Face weights are being prepared for release. See the
 
 ## Model gallery
 
-From a Git checkout, preview method cards and R-D comparisons locally:
+Explore the [model gallery and R-D curves](https://faymek.github.io/CompressAI-Extend/).
+To preview locally from a Git checkout:
 
 ```sh
 uv run --no-sync python -m http.server 8765 --bind 127.0.0.1 --directory website

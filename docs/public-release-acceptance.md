@@ -2,9 +2,10 @@
 
 Updated: 2026-12-07.
 
-Hugging Face upload and remote-download acceptance are pending. The reserved
-weight tag is `weights-v0.1.0-rc1`. The compatible source commit is recorded in
-the publication manifest.
+The [Hugging Face collection](https://huggingface.co/faymek/CompressAI-Extend)
+is public. The weight tag `weights-v0.1.0-rc1` resolves to
+`7a172345be25aab112e021fc2aa371e785616af2`. The compatible source commit is
+`dac0247eb0c5d94e5e0cb1c941383643194c48ab`, also recorded in the manifest.
 
 The source tree and model gallery share the release branch. The local candidate
 receipt and checkpoint manifest identify the frozen package revision. Gallery
@@ -53,6 +54,24 @@ Full-dataset results in the coverage table come from recorded preparation-artifa
 evaluations. Published-format single-image checks are listed separately. Partial
 results and accepted rate-gap exceptions retain their recorded boundaries.
 
+## Remote checkpoint acceptance
+
+All 202 remote checkpoint sizes and SHA-256 values match the frozen manifest.
+The 32 model cards, manifest and iWave++ COPYING file also match the local release
+bytes. The repository contains those 236 publication files and the Hub-managed
+`.gitattributes` file.
+
+Using the installed compatible package and an initially empty Hub cache, TCM Small,
+GLIC and LALIC downloaded from the fixed weight tag and passed strict loading.
+GLIC used its documented `lic-glic` dependencies at the locked versions.
+
+TCM Small `mse-l025` completed actual compression, decompression and likelihood
+estimation on Kodak `kodim01.png` through the regular batch evaluator. Actual
+payload was 1.14697265625 bpp, estimated payload was 1.1425530910491943 bpp,
+PSNR was 34.30116577264873 dB and MS-SSIM was 0.9901504516601562.
+This is a single-image check, not a rerun of all model configurations or datasets.
+Anonymous API access and fixed-revision manifest download passed after publication.
+
 ## User and developer documentation
 
 The [README](../Readme.md) provides one installation, loading and evaluation
@@ -95,9 +114,9 @@ runtime requirements; author-source diagnostic groups remain optional.
   the separately recorded boundaries. Weight scope is unconfirmed for 189 files;
   13 iWave++ files have conditional reference-package coverage. Retained notices
   alone do not resolve these questions.
-- Review the final public Git refs and files. The historical EVC download URL
-  finding was matched to the author's public download script.
-- Upload the frozen candidate and verify a fixed-revision download from a clean
-  Hub cache. Local snapshot checks do not establish remote acceptance.
+The published Git refs and checkpoint inventory were checked. The historical EVC
+download URL finding was matched to the author's public download script.
+The source and weights are available; the permission scopes above remain recorded
+as unresolved where no further evidence was obtained.
 
 See the [release workflow](public-release-workflow.md) for publication steps.

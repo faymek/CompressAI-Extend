@@ -492,8 +492,6 @@ def write_readmes():
         )
     root_lines += [
         "",
-        "Hugging Face upload is pending.",
-        "",
         "## Usage",
         "",
         f"Follow the [installation guide]({source_files}/Readme.md#install). "
