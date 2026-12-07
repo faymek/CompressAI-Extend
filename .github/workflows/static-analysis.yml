@@ -12,7 +12,6 @@ jobs:
           python-version: '3.12'
       - name: Install standalone analysis tooling
         run: |
-          uv venv --python 3.12
           uv pip install ruff==0.8.6
       - name: Run repository checks
         run: uv run --no-sync make static-analysis
